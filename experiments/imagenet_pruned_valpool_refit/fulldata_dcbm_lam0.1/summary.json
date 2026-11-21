@@ -1,0 +1,44 @@
+{
+ "method": "deployed_recipe_retrain_on_pruned_bank",
+ "recipe": {
+  "epochs": 200,
+  "batch_size": 512,
+  "lambda_1": 1e-05,
+  "lr": 0.0001
+ },
+ "checkpoint": "imagenet_baseline",
+ "sev": 3,
+ "n_runs": 6,
+ "n_expected": 6,
+ "complete": true,
+ "stock_reference": {
+  "clean_50k": 0.6977,
+  "sev3_mean_n1000": 0.462,
+  "sev3_mean_50k": 0.4513
+ },
+ "table": [
+  {
+   "arm": "dk1200",
+   "K": 1200,
+   "n": 3,
+   "clean_m": 0.772673,
+   "clean_s": 0.000319,
+   "corrupt_m": 0.544508,
+   "corrupt_s": 0.00082
+  },
+  {
+   "arm": "full",
+   "K": 2048,
+   "n": 3,
+   "clean_m": 0.77214,
+   "clean_s": 0.00073,
+   "corrupt_m": 0.532835,
+   "corrupt_s": 0.000922
+  }
+ ],
+ "context": {},
+ "name": "fulldata_retrain_lam_control",
+ "reg_mult": 0.1,
+ "lambda_1": 1e-05,
+ "train_split": "ImageNet train 1.15M (parent recipe)"
+}

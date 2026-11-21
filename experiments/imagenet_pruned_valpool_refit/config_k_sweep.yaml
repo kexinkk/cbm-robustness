@@ -1,0 +1,25 @@
+# E16 (2026-11-01): lower strengths at K_submitted (a), K sweep at the tuned strength (b),
+# full-data DCBM control at x0.1 (c). Strength = mult x deployed value (base below).
+# Base val-pool configs reused unchanged: config_dcbm.yaml / config_family.yaml (split, eval, epochs).
+# Cells already run in E7 (dcbm_lam*/, family_lam*/, dcbm/, family/) are NOT rerun: the aggregator
+# reads them. New outputs: k_sweep/{dcbm,family}_lam<mult>/, fulldata_dcbm_lam0.1/.
+base_strength: {dcbm: 1.0e-4, lfcbm: 1.0e-4, pcbm_mmL: 2.0e-4}
+seeds: [0, 1, 2]
+dcbm:                     # mult -> arms (val-pool refit, 90 % of the 128k val split)
+  "0.03": [full, dk400, rand400,                                    # (a)
+           dk100, rand100, dk800, rand800, dk1200, rand1200]        # (b) 2nd strength: x0.03 > x0.01 by (a) on dk400
+  "0.01": [full, dk400, rand400]                                    # (a)
+  "0.1":  [dk100, rand100, dk800, rand800, dk1200, rand1200,        # (b); K 400 + full from E7
+           dk50, rand50, dk200, rand200, dk1600, rand1600]   # retrain K grid at the the head-protocol table tuned strength (2026-11-19, protocol_kdagger_table)
+family:
+  "0.03": {pcbm_mmL: [full, dk800, rand800,                         # (a)
+                     dk400, rand400, dk1600, rand1600, dk4000, rand4000]}  # (b) 2nd strength: x0.03 > x0.3 > x0.01 by (a) on dk800
+  "0.01": {pcbm_mmL: [full, dk800, rand800]}                        # (a)
+  "0.1":  {lfcbm: [dk400, rand400, dk1600, rand1600, dk3600, rand3600],          # (b)
+           pcbm_mmL: [dk400, rand400, dk1600, rand1600, dk4000, rand4000,        # (b)
+                      dk1200, rand1200, dk2000, rand2000, dk2400, rand2400, dk2800, rand2800, dk3200, rand3200, dk3600, rand3600]}   # retrain K grid at the the head-protocol table tuned strength (2026-11-19)
+  "0.3":  {lfcbm: [dk400, rand400, dk1600, rand1600, dk3600, rand3600,          # (b)
+                   dk1200, rand1200, dk2000, rand2000, dk2400, rand2400, dk2800, rand2800, dk3200, rand3200, dk4000, rand4000]}   # retrain K grid at the the head-protocol table tuned strength (2026-11-19)
+fulldata:                 # (c) parent recipe on the 1.15M train split, lambda_1 = mult x 1e-4
+  mult: "0.1"
+  arms: [full, dk1200]

@@ -1,0 +1,49 @@
+# LF-CBM genericity — CUB-200 (scaffolded 2026-09-17).
+#
+# Deployed pipeline: CLIP ViT-B/16 → W_c concept projection → standardize
+# → sparse GLM-SAGA head. Trained entirely on cached clean embeddings
+# (DCBM/data/Embeddings/images_CUB_{train,val,test}_CLIP-ViT-B16.torch,
+# keys 5394 / 600 / 5794 — reused verbatim, no re-embed step). Corrupted
+# eval (later RQ stages) will reuse the cub_c_propagation cells; NOT built
+# by this stage-3c scaffold, which only fits the clean baseline (stage a+b).
+#
+# Concept set: the LF-CBM fork's own curated CUB list (cub_filtered.txt, 369),
+# used unedited — same reuse pattern as the CIFAR/ImageNet genericity points.
+
+dataset: cub
+clip_name: ViT-B/16
+model_name: CLIP-ViT-B16
+seed: 0                      # model seed; ablation refit seeds below
+
+# --- LF-CBM training (upstream cub settings, training_commands.txt) ---
+# Upstream CUB command: --concept_set cub_filtered.txt --clip_cutoff 0.26
+#   --lam 0.0002 (interpretability_cutoff default 0.45). clip_cutoff filters in
+#   CLIP text-image space in both upstream and our runner, so 0.26 transfers.
+concept_set: data/concept_sets/cub_filtered.txt   # relative to LFCBM_REPO (369)
+clip_cutoff: 0.26
+interpretability_cutoff: 0.45
+proj_steps: 1000
+proj_batch_size: 50000       # min(., |train|=5394) applied at runtime
+saga:
+  lam: 0.0002
+  n_iters: 1000
+  batch_size: 256
+  chunk_epochs: 500          # per 25-min job; afterany waves resume (CUB is
+                             # tiny — 5394 train — so 1-2 waves suffice)
+
+# --- corruption grid (matches cub_c_propagation; used by later RQ stages) ---
+corruption_set: combined     # 4 Hendrycks + 6 sensor
+severities: [1, 2, 3, 4, 5]
+# Shared corrupted-test CLIP-embedding cache (repo-relative). z(x_corrupted) is
+# backbone-only, so it is embedded ONCE (embed_corrupted_test.py, this dir) and
+# reused by BOTH LF-CBM and PCBM CUB propagation. The PCBM config points at the
+# same dir. Written by generate_cub_cell; read by lfcbm.propagation.run_cells.
+corrupted_test_dir: experiments/cub_lfcbm_genericity/corrupted_test
+forward_seed: 42             # torch/numpy RNG for the corruption forwards
+
+# --- capacity-matched ablation (concept selection; NOT part of stage-3c clean base) ---
+ablation:
+  sizes: [50, 100, 150, 200, 250, 300]   # + K_full appended at runtime
+  seeds: [0, 1, 2]
+  fit_split: train           # CUB val=600 is far too small for a 200-way head
+  fit_n: 5394                # full CUB train; eval stays on the untouched test

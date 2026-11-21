@@ -1,0 +1,54 @@
+{
+ "method": "valpool_refit_reg_sweep (DCBM recipe, lambda_1 = mult x 1e-4, 90 % val pool)",
+ "recipe": {
+  "epochs": 200,
+  "batch_size": 512,
+  "lambda_1": 3e-05,
+  "lr": 0.0001
+ },
+ "checkpoint": "imagenet_baseline",
+ "sev": 3,
+ "n_runs": 9,
+ "n_expected": 9,
+ "complete": true,
+ "stock_reference": {
+  "clean_50k": 0.6977,
+  "sev3_mean_n1000": 0.462,
+  "sev3_mean_50k": 0.4513
+ },
+ "table": [
+  {
+   "arm": "dk400",
+   "K": 400,
+   "n": 3,
+   "clean_m": 0.70782,
+   "clean_s": 0.000389,
+   "corrupt_m": 0.473732,
+   "corrupt_s": 0.00044
+  },
+  {
+   "arm": "rand400",
+   "K": 400,
+   "n": 3,
+   "clean_m": 0.7006,
+   "clean_s": 0.000799,
+   "corrupt_m": 0.422535,
+   "corrupt_s": 0.008715
+  },
+  {
+   "arm": "full",
+   "K": 2048,
+   "n": 3,
+   "clean_m": 0.723307,
+   "clean_s": 0.001015,
+   "corrupt_m": 0.461617,
+   "corrupt_s": 0.000214
+  }
+ ],
+ "context": {},
+ "reg_mult": 0.3,
+ "valpool": {
+  "hold_frac": 0.1,
+  "split_seed": 0
+ }
+}

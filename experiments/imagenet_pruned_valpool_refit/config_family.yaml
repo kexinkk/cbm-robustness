@@ -1,0 +1,18 @@
+# LF-CBM / PCBM-mmL: family recipe (GLM-SAGA elastic net, lam / epochs of the deployed head)
+# refit on the 128k val pool (90 % fit / 10 % hold) instead of the 1.15M train split.
+# Runner reused: experiments/imagenet_pruned_concepts_family_retrain/run.py. 2026-10-30.
+saga:
+  lfcbm:    {lam: 0.0001, n_iters: 80, batch_size: 256}
+  pcbm_mmL: {lam: 0.0002, n_iters: 60, batch_size: 256}
+valpool: {hold_frac: 0.1, split_seed: 0}
+arms:
+  lfcbm:    [full, dk800, rand800, dk3600, rand3600,    # submitted K (800) + retrain best-accuracy K (3600)
+             dk400, rand400, dk1200, rand1200, dk1600, rand1600, dk2000, rand2000, dk2400, rand2400, dk2800, rand2800, dk3200, rand3200, dk4000, rand4000]   # retrain K grid (2026-11-19, protocol_kdagger_table)
+  pcbm_mmL: [full, dk800, rand800, dk4000, rand4000,
+             dk400, rand400, dk1200, rand1200, dk1600, rand1600, dk2000, rand2000, dk2400, rand2400, dk2800, rand2800, dk3200, rand3200, dk3600, rand3600]   # retrain K grid (2026-11-19)
+seeds: [0, 1, 2]
+severities: [1, 2, 3, 4, 5]
+headline_severity: 3
+corruptions: [fog, gaussian_noise, motion_blur, patch_masking, salt_and_pepper,
+              jpeg_compression, row_column_dropout, random_pixel_dropout,
+              sparse_random_occlusion, structured_pixel_dropout]

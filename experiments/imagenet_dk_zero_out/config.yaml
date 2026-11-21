@@ -1,0 +1,39 @@
+# Zero-out d_k pruning on the DEPLOYED heads — no refit, no retrain (2026-10-27).
+#
+# Question : the capacity-matched refit loses
+# accuracy against each family's deployed head. Does d_k pruning still help if the
+# deployed head is kept and the pruned concepts are simply switched off?
+#
+# Pruned concept k is set to its clean-train mean in the head-input space
+# (standardized activation = 0), so the head sees "no evidence" for k rather than
+# a raw-zero score. Kept concepts pass through unchanged (variant `mask`).
+# DCBM only, variant `renorm`: softmax over the kept concepts (the bank literally
+# shrinks), deployed scaler stats for the kept columns, pruned columns at 0.
+#
+# Rankings mirror the paper exactly: DCBM dk_hold3 (paper arm) / LF-CBM + PCBM dk
+# (paper arm), plus the other twin and dk_disjoint; random draws are each
+# family's own paper draws (DCBM default_rng(i), LF/PCBM RandomState(1000+i)).
+# Selection is deterministic for the dk arms (no seeds: nothing is fit); the
+# three random draws form the null band.
+#
+# Eval: full 50k ImageNet val (= our test) clean + all 50 (corruption, severity)
+# full-50k cells of experiments/imagenet_c_propagation. Headline = sev-3 mean.
+
+families: [dcbm, lfcbm, pcbm_mmL]
+severities: [1, 2, 3, 4, 5]
+headline_severity: 3
+corruptions: [fog, gaussian_noise, motion_blur, patch_masking, salt_and_pepper,
+              jpeg_compression, row_column_dropout, random_pixel_dropout,
+              sparse_random_occlusion, structured_pixel_dropout]
+
+# paper K grids, plus a keep-fraction grid for mild pruning (rounded to int)
+sizes:
+  dcbm: [50, 100, 200, 400, 800, 1200, 1600]
+  lfcbm: [400, 800, 1200, 1600, 2000, 2400, 2800, 3200, 3600, 4000]
+  pcbm_mmL: [400, 800, 1200, 1600, 2000, 2400, 2800, 3200, 3600, 4000]
+keep_fractions: [0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 0.98]
+
+rankings:
+  dcbm: [dk_hold3, dk, dk_disjoint, rand0, rand1, rand2]
+  lfcbm: [dk, dk_hold3, dk_disjoint, rand0, rand1, rand2]
+  pcbm_mmL: [dk, dk_hold3, dk_disjoint, rand0, rand1, rand2]

@@ -1,0 +1,28 @@
+# DCBM: deployed recipe (Adam, L1 lambda_1, 200 ep, bs 512, best-val weights) refit on the
+# 128k val pool instead of the 1.15M train split .
+# Same arms / rankings / eval as experiments/imagenet_pruned_bank_deployed_retrain (runner reused);
+# only the data pool differs: fit = 90 % of val (stratified), hold = 10 % for epoch selection.
+# Question: does the submitted small-K margin (L2 refit, 128k, K=400) reappear under the family
+# regularizer at the same data size, i.e. is it a fit-regime effect rather than an L2 artifact?
+dataset: imagenet
+model_name: CLIP-ViT-B16
+class_labels_path: null
+device: cuda:0
+one_hot: false
+use_wandb: false
+epochs: 200
+batch_size: 512
+lambda_1: 1.0e-4
+lr: 1.0e-4
+early_stopping_patience: null
+checkpoint: imagenet_baseline
+valpool: {hold_frac: 0.1, split_seed: 0}
+arms: [full, dk400, rand400, dk1200, rand1200,   # submitted K (400) + retrain best-accuracy K (1200)
+       dk50, rand50, dk100, rand100, dk200, rand200, dk800, rand800, dk1600, rand1600]   # retrain K grid (2026-11-19, protocol_kdagger_table)
+extra_arms: []
+ks: [50, 100, 200, 400, 800, 1200, 1600]
+seeds: [0, 1, 2]
+sev: 3
+families: [fog, gaussian_noise, motion_blur, patch_masking, salt_and_pepper,
+           jpeg_compression, row_column_dropout, random_pixel_dropout,
+           sparse_random_occlusion, structured_pixel_dropout]

@@ -1,0 +1,31 @@
+# CUB PCBM under the relative shift d~_k = d_k / sigma_k ("dkn"), every number the paper needs (2026-11-11).
+# PCBM on CUB switches from d_k to d~_k (as CFM / SL-CBM); ImageNet PCBM stays d_k.
+# No new code path: existing runners are driven with new arm names, outputs land where those runners write.
+#
+# sigma_k = clean std of the raw PCBM activation z.cav/||cav||^2 on the same pool as the shift
+#   (results/cub/pcbm/dkn_stats.npz of pruned_concepts_retrain_xfamily, run_dkn.py --phase stats).
+# Arms (pruned_concepts_retrain_xfamily/run_dkn.py::ranking):
+#   dkn<K>          test-split d~_k                                 (exists, run C)
+#   dknd<K>         disjoint pool (clean train + its corrupted copies)  NEW, K 28 / 84
+#   locon_<c>_<K>   disjoint pool without corruption c                  NEW, K 28 / 84, 10 corruptions
+#   rand<K>         ranking-independent, reused (run C)
+dataset: cub
+family: pcbm
+K_full: 112
+K_star: 84
+loco_ks: [14, 28, 56, 84]          # 14 / 56 added 2026-11-11 (cells_loco_pcbm_14_56.txt)
+seeds: [0, 1, 2]                 # head seed (SAGA shuffle); d~_k subsets are seed-free, random draw s = RandomState(1000+s)
+recipe: {kind: glm_saga, lam: 2.0e-4, n_iters: 60, batch_size: 256, chunk_epochs: 40}   # run C config.yaml (model recipe)
+headline_severity: 3
+bootstrap: {n: 2000, seed: 0}    # paired image bootstrap, aggregate_six.boot
+
+# A: run_dkn.py --phase train --cells-file cells_loco_pcbm.txt (66 cells) -> pruned_concepts_retrain_xfamily/results/cub/pcbm/runs/
+# B: cub_pruned_head_protocols/run.py --only $(cat cells_protocols_pcbm.txt) (zero-out, L2 C in {0.01..100}, E19 strength x{0.01..10} x 3 seeds)
+#    keep_ids read from run C dkn84_seed<s>.json -> cub_pruned_head_protocols/results/pcbm/{zero,l2/C*,reg/x*}/dkn84_seed<s>.json
+#    selection: L2 C by rule (a) = sev-3 accuracy on the corrupted hold 10 % of CUB train; strength by rule (a) = sev-3 on the 5,394 corrupted-train z
+# C: run_e22_dkn.py = run_explanation_pruned.py (v2) on pcbm dkn84 seed 0 (retrain + save head), E22_OUT_ROOT=results/e22;
+#    deployed reference concept_topk_stability/cub/pcbm_explanation_detail.json and rand84 seed 0 reused (ranking-independent)
+# D: cub_genericity_figure.py --extra salfcbm --only dcbm lfcbm pcbm salfcbm --ystep 0.1 --ylim-clean 0.3 0.8 --ylim-corr 0.1 0.6 --dkn pcbm
+#    -> figures/cub_genericity_2panel_retrain_4models_pcbmdkn.pdf
+# Extra: rho(d_k, sigma_k) for ImageNet PCBM-mmL from imagenet_pcbm_genericity/mmL_shift_grids.npz (sigma = proj_std)
+#        and from the clean test std of the raw activation on the cached test embeddings (no new embedding pass).

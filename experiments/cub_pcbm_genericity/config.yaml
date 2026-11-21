@@ -1,0 +1,62 @@
+# PCBM genericity — CUB-200 (scaffolded 2026-09-17).
+#
+# Deployed pipeline: CLIP ViT-B/16 → PCBM concept margins → standardize →
+# head (NO input-dependent gate). Trained on cached clean embeddings
+# (DCBM/data/Embeddings/images_CUB_{train,val,test}_CLIP-ViT-B16.torch,
+# keys 5394 / 600 / 5794) — reused verbatim, NO re-embed step. Corrupted eval
+# (later RQ stages) reuses the cub_c_propagation cells; NOT built here.
+#
+# Concept bank (stage A), CLIP-native to reuse the cached embeddings:
+#   cav — per-concept linear SVM on Broden concept images in CLIP ViT-B/16
+#         space (faithful primary; DATASET-AGNOSTIC — identical CAVs to the
+#         CIFAR/ImageNet PCBM points, only the standardizer + head are
+#         CUB-specific). The post-hoc-cbm fork's *native* CUB CAVs
+#         (resnet18_cub backbone + CUB attribute pkls) live in a different
+#         embedding space and are NOT usable with our CLIP pipeline.
+#   mm  — CLIP text-encoder embeddings of the same Broden concept names.
+#   mmL — (optional) CUB-specific text bank from the LF-CBM CUB concept list;
+#         requires cub_lfcbm_genericity stage-A first (see mm_large_concept_file).
+
+dataset: cub
+clip_name: ViT-B/16
+model_name: CLIP-ViT-B16
+seed: 0
+
+# --- concept-bank construction (stage A) ---
+banks: [cav, mm]
+n_samples: 50        # pos/neg per concept per split (fork default)
+svm_C: 0.1           # linear-SVM regularizer for CAVs (fork mid value)
+head_fit_n: 5394     # all CUB train for the stage-A L2 *sanity* head
+
+# large-vocabulary multimodal bank (mmL): CLIP-text embeddings of the LF-CBM
+# CUB concept list (the CUB-specific fine-grained vocabulary), unit-norm — same
+# forward as `mm`, no Broden. Analogue of the ImageNet mmL bank. Path is the
+# post-cutoff concept list written by the LF-CBM CUB stage A, so `--stage aL`
+# depends on cub_lfcbm_genericity having run stage A first.
+mm_large_concept_file: experiments/cub_lfcbm_genericity/model/concepts.txt
+
+# --- faithful PCBM reference head (stage B: sparse elastic-net via glm_saga) ---
+saga:
+  lam: 0.0002        # L1 strength (max_reg nongrouped); elastic-net alpha=0.99
+  n_iters: 60
+  batch_size: 256
+  chunk_epochs: 40   # per 25-min job; afterany waves resume (K small → 1 wave)
+
+# --- corruption grid (matches cub_c_propagation; used by later RQ stages) ---
+corruption_set: combined     # 4 Hendrycks + 6 sensor
+severities: [1, 2, 3, 4, 5]
+# Shared corrupted-test CLIP-embedding cache (repo-relative) — the SAME dir the
+# LF-CBM embed-array writes. z(x_corrupted) is backbone-only and identical for
+# both families (CLIP ViT-B/16), so PCBM reads this cache directly; there is no
+# separate PCBM embed pass. Read by pcbm.propagation.run_cells via cell_path.
+corrupted_test_dir: experiments/cub_lfcbm_genericity/corrupted_test
+
+# --- capacity-matched ablation (concept selection; NOT part of stage-3c clean base) ---
+ablation:
+  # even-spaced grid over the ~166-concept Broden bank; K_full appended at
+  # runtime as the inert anchor where all arms coincide.
+  sizes: [20, 40, 60, 80, 100, 120, 140, 160]           # cav/mm (K_full≈166)
+  sizes_large: [50, 100, 150, 200, 250, 300]            # mmL (CUB vocab)
+  seeds: [0, 1, 2]
+  fit_split: train   # honour the intent below: refit pool = CUB train split
+  fit_n: 5394        # CUB refit on train (val=600 too small — plan §5b)

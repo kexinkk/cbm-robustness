@@ -1,0 +1,451 @@
+{
+  "status": "ok",
+  "config": {
+    "dataset": "cub",
+    "model_name": "CLIP-ViT-B16",
+    "class_labels_path": "classes/cub_classes.txt",
+    "segmentation_technique": "SAM2",
+    "concept_name": null,
+    "concept_per_class": 30,
+    "crop": false,
+    "cluster_method": "kmeans",
+    "centroid_method": "median",
+    "epochs": 200,
+    "batch_size": 32,
+    "one_hot": false,
+    "early_stopping_patience": null,
+    "device": "cuda:0",
+    "use_wandb": false,
+    "sweep": {
+      "n_clusters": [
+        128,
+        256,
+        512,
+        1024,
+        2048
+      ],
+      "lambda_lr_pairs": [
+        [
+          0.0001,
+          0.0001
+        ],
+        [
+          0.001,
+          0.001
+        ],
+        [
+          0.001,
+          0.0001
+        ]
+      ]
+    },
+    "replication_seeds": [
+      0,
+      1,
+      2
+    ],
+    "target_mean_test_accuracy": 0.75
+  },
+  "context": {
+    "dcbm_git_commit": "e8b2ed620a6db6a24cf194f8c26b8ab19ba06efb"
+  },
+  "timing_seconds": {
+    "total": 160.18127036094666
+  },
+  "metrics": {
+    "best_sweep_cell": {
+      "n_clusters": 1024,
+      "lambda_1": 0.0001,
+      "lr": 0.0001,
+      "val_accuracy": 0.7883333333333333,
+      "test_accuracy": 0.7575077666551606
+    },
+    "replication": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "test_accuracies": [
+        0.7575077666551606,
+        0.7561270279599586,
+        0.7549188816016569
+      ],
+      "val_accuracies": [
+        0.7883333333333333,
+        0.7766666666666667,
+        0.775
+      ],
+      "mean_test_accuracy": 0.7561845587389253,
+      "std_test_accuracy": 0.0012954010182025344,
+      "mean_val_accuracy": 0.78,
+      "std_val_accuracy": 0.007264831572567766
+    }
+  },
+  "target_mean_test_accuracy": 0.75,
+  "passed": true,
+  "sweep_rows": [
+    {
+      "phase": "sweep",
+      "seed": 0,
+      "n_clusters": 128,
+      "lambda_1": 0.0001,
+      "lr": 0.0001,
+      "val": {
+        "loss": 1.1150676504770916,
+        "accuracy": 0.7266666666666667
+      },
+      "test": {
+        "loss": 1.1794196549554838,
+        "accuracy": 0.7157404211253021
+      },
+      "timing_seconds": {
+        "preprocess": 13.387487411499023,
+        "train": 44.973931074142456,
+        "total": 58.44258189201355
+      }
+    },
+    {
+      "phase": "sweep",
+      "seed": 0,
+      "n_clusters": 128,
+      "lambda_1": 0.001,
+      "lr": 0.001,
+      "val": {
+        "loss": 1.5295893510182699,
+        "accuracy": 0.655
+      },
+      "test": {
+        "loss": 1.572820074936008,
+        "accuracy": 0.6420434932688989
+      },
+      "timing_seconds": {
+        "preprocess": 5.490246534347534,
+        "train": 43.782533407211304,
+        "total": 49.35035943984985
+      }
+    },
+    {
+      "phase": "sweep",
+      "seed": 0,
+      "n_clusters": 128,
+      "lambda_1": 0.001,
+      "lr": 0.0001,
+      "val": {
+        "loss": 1.8785451412200929,
+        "accuracy": 0.6516666666666667
+      },
+      "test": {
+        "loss": 1.903920637396726,
+        "accuracy": 0.6416983085950985
+      },
+      "timing_seconds": {
+        "preprocess": 5.735779285430908,
+        "train": 45.66825318336487,
+        "total": 51.485737562179565
+      }
+    },
+    {
+      "phase": "sweep",
+      "seed": 0,
+      "n_clusters": 256,
+      "lambda_1": 0.0001,
+      "lr": 0.0001,
+      "val": {
+        "loss": 0.9219795274734497,
+        "accuracy": 0.7566666666666667
+      },
+      "test": {
+        "loss": 0.9672528346077837,
+        "accuracy": 0.7438729720400414
+      },
+      "timing_seconds": {
+        "preprocess": 13.475478887557983,
+        "train": 45.09029841423035,
+        "total": 58.64411449432373
+      }
+    },
+    {
+      "phase": "sweep",
+      "seed": 0,
+      "n_clusters": 256,
+      "lambda_1": 0.001,
+      "lr": 0.001,
+      "val": {
+        "loss": 1.38303307056427,
+        "accuracy": 0.6816666666666668
+      },
+      "test": {
+        "loss": 1.4303208377635352,
+        "accuracy": 0.6651708664135312
+      },
+      "timing_seconds": {
+        "preprocess": 5.3856213092803955,
+        "train": 44.519635915756226,
+        "total": 49.98288345336914
+      }
+    },
+    {
+      "phase": "sweep",
+      "seed": 0,
+      "n_clusters": 256,
+      "lambda_1": 0.001,
+      "lr": 0.0001,
+      "val": {
+        "loss": 1.6020982964833577,
+        "accuracy": 0.6933333333333332
+      },
+      "test": {
+        "loss": 1.6393451162317847,
+        "accuracy": 0.6869175008629617
+      },
+      "timing_seconds": {
+        "preprocess": 5.436939716339111,
+        "train": 44.707805156707764,
+        "total": 50.22457814216614
+      }
+    },
+    {
+      "phase": "sweep",
+      "seed": 0,
+      "n_clusters": 512,
+      "lambda_1": 0.0001,
+      "lr": 0.0001,
+      "val": {
+        "loss": 0.8320847829182942,
+        "accuracy": 0.7783333333333333
+      },
+      "test": {
+        "loss": 0.889455858915067,
+        "accuracy": 0.7530203658957543
+      },
+      "timing_seconds": {
+        "preprocess": 14.56766939163208,
+        "train": 43.51199817657471,
+        "total": 58.16373872756958
+      }
+    },
+    {
+      "phase": "sweep",
+      "seed": 0,
+      "n_clusters": 512,
+      "lambda_1": 0.001,
+      "lr": 0.001,
+      "val": {
+        "loss": 1.3339843368530273,
+        "accuracy": 0.6666666666666667
+      },
+      "test": {
+        "loss": 1.3912341593050077,
+        "accuracy": 0.6427338626164999
+      },
+      "timing_seconds": {
+        "preprocess": 6.536259174346924,
+        "train": 43.04154062271118,
+        "total": 49.65524959564209
+      }
+    },
+    {
+      "phase": "sweep",
+      "seed": 0,
+      "n_clusters": 512,
+      "lambda_1": 0.001,
+      "lr": 0.0001,
+      "val": {
+        "loss": 1.4153921953837076,
+        "accuracy": 0.7183333333333333
+      },
+      "test": {
+        "loss": 1.4606373491145679,
+        "accuracy": 0.7086641353123921
+      },
+      "timing_seconds": {
+        "preprocess": 6.711277008056641,
+        "train": 43.7996563911438,
+        "total": 50.58704662322998
+      }
+    },
+    {
+      "phase": "sweep",
+      "seed": 0,
+      "n_clusters": 1024,
+      "lambda_1": 0.0001,
+      "lr": 0.0001,
+      "val": {
+        "loss": 0.8123199478785197,
+        "accuracy": 0.7883333333333333
+      },
+      "test": {
+        "loss": 0.8703674984916474,
+        "accuracy": 0.7575077666551606
+      },
+      "timing_seconds": {
+        "preprocess": 15.68936014175415,
+        "train": 44.13532495498657,
+        "total": 59.91182589530945
+      }
+    },
+    {
+      "phase": "sweep",
+      "seed": 0,
+      "n_clusters": 1024,
+      "lambda_1": 0.001,
+      "lr": 0.001,
+      "val": {
+        "loss": 1.3742837333679199,
+        "accuracy": 0.615
+      },
+      "test": {
+        "loss": 1.376016758580351,
+        "accuracy": 0.6237487055574732
+      },
+      "timing_seconds": {
+        "preprocess": 8.216508626937866,
+        "train": 43.91633105278015,
+        "total": 52.217267990112305
+      }
+    },
+    {
+      "phase": "sweep",
+      "seed": 0,
+      "n_clusters": 1024,
+      "lambda_1": 0.001,
+      "lr": 0.0001,
+      "val": {
+        "loss": 1.3010420322418212,
+        "accuracy": 0.7266666666666667
+      },
+      "test": {
+        "loss": 1.337835325839234,
+        "accuracy": 0.7202278218847082
+      },
+      "timing_seconds": {
+        "preprocess": 8.289453029632568,
+        "train": 43.966182470321655,
+        "total": 52.338143825531006
+      }
+    },
+    {
+      "phase": "sweep",
+      "seed": 0,
+      "n_clusters": 2048,
+      "lambda_1": 0.0001,
+      "lr": 0.0001,
+      "val": {
+        "loss": 0.8292126806577047,
+        "accuracy": 0.78
+      },
+      "test": {
+        "loss": 0.8812322719347325,
+        "accuracy": 0.7497411114946496
+      },
+      "timing_seconds": {
+        "preprocess": 19.485309600830078,
+        "train": 45.03454780578613,
+        "total": 64.61697316169739
+      }
+    },
+    {
+      "phase": "sweep",
+      "seed": 0,
+      "n_clusters": 2048,
+      "lambda_1": 0.001,
+      "lr": 0.001,
+      "val": {
+        "loss": 1.5558215204874675,
+        "accuracy": 0.5883333333333334
+      },
+      "test": {
+        "loss": 1.559947590190952,
+        "accuracy": 0.5854332067656196
+      },
+      "timing_seconds": {
+        "preprocess": 12.004157781600952,
+        "train": 44.827905893325806,
+        "total": 56.92676091194153
+      }
+    },
+    {
+      "phase": "sweep",
+      "seed": 0,
+      "n_clusters": 2048,
+      "lambda_1": 0.001,
+      "lr": 0.0001,
+      "val": {
+        "loss": 1.2002725982666016,
+        "accuracy": 0.7283333333333333
+      },
+      "test": {
+        "loss": 1.244236019837021,
+        "accuracy": 0.7274767000345185
+      },
+      "timing_seconds": {
+        "preprocess": 12.040259599685669,
+        "train": 44.70563721656799,
+        "total": 56.83717203140259
+      }
+    }
+  ],
+  "seed_rows": [
+    {
+      "phase": "replication",
+      "seed": 0,
+      "n_clusters": 1024,
+      "lambda_1": 0.0001,
+      "lr": 0.0001,
+      "val": {
+        "loss": 0.8123199478785197,
+        "accuracy": 0.7883333333333333
+      },
+      "test": {
+        "loss": 0.8703674984916474,
+        "accuracy": 0.7575077666551606
+      },
+      "timing_seconds": {
+        "preprocess": 11.943949460983276,
+        "train": 43.9162175655365,
+        "total": 55.94546103477478
+      }
+    },
+    {
+      "phase": "replication",
+      "seed": 1,
+      "n_clusters": 1024,
+      "lambda_1": 0.0001,
+      "lr": 0.0001,
+      "val": {
+        "loss": 0.8181816657384237,
+        "accuracy": 0.7766666666666667
+      },
+      "test": {
+        "loss": 0.8715865998009711,
+        "accuracy": 0.7561270279599586
+      },
+      "timing_seconds": {
+        "preprocess": 8.159860610961914,
+        "train": 43.75637745857239,
+        "total": 52.00160884857178
+      }
+    },
+    {
+      "phase": "replication",
+      "seed": 2,
+      "n_clusters": 1024,
+      "lambda_1": 0.0001,
+      "lr": 0.0001,
+      "val": {
+        "loss": 0.8190078083674113,
+        "accuracy": 0.775
+      },
+      "test": {
+        "loss": 0.8718316692255841,
+        "accuracy": 0.7549188816016569
+      },
+      "timing_seconds": {
+        "preprocess": 8.326218843460083,
+        "train": 43.78118920326233,
+        "total": 52.18880105018616
+      }
+    }
+  ]
+}

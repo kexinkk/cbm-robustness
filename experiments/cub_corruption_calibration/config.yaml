@@ -1,0 +1,31 @@
+# CUB-200 severity calibration — PSNR/SSIM vs clean for 10 corruption types × 5
+# severities. No DCBM/CLIP involved; purely an image-similarity calibration step,
+# mirroring experiments/corruption_baselines/ (paper ch03 §"Corruption Suite and
+# Severity Calibration").
+#
+# CUB delta vs CIFAR/ImageNet: no distributed CUB-C exists, so ALL 10 corruptions
+# are GENERATED in-memory (4 Hendrycks-natural via
+# corruptions/hendrycks_imagenet.py, 6 sensor via corruptions/sensor_c.py) and
+# calibrated. CIFAR/ImageNet only had to calibrate the 6 sensor types (their 4
+# natural came from Hendrycks's distributed files).
+#
+# Subset: 500 images, class-stratified over the 5794-image CUB test split
+# (200 classes → 2 or 3 imgs/class, seeded). Same 500/seed-42/data_range=255
+# protocol as corruption_baselines.
+#
+# Target corridor (paper ch03, shared with CIFAR/ImageNet):
+#   sev1 ≈ PSNR 25 / high SSIM ("noticeable but recoverable")
+#   sev5 ≈ PSNR 12–14 / SSIM 0.30–0.40 (informative ceiling)
+#   monotone in severity.
+# Sensor ladders are the canonical, dataset-independent params
+# (paper tab:method:sensorladder) — VERIFY they land in-corridor on CUB;
+# do NOT re-tune unless out of corridor.
+
+subset_size: 500
+seed: 42
+severities: [1, 2, 3, 4, 5]
+
+dataset: cub
+model_name: CLIP-ViT-B16    # selects the images_CUB_test_<tag>.torch enumeration
+image_size: 224             # Resize(256)+CenterCrop(224), matches ImageNet column
+resize: 256

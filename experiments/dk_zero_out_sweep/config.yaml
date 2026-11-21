@@ -1,0 +1,57 @@
+# Fine-K zero-out sweep on the deployed CBM heads (DCBM, LF-CBM, PCBM; CUB + ImageNet), 2026-11-19.
+#
+# Zero-out = deployed concept layer, deployed standardization, deployed head; the standardized
+# head inputs of the pruned concepts are set to 0 (= clean-train mean). DCBM: softmax over the
+# FULL bank, then the deployed scaler. No fit of any kind; selection is deterministic for d_k.
+# Question: at which K does the zero-out clean accuracy come back to the deployed one, and what
+# is the severity-3 gain at that K?
+#
+# Sources (reused, not reimplemented):
+#   CUB       forward  = experiments/cub_pruned_head_protocols/run.py::run_zero
+#                      = experiments/pruned_concepts_retrain_xfamily/run_logit_matched.py::zero_head
+#                        (F.core.std_acts_from_emb(z) * mask) @ W_g.T + b_g, Family("cub", fam), CPU
+#             cells    = pruned_concepts_retrain_xfamily/run.py::evaluate (clean test + 50 cells via
+#                        F.test_cell, 4096-row chunks, per-image correctness in clean-test order)
+#             ranking  = pruned_concepts_retrain_xfamily/run.py::keep_ids(ds, fam, "dk<K>"|"rand<K>", seed, K_full)
+#                        dk: argsort of the test-pool d_k grid mean (stable); rand: DCBM default_rng(seed),
+#                        LF/PCBM RandomState(1000 + seed)
+#   ImageNet  experiments/imagenet_dk_zero_out/run.py (variant "mask", arm "dk"): DCBMDeployed /
+#             TextCBMDeployed .std_acts, .rankings()["dk" | "rand<i>"], cells as .eval_sets (clean full
+#             50k val + all 50 full-50k imagenet_c_propagation cells), X = 0; X[:, keep] = A[:, keep].
+#
+# Grid: K = step, 2 step, ..., plus K_full, plus the reference K values (check_ks) so the
+# reproduction rows are scored by the same code. Random arm: 3 draws on the coarser rand_step grid
+# (+ check_ks + K_full). Draws are prefixes of one permutation per seed (each runner's convention).
+
+seeds_rand: [0, 1, 2]
+dk_seed: 0                      # keep_ids seed argument for the deterministic dk arm (unused by the ranking)
+severities: [1, 2, 3, 4, 5]
+headline_severity: 3
+corruptions: [fog, gaussian_noise, motion_blur, patch_masking, salt_and_pepper,
+              jpeg_compression, row_column_dropout, random_pixel_dropout,
+              sparse_random_occlusion, structured_pixel_dropout]
+bootstrap: {n: 2000, seed: 0}   # paired per-image bootstrap of the sev-3 gain over deployed
+parity_pp: [0.5, 1.0, 2.0]
+
+datasets:
+  cub:
+    nshards: 1                  # CPU, all 51 cells in one pass
+    families:
+      dcbm:  {K_full: 1024, step: 10, rand_step: 50, check_ks: [128, 256, 512, 768]}
+      lfcbm: {K_full: 329,  step: 10, rand_step: 50, check_ks: [41, 82, 164, 247]}
+      pcbm:  {K_full: 112,  step: 5,  rand_step: 20, check_ks: [14, 28, 56, 84]}
+  imagenet:
+    nshards: {dcbm: 3, lfcbm: 6, pcbm_mmL: 6}   # cells split across GPU array tasks (time cap 25 min)
+    families:
+      dcbm:     {K_full: 2048, step: 10, rand_step: 50, check_ks: [50, 100, 200, 400, 800, 1024, 1200, 1229, 1434, 1600, 1638, 1741, 1843, 1946, 2007]}
+      lfcbm:    {K_full: 4589, step: 10, rand_step: 50, check_ks: [400, 800, 1200, 1600, 2000, 2294, 2400, 2753, 2800, 3200, 3212, 3600, 3671, 3901, 4000, 4130, 4360, 4497]}
+      pcbm_mmL: {K_full: 4589, step: 10, rand_step: 50, check_ks: [400, 800, 1200, 1600, 2000, 2294, 2400, 2753, 2800, 3200, 3212, 3600, 3671, 3901, 4000, 4130, 4360, 4497]}
+
+# Reproduction references (exact float comparison; tolerance 0 on accuracies)
+references:
+  cub:
+    dcbm:  experiments/pruned_concepts_retrain_xfamily/results/cub/dcbm/logitfit/zero_{arm}_seed{seed}.json
+    lfcbm: experiments/cub_pruned_head_protocols/results/lfcbm/zero/{arm}_seed{seed}.json
+    pcbm:  experiments/cub_pruned_head_protocols/results/pcbm/zero/{arm}_seed{seed}.json
+    deployed: experiments/pruned_concepts_retrain_xfamily/results/cub/{fam}/deployed.json
+  imagenet: experiments/imagenet_dk_zero_out/zero_out.csv      # variant mask, arms dk / rand<i> / full

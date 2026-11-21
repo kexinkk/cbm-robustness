@@ -1,0 +1,65 @@
+# Deployed models per (family, dataset) and where their corrupted-cell features live.
+# Read by cbm.families.Family; every runner that scores a deployed head
+# (pruned_concepts_retrain_xfamily, cub_pruned_head_protocols, dk_zero_out_sweep,
+# imagenet_loco_bestk, imagenet_pruned_valpool_refit) resolves the model through it.
+#
+# The only shared artifact across families is the raw CLIP ViT-B/16 embedding z. Each
+# family derives its own activations a = std_acts_from_emb(z, art) from its own model.
+# module: which core module owns the forward (dcbm | lfcbm | pcbm | lp).
+# Deployed = best of three seeds on the clean test split.
+
+clip_name: ViT-B/16
+model_name: CLIP-ViT-B16
+corruption_set: combined          # 4 Hendrycks + 6 sensor corruptions (fixed order)
+seed: 42
+
+families:
+  dcbm:
+    module: dcbm
+    # DCBM's deployed bank lives under data/checkpoints/<exp>/ (centroids + scaler + head),
+    # so `root` overrides the default "experiments" prefix and there is no `model` subdir.
+    imagenet: {root: data/checkpoints, exp: imagenet_baseline}   # K=2048
+    cub:      {root: data/checkpoints, exp: cub_baseline}        # K=1024
+    cifar10:  {root: data/checkpoints, exp: cifar10_baseline}    # K=215 (degenerate bank)
+  lfcbm:
+    module: lfcbm
+    imagenet: {exp: imagenet_lfcbm_genericity, model: model}        # released head (seed 0 of three, 75.48 %)
+    cub:      {exp: cub_lfcbm_genericity,      model: model_seed2}  # 75.13 %
+    cifar10:  {exp: cifar10_lfcbm_genericity,  model: model}
+  pcbm:
+    module: pcbm
+    imagenet: {exp: imagenet_pcbm_genericity, model: model_mmL}             # multimodal text bank, 72.04 %
+    cub:      {exp: cub_pcbm_genericity,      model: model_cav_attr_seed2}  # 112 attribute CAVs, 77.67 %
+    cifar10:  {exp: cifar10_pcbm_genericity,  model: model_mmL}
+  lp:
+    module: lp
+    # No-bottleneck CLIP linear probe: identity concept layer (K=512), clean-train scaler,
+    # logistic head. Built by experiments/zs_lp_baseline.
+    imagenet: {exp: zs_lp_baseline, model: imagenet/model_seed1}
+    cub:      {exp: zs_lp_baseline, model: cub/model_seed0}
+  zs:
+    module: lp
+    # CLIP zero-shot as a linear head on standardized z (argmax-identical to cosine ZS).
+    imagenet: {exp: zs_lp_baseline, model: imagenet/zs_head}
+    cub:      {exp: zs_lp_baseline, model: cub/zs_head}
+
+# --- corrupted-train cells (disjoint-pool d_k, LOCO, tuned refit strengths) ---
+# <train_cell_root>/<corruption>_sev<severity>.pt = {"ids", "clip_emb" [N,512]} and
+# <train_cell_root>/subset.pt = {"ids", "y"} in the same order. ImageNet: written by
+# experiments/imagenet_dk_disjoint_pool/embed_train_pool.py; CUB: by
+# experiments/cub_lfcbm_genericity/embed_corrupted_test.py --split train.
+# Override the root with CBM_TRAIN_CELL_ROOT.
+cache:
+  train_z_root: data/train_cells
+  train_cell_root: data/train_cells/{ds}
+
+# --- corrupted test cells (full test split), {corr}/{sev} filled at runtime ---
+eval:
+  population: full
+  full_source:
+    imagenet: experiments/imagenet_c_propagation/{corr}_s{sev}/per_image/{corr}_s{sev}.pt
+    cifar10:  experiments/cifar10_c_propagation/{corr}_s{sev}/per_image/{corr}_s{sev}.pt
+    # CUB has no distributed CUB-C: cells are synthesised and cached once by
+    # experiments/cub_lfcbm_genericity/embed_corrupted_test.py (shared by every family).
+    cub:      experiments/cub_lfcbm_genericity/corrupted_test/{corr}_s{sev}.pt
+  severities: [1, 2, 3, 4, 5]

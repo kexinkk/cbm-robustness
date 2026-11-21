@@ -1,0 +1,46 @@
+{
+  "status": "ok",
+  "config": {
+    "dataset": "cub",
+    "seed": 42,
+    "model_name": "CLIP-ViT-B16",
+    "baseline_name": "cub_baseline",
+    "corruption_set": "combined",
+    "severities": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "device": "cuda",
+    "full_test": true
+  },
+  "context": {},
+  "timing_seconds": {
+    "forward": 25.179874897003174
+  },
+  "metrics": {
+    "by_cell": {
+      "cub|random_pixel_dropout|4": {
+        "n": 5794,
+        "cosine_drift_mean": 0.72767573595047,
+        "cosine_drift_std": 0.0632171556353569,
+        "nearest_ref_drift_mean": 0.7591227889060974,
+        "per_concept_cosine_mean": 0.9979901313781738,
+        "softmax_entropy_clean_mean": 6.9314727783203125,
+        "delta_entropy_mean": 9.390252131424859e-08,
+        "top5_jaccard_mean": 0.1345747709274292,
+        "argmax_shift_fraction": 0.899551272392273,
+        "kl_divergence_mean": 0.0020691603422164917,
+        "spearman_rho_mean": 0.7500126361846924,
+        "accuracy": 0.21056264638900757,
+        "prediction_shifts_vs_clean": 4508
+      }
+    },
+    "n_cells": 1
+  },
+  "n_eval": 5794,
+  "corruption": "random_pixel_dropout",
+  "severity": 4
+}

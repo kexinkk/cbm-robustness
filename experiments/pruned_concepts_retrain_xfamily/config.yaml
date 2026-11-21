@@ -1,0 +1,39 @@
+# d_k-pruned head retrain under the invariant-feature (LOCO) protocol, cross-family (2026-10-30).
+#
+# Part 1 (ImageNet, aggregation only): aggregate_imagenet.py reads the existing
+#   imagenet_pruned_bank_deployed_retrain (DCBM) + imagenet_pruned_concepts_family_retrain (LF/PCBM).
+# Part 2 (CUB, this runner): retrain each family's deployed head recipe on pruned concept sets.
+#
+# Rankings (all ascending d_k, most stable first; d_k = mean_x |raw_k(corrupt) - raw_k(clean)|,
+# raw = pre-softmax z.C/||C||^2 for DCBM, z.W_c for LF-CBM, z.cav/||cav||^2 for PCBM):
+#   dk<K>        all 50 cells, estimated on the TEST pool (paper convention; leaky w.r.t. test)
+#   dkd<K>       all 50 cells, estimated on the TRAIN pool (5,394 corrupted-train z, disjoint from test)
+#   loco_<c>_<K> train pool, the 9 corruptions other than c (all severities) -> c is unseen
+#   rand<K>      DCBM default_rng(seed).permutation, LF/PCBM RandomState(1000+seed) (ImageNet convention)
+datasets:
+  cub:
+    families:
+      dcbm:
+        K_full: 1024
+        ks: [128, 256, 512, 768]           # 12.5 / 25 / 50 / 75 %
+        ks_dense: [384, 640, 896]          # 37.5 / 62.5 / 87.5 % (2026-11-19, protocol_kdagger_table; arms dk + rand only)
+        recipe: {kind: adam_l1, epochs: 200, batch_size: 32, lambda_1: 1.0e-4, lr: 1.0e-4}   # cub_baseline best cell
+      lfcbm:
+        K_full: 329
+        ks: [41, 82, 164, 247]
+        ks_dense: [123, 206, 288]          # 37.5 / 62.5 / 87.5 % of 329, rounded (2026-11-19)
+        recipe: {kind: glm_saga, lam: 2.0e-4, n_iters: 1000, batch_size: 256, chunk_epochs: 500}   # cub_lfcbm_genericity
+      pcbm:
+        K_full: 112
+        ks: [14, 28, 56, 84]
+        ks_dense: [42, 70, 98]             # 37.5 / 62.5 / 87.5 % (2026-11-19); + dkn arms via run_dkn.py
+        recipe: {kind: glm_saga, lam: 2.0e-4, n_iters: 60, batch_size: 256, chunk_epochs: 40}      # cub_pcbm_genericity cav_attr
+arms_per_k: [dk, dkd, rand, loco]
+seeds: [0, 1, 2]
+corruptions: [fog, gaussian_noise, motion_blur, patch_masking, salt_and_pepper,
+              jpeg_compression, row_column_dropout, random_pixel_dropout,
+              sparse_random_occlusion, structured_pixel_dropout]
+severities: [1, 2, 3, 4, 5]
+headline_severity: 3
+gate_pp: 0.5           # full-bank retrain must be within 0.5 pp clean of the deployed head
+bootstrap: {n: 2000, seed: 0}

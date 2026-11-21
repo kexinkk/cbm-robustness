@@ -1,0 +1,75 @@
+# CUB-200 + CLIP ViT-B/16 DCBM baseline — sweep + 3-seed replication on best-val.
+#
+# Mirrors experiments/imagenet_baseline/config.yaml. Read by
+# experiments/cub_baseline/run.py (dataset-agnostic; driven entirely by this file).
+#
+# Data-prep provenance (this file previously held the data-prep config; those
+# facts are preserved here — the splits/blobs are already on disk,
+# do NOT regenerate):
+#   - Official-split-derived sizes: train=5394, val=600, test=5794
+#     (train_full=5994 = 5394 train + 600 held-out val).
+#   - Concept vocab = fork-native DCBM SAM2 crop bank (no text vocab). See
+#     the experiment notes.
+#   - Artifacts on disk: images_CUB_{train,val,test}_CLIP-ViT-B16.torch,
+#     segcrop_CUB_200_2011_SAM2_CLIP-ViT-B16.torch (note the CUB_200_2011 token,
+#     not CUB), subsets/CUB/CUB_rand_30.txt.
+
+dataset: cub                 # DCBM's dataset key is "cub" (utils/dcbm.py branches on == "cub");
+                             # NOT "cub200" (that was the old data-prep label).
+model_name: CLIP-ViT-B16
+
+# class_labels_path is consumed by the bridge as str(DCBM_REPO/\"data\"/<this>) and
+# passed to CBM(class_labels_path=...) → load_labels_list (dcbm.py:112,128). The
+# file DCBM/data/classes/cub_classes.txt exists ("001.Black_footed_Albatross" ...);
+# the cub branch does class_name.split(".")[1]. Unlike ImageNet (null — its
+# classes file is newline-corrupted), CUB's file is clean, so we point at it.
+class_labels_path: classes/cub_classes.txt
+
+segmentation_technique: SAM2
+concept_name: null
+# concept_per_class selects the training subset DCBM reads as
+# subsets/CUB/CUB_rand_{concept_per_class}.txt (dcbm.py:488). Only CUB_rand_30.txt
+# exists on disk (5394 lines = full train subset; rand_50 is impossible for CUB —
+# ). So this MUST be 30, not 50. ImageNet uses 50 because
+# ImageNet_rand_50.txt exists there; the analogous CUB file is rand_30. Setting 50
+# would make get_image_concept_names silently return [] (the README (upstream DCBM casing)) and
+# die later with AxisError inside cluster_image_concepts.
+concept_per_class: 30
+crop: false
+
+cluster_method: kmeans
+centroid_method: median
+
+# ----- Training hyperparams (fixed across sweep / replication) -----
+epochs: 200
+# batch_size: DCBM's fork ships no DCBM_CUB.ipynb (checked: not present under
+# DCBM/dcbm_training/), so the CUB batch size could not be recovered from upstream.
+# Defaulting to 32: CUB train=5394 is CIFAR-scale, NOT ImageNet-scale, so the
+# ImageNet bs=512 would be wrong here. Same warning as the ImageNet config: a
+# too-large bs runs too few optimizer steps/epoch and mis-scales the L1 penalty
+# (ImageNet's first bs=32 attempt over-stepped and undershot ~8pp); bs=32 keeps
+# per-epoch step count in the CIFAR/paper regime.
+batch_size: 32
+one_hot: false
+early_stopping_patience: null
+
+device: cpu                   # cache-only, runs on cpu_il
+use_wandb: false
+
+# ----- Sweep grid (single-seed) -----
+# 5 cluster counts x 3 (lambda, lr) pairs = 15 cells. Same grid as ImageNet/CIFAR-10.
+sweep:
+  n_clusters: [128, 256, 512, 1024, 2048]
+  lambda_lr_pairs:
+    - [1.0e-4, 1.0e-4]
+    - [1.0e-3, 1.0e-3]
+    - [1.0e-3, 1.0e-4]
+
+# ----- 3-seed replication on best-val sweep cell -----
+replication_seeds: [0, 1, 2]
+
+# Target for the final replication mean — fail the run if mean_test < this.
+# DCBM paper CUB ViT-B/16 = 0.7530 (Prasse et al. 2025). Gate = within 1% →
+# floor 0.7430. Our result: mean_test 0.7562 (+0.0032 vs paper, +0.32 pp) → PASSES,
+# in fact slightly above the paper number.
+target_mean_test_accuracy: 0.7430
