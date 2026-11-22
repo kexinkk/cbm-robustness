@@ -1,0 +1,15 @@
+# Cross-corruption rank agreement of the per-concept shift score d_k (ImageNet, 10 corruptions x 5 severities).
+# Backs the poster/paper claim that d_k ranks concepts consistently across corruption types (Fig. dk_overview, middle).
+# Reads the existing all-severity d_k grids (no recompute, no randomness -> no seed needed).
+families:
+  DCBM:
+    grid: experiments/imagenet_concept_shift_robust_set/shift_grids.npz
+    table: experiments/imagenet_concept_shift_robust_set/concept_shift_table.csv
+  LF-CBM:
+    grid: experiments/imagenet_lfcbm_genericity/shift_grids.npz
+    table: experiments/imagenet_lfcbm_genericity/concept_shift_table.csv
+  PCBM:
+    grid: experiments/imagenet_pcbm_genericity/mmL_shift_grids.npz
+    table: experiments/imagenet_pcbm_genericity/mmL_concept_shift_table.csv
+top_frac: 0.2          # robust-set overlap: share of the 20% lowest-d_k concepts kept across rankings
+out_dir: experiments/imagenet_dk_rank_agreement

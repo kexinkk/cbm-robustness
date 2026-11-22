@@ -1,0 +1,42 @@
+# Shift-aware ridge head (2026-10-30). Bishop (1995) / Xu, Caramanis & Mannor (2009):
+# training with per-feature input noise sigma_k  <=>  ridge  lambda * sum_k sigma_k^2 ||w_{:,k}||^2.
+# Here sigma_k := d_tilde_k = d_k / median(d_k) (measured concept shift). Clean fit, full bank, no K.
+dataset: imagenet
+families: [dcbm, lfcbm, pcbm]          # pcbm = PCBM-mmL (deployed per post_hoc_adaptation_xfamily/config.yaml)
+corruption_set: combined
+severities: [1, 2, 3, 4, 5]
+select_severity: 3
+
+dk_tables:
+  dcbm: experiments/imagenet_concept_shift_robust_set/concept_shift_table.csv
+  lfcbm: experiments/imagenet_lfcbm_genericity/concept_shift_table.csv
+  pcbm: experiments/imagenet_pcbm_genericity/mmL_concept_shift_table.csv
+
+# Fit pool: 128k ImageNet val pool, stratified 90 % fit / 10 % hold (reuses
+# experiments/imagenet_pruned_valpool_refit/valpool_split.py, same seed).
+valpool: {hold_frac: 0.1, split_seed: 0}
+
+arms:
+  uniform: {penalty: ones}             # lambda ||W||^2
+  dk: {penalty: dk}                    # lambda sum_k d_tilde_k^2 ||w_k||^2
+  dk4: {penalty: dk4}                  # SENSITIVITY: sum_k d_tilde_k^4 ||w_k||^2 (sharpened; median 1)
+  perm0: {penalty: dk_perm, perm_seed: 1000}
+  perm1: {penalty: dk_perm, perm_seed: 1001}
+  perm2: {penalty: dk_perm, perm_seed: 1002}
+seeds: {uniform: [0, 1, 2], dk: [0, 1, 2], dk4: [0], perm0: [0], perm1: [0], perm2: [0]}   # seed = init only (convex fit)
+
+lambda_grid: {log10_min: -6, log10_max: -2, n: 8}
+
+fit:
+  optimizer: lbfgs                     # full batch on GPU, strong-Wolfe line search
+  max_iter: 400
+  history_size: 20
+  tolerance_grad: 1.0e-6
+  tolerance_change: 1.0e-10
+  init_std: 1.0e-2                     # W0 ~ N(0, init_std^2) seeded; b0 = 0; bias unpenalized
+  time_budget_min: 23                  # stop starting new fits after this (resubmit picks up the rest)
+
+# Source-available selection pool: sev-3 corrupted train (fit subset), n per corruption, seeded.
+corrupt_pool: {n_per_corruption: 5000, seed: 0}
+
+bootstrap: {n_draws: 1000, seed: 0}

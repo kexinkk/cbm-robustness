@@ -1,0 +1,55 @@
+# Six-family extension (outline E1 + E2, 2026-10-30): feature families CFM / SALF-CBM / SL-CBM.
+# Runner: run_feature.py (run.py / config.yaml / aggregate.py stay as they were for DCBM / LF / PCBM).
+#
+# Concept layer = the deployed one, input = the family's cached concept activations
+# (cfm_max, salf_c, slcbm_h = LayerNorm(c)); only the head is retrained, on the kept columns,
+# standardized with the deployed train mean / std of those columns.
+# d_k (as in cub_concept_shift_robust_set): mean over the 50 cells of mean_x |a_k(corrupt) - a_k(clean)|,
+# a = raw cached activation (identity concept layer). Rankings ascending (most stable first):
+#   dk<K>  test pool, all cells | dkd<K> train pool (corrupted-train cells), all cells
+#   loco_<c>_<K> train pool without corruption c | rand<K> RandomState(1000+seed) over the live concepts
+# CFM: concepts dead on clean test (all-zero) are excluded from every ranking and from K_full.
+datasets:
+  cub:
+    families:
+      cfm:
+        ks: [1024, 2048, 4096, 6144]
+        deployed_seed: 0
+        recipe: {kind: logistic_lbfgs, l2: 1.0e-8, max_iter: 1000}     # cfm_baseline/cub/cfm (l2_selection.json), fit on clean_train 5,394
+      salfcbm:
+        ks: [37, 92, 185, 277]
+        deployed_seed: 2
+        recipe: {kind: saga_single, lam: 2.0e-4, alpha: 0.99, step_size: 0.1, batch_size: 256, n_iters: 5000}   # cub_salfcbm/config.yaml head
+      slcbm:
+        ks: [14, 28, 56, 84]
+        deployed_seed: 2
+        # SL-CBM's head = Linear(LayerNorm(c)), trained jointly with the concept layer (train_slcbm.py:
+        # Adam 3e-4, batch 8, imbalanced sampler, 60 epochs, last checkpoint). Here: deployed concept
+        # layer + LayerNorm frozen, head-only CE retrain on the kept h columns with that optimizer/schedule.
+        recipe: {kind: adam_ce_sampler, lr: 3.0e-4, batch_size: 8, epochs: 60}
+  imagenet:
+    families:
+      cfm:
+        ks: [1024, 2048, 4096, 6144]
+        deployed_seed: null          # deployed = released CFM probe (full 1.28M train, not refittable here)
+        # cfm_baseline protocol (L-BFGS logistic, l2 on val) on the feature pool we have:
+        # clean_train.pt 100/class + train_cells/clean_subset.pt (Family.clean('train'), 145,660 images).
+        recipe: {kind: logistic_lbfgs, l2: from_sweep, max_iter: 1000,
+                 sweep_grid: [1.0e-8, 1.0e-6, 1.0e-4, 1.0e-3, 1.0e-2], sweep_max_iter: 500}
+      salfcbm:
+        ks: [512, 1024, 2048, 3600]
+        deployed_seed: 2
+        # imagenet_salfcbm/train_vit.py stage_head: full 1.15M train pooled (pooled_seed2), chunked SAGA
+        recipe: {kind: saga_chunked, lam: 1.0e-4, alpha: 0.99, step_size: 0.1, batch_size: 256,
+                 n_iters: 80, chunk_epochs: 15}
+        loco_seeds: [0]              # cost: SAGA heads are seed-insensitive (ImageNet LF-CBM seed std <= 0.01 pp)
+        full_seeds: [2]              # full bank = gate at the deployed seed only (parent LF/PCBM convention)
+loco_ks: 2                           # dkd + LOCO arms at the two largest K only
+seeds: [0, 1, 2]
+corruptions: [fog, gaussian_noise, motion_blur, patch_masking, salt_and_pepper,
+              jpeg_compression, row_column_dropout, random_pixel_dropout,
+              sparse_random_occlusion, structured_pixel_dropout]
+severities: [1, 2, 3, 4, 5]
+headline_severity: 3
+gate_pp: 0.5
+bootstrap: {n: 2000, seed: 0}

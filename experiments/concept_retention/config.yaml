@@ -1,0 +1,35 @@
+# Per-concept corruption-robustness leaderboard (no-GPU).
+# ImageNet only — the CIFAR-10 DCBM bank is degenerate (K >= crop pool, concepts = raw crops).
+
+dataset: imagenet
+checkpoint: imagenet_baseline          # under DATA_DIR/checkpoints/
+clean_cache: clean_propagation         # under the checkpoint dir
+propagation_root: experiments/imagenet_c_propagation
+names_file: concept_names_vocab.json   # open-vocab (CLIP-Dissect) names
+
+# 10 corruption families × 5 severities. Families == corruption types here.
+corruptions:
+  - fog
+  - gaussian_noise
+  - motion_blur
+  - patch_masking
+  - salt_and_pepper
+  - jpeg_compression
+  - row_column_dropout
+  - random_pixel_dropout
+  - sparse_random_occlusion
+  - structured_pixel_dropout
+# §3.4 is a single-severity (sev 3) concept-robustness view across all 10
+# families — shift / retention / intrusion / phi all drawn from the 10 sev-3
+# cells, so the analysis is decoupled from the severity axis (which §3.3 owns).
+# Widen to [1,2,3,4,5] for a severity-averaged view (all cells now hold full dumps).
+severities: [3]
+
+# Metric params.
+k_values: [5, 10]      # retention@k / intrusion@k
+bottom_k: null         # intrusion clean bottom-set size; null -> same as k
+min_support: 100       # drop concepts below this support before ranking
+report_n: 20           # top/bottom-N most/least robust to surface
+phi_ref: clean_pred    # contribution drift references the clean predicted class
+
+seed: 0                # no randomness in this analysis; recorded for provenance

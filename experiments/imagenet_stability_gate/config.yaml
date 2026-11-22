@@ -1,0 +1,48 @@
+# Stability-gate test on the DEPLOYED model (2026-10-30).
+# Question: do robust (low d_k) concepts improve the deployed model's corrupted accuracy
+# when the head is untouched (arm A, soft weighting) or almost untouched (arm B, K-param gate)?
+# Deployed model per (dataset, family) = post_hoc_adaptation_xfamily/config.yaml (via Family).
+corruption_set: combined
+severities: [1, 2, 3, 4, 5]
+fit_severity: 3
+
+# d_k tables (all-severity), row = concept id = activation column
+dk_tables:
+  imagenet:
+    dcbm: experiments/imagenet_concept_shift_robust_set/concept_shift_table.csv
+    lfcbm: experiments/imagenet_lfcbm_genericity/concept_shift_table.csv
+    pcbm: experiments/imagenet_pcbm_genericity/mmL_concept_shift_table.csv
+  cub:
+    dcbm: experiments/cub_concept_shift_robust_set/concept_shift_table.csv
+    lfcbm: experiments/cub_lfcbm_genericity/concept_shift_table.csv
+    pcbm: experiments/cub_pcbm_genericity/mmL_concept_shift_table.csv   # NB cub deployed PCBM is CAV; check K
+
+# Arm A: w_k = exp(-(d_k / median d_k) / tau), applied to standardized activations
+arm_a:
+  tau_grid: {log10_min: -1, log10_max: 2, n: 13}   # 0.1 ... 100, plus identity
+  n_perm: 3                                       # permuted-d_k controls, seeds 0..2
+  perm_seed_base: 1000
+
+# Pool (shared by arm-A tau selection and arm-B fitting)
+pool:
+  n_per_corruption: 5000      # sev-3 corrupted train rows per corruption (10 types -> 50k)
+  clean_equal_size: true      # + equal-size clean train sample (same fit subset ids)
+  holdout_frac: 0.10          # early-stop slice
+  select_seed: 0              # pool draw used for arm-A tau selection
+
+# Arm B: g = sigmoid(a) on standardized activations, deployed head frozen
+arm_b:
+  seeds: [0, 1, 2]            # seed sets pool draw, holdout split, batch order, random-init permutation
+  lr: 1.0e-2
+  max_epochs: 30
+  patience: 3
+  batch_size: 1024
+  init_clip: 1.0e-3           # a0 = logit(clip(w, eps, 1-eps))
+  variants: [gate, gate_rand, gate_const, gate_scalar, gate_bias]   # const + scalar added after the first DCBM run
+  loco_seed: 0                # B3 leave-one-corruption-out, gate variant only
+
+bootstrap:
+  n_draws: 1000
+  seed: 0
+
+references: experiments/post_hoc_adaptation_xfamily/recovery/{ds}/{fam}.json   # b0 / restd / lpr
