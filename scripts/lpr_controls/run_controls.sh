@@ -43,7 +43,7 @@ case ${1:-} in
   cub)      for fam in lfcbm pcbm cfm salfcbm slcbm dcbm; do bash "$0" ctrl cub $fam; done ;;
   skin)     for ds in skincon derm7pt; do for fam in lfcbm pcbm cfm salfcbm slcbm dcbm; do bash "$0" ctrl $ds $fam; done; done ;;
   imagenet) bash "$0" ctrl imagenet $2 ;;
-  sweep)    ds=${3:-imagenet}; for l2 in 1e-6 1e-5 1e-3 1e-2 1e-1; do
+  sweep)    ds=${3:-imagenet}; for l2 in ${L2S:-1e-6 1e-5 1e-3 1e-2 1e-1}; do   # L2S overrides the grid (edge extension)
               run sweep_${ds}_$2_$l2 --dataset $ds --family $2 --tag _l2_$l2 --lpr-l2 $l2 --lpr-val-frac 0.2 --fit-only-lpr $(sevs_for $ds); done ;;
   final)    ds=${4:-imagenet}; run final_${ds}_$2 --dataset $ds --family $2 --tag _final_l2_$3 --lpr-l2 $3 $(ctrl_flags $ds $2) --eval-severities ${SEVS:-1,2,3,4,5} ;;
   explain)  tag=${4:-_ctrl}; run explain_$2_$3$tag --dataset $2 --family $3 --tag $tag --mode explain --adapters recovery/$2/adapters/$3$tag.pt ;;
