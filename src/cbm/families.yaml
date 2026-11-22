@@ -1,12 +1,18 @@
-# Deployed models per (family, dataset) and where their corrupted-cell features live.
-# Read by cbm.families.Family; every runner that scores a deployed head
-# (pruned_concepts_retrain_xfamily, cub_pruned_head_protocols, dk_zero_out_sweep,
-# imagenet_loco_bestk, imagenet_pruned_valpool_refit) resolves the model through it.
+# Deployed-model registry: one entry per (model, dataset), read by cbm.families.Family.
+# Every runner that scores a deployed head (decomposition, robust-subset selection, localization,
+# recovery) resolves the model through it. Deployed = best of three seeds on the clean test split
+# (top-1 on ImageNet / CUB, AUROC on SkinCon / Derm7pt); the 3-seed spread is in the thesis, App. B.
 #
-# The only shared artifact across families is the raw CLIP ViT-B/16 embedding z. Each
-# family derives its own activations a = std_acts_from_emb(z, art) from its own model.
-# module: which core module owns the forward (dcbm | lfcbm | pcbm | lp).
-# Deployed = best of three seeds on the clean test split.
+# Entry: {root?, exp, model?, feat_ds?, topk?}. The model directory is <root or experiments>/<exp>/<model>,
+# relative to the repository root. Weights are not tracked; scripts/download_checkpoints.sh unpacks them
+# into these directories. `module` names the family core (cbm.families.CORE_MODULES):
+#   dcbm | lfcbm | pcbm          read the OpenAI CLIP ViT-B/16 embedding z
+#   lp                           no-bottleneck references (linear probe, zero-shot head) on z
+#   cfm_fam | laion_fam          CFM concepts / LAION-2B OpenCLIP embedding, precomputed features
+#   salfcbm_fam | slcbm_fam      SALF-CBM / SL-CBM head inputs, precomputed features
+# Feature families read their clean and corrupted features through core.load_cell (data/cfm_features,
+# data/salfcbm_feats, data/slcbm_feats); feat_ds points at another feature tree of the same dataset.
+# topk: per-model explanation top-k (default 5; 3 for the 8-concept Derm7pt PCBM and SL-CBM).
 
 clip_name: ViT-B/16
 model_name: CLIP-ViT-B16
@@ -18,37 +24,76 @@ families:
     module: dcbm
     # DCBM's deployed bank lives under data/checkpoints/<exp>/ (centroids + scaler + head),
     # so `root` overrides the default "experiments" prefix and there is no `model` subdir.
-    imagenet: {root: data/checkpoints, exp: imagenet_baseline}   # K=2048
-    cub:      {root: data/checkpoints, exp: cub_baseline}        # K=1024
-    cifar10:  {root: data/checkpoints, exp: cifar10_baseline}    # K=215 (degenerate bank)
+    imagenet: {root: data/checkpoints, exp: imagenet_baseline}        # K=2048, clean top-1 69.8
+    cub:      {root: data/checkpoints, exp: cub_baseline}             # K=1024, 75.8
+    skincon:  {root: data/checkpoints, exp: skincon_baseline}         # K=512, AUROC 0.881 (seed 0)
+    derm7pt:  {root: data/checkpoints, exp: derm7pt_baseline_seed2}   # K=64, AUROC 0.816 (seed 2)
+    cifar10:  {root: data/checkpoints, exp: cifar10_baseline}         # K=215 (degenerate bank), App. H only
   lfcbm:
     module: lfcbm
-    imagenet: {exp: imagenet_lfcbm_genericity, model: model}        # released head (seed 0 of three, 75.48 %)
-    cub:      {exp: cub_lfcbm_genericity,      model: model_seed2}  # 75.13 %
+    imagenet: {exp: imagenet_lfcbm_genericity, model: model_seed0}    # 75.5
+    cub:      {exp: cub_lfcbm_genericity,      model: model_seed2}    # 75.1
+    skincon:  {exp: skincon_lfcbm_genericity,  model: model_seed1}    # 0.864
+    derm7pt:  {exp: derm7pt_lfcbm_genericity,  model: model_seed1}    # 0.777
     cifar10:  {exp: cifar10_lfcbm_genericity,  model: model}
   pcbm:
     module: pcbm
-    imagenet: {exp: imagenet_pcbm_genericity, model: model_mmL}             # multimodal text bank, 72.04 %
-    cub:      {exp: cub_pcbm_genericity,      model: model_cav_attr_seed2}  # 112 attribute CAVs, 77.67 %
+    imagenet: {exp: imagenet_pcbm_genericity, model: model_mmL_seed0}       # multimodal text concept set, 72.1
+    cub:      {exp: cub_pcbm_genericity,      model: model_cav_attr_seed2}  # 112 CUB attribute CAVs, 77.7
+    skincon:  {exp: skincon_pcbm_allconcepts, model: model_cav_seed1}       # 48 SkinCon concept CAVs, 0.862
+    derm7pt:  {exp: derm7pt_pcbm_genericity,  model: model_cav_seed1, topk: 3}   # 8 seven-point criteria, 0.796
     cifar10:  {exp: cifar10_pcbm_genericity,  model: model_mmL}
+    # secondary concept sets: --bank model_cav (ImageNet Broden CAVs, 61.6), model_mmL (CUB);
+    # experiments/{skincon,derm7pt}_pcbm_mmL (LF-CBM LLM concept list)
+  cfm:
+    module: cfm_fam       # dense post-ReLU SAE codes, spatial max (8192-d), LAION-2B OpenCLIP ViT-B/16
+    imagenet: {exp: cfm_baseline, model: imagenet/cfm/model_seed0}   # the authors' released probe, scaler folded, 78.1
+    cub:      {exp: cfm_baseline, model: cub/cfm/model_seed0}        # 76.7
+    skincon:  {exp: cfm_baseline, model: skincon/cfm/model_seed2}    # 0.827
+    derm7pt:  {exp: cfm_baseline, model: derm7pt/cfm/model_seed0}    # 0.764
+    cifar10:  {exp: cfm_baseline, model: cifar10/cfm/model_seed0}
+  salfcbm:
+    module: salfcbm_fam   # CLIP ViT-B/16 patch + CLS tokens, 7x7 concept grid, softmax pooling
+    imagenet: {exp: imagenet_salfcbm, model: clip_vitb16/seed2_cc-1_bimage_interp-none}   # 75.0
+    cub:      {exp: cub_salfcbm,      model: clip_vitb16/seed2_cc-1_bimage_interp-none}   # 74.6
+    skincon:  {exp: skincon_salfcbm,  model: clip_vitb16/seed0_cc-1_bimage_interp-none}   # 0.863
+    derm7pt:  {exp: derm7pt_salfcbm,  model: clip_vitb16/seed0_cc-1_bimage_interp-none}   # 0.757
+  slcbm:
+    module: slcbm_fam     # OpenAI ViT-B/16 in the SL-CBM code; head input h = LayerNorm(c); no ImageNet model
+    cub:      {exp: cub_slcbm,                 model: model_seed2}            # 60.9
+    skincon:  {exp: skincon_slcbm_allconcepts, model: model_seed1, feat_ds: skincon_allconcepts}   # 48 concepts, 0.865
+    derm7pt:  {exp: derm7pt_slcbm,             model: model_seed2, topk: 3}   # 8 concepts, 0.836
   lp:
     module: lp
     # No-bottleneck CLIP linear probe: identity concept layer (K=512), clean-train scaler,
     # logistic head. Built by experiments/zs_lp_baseline.
     imagenet: {exp: zs_lp_baseline, model: imagenet/model_seed1}
     cub:      {exp: zs_lp_baseline, model: cub/model_seed0}
+    skincon:  {exp: zs_lp_baseline, model: skincon/model_seed0}
+    derm7pt:  {exp: zs_lp_baseline, model: derm7pt/model_seed2}
   zs:
     module: lp
     # CLIP zero-shot as a linear head on standardized z (argmax-identical to cosine ZS).
     imagenet: {exp: zs_lp_baseline, model: imagenet/zs_head}
     cub:      {exp: zs_lp_baseline, model: cub/zs_head}
+  laion_lp:
+    module: laion_fam     # LAION-2B OpenCLIP ViT-B/16 global embedding: CFM's matched linear probe
+    imagenet: {exp: cfm_baseline, model: imagenet/laion_lp_fulltrain/model_seed1}
+    cub:      {exp: cfm_baseline, model: cub/laion_lp/model_seed0}
+    skincon:  {exp: cfm_baseline, model: skincon/laion_lp/model_seed1}
+    derm7pt:  {exp: cfm_baseline, model: derm7pt/laion_lp/model_seed0}
+  laion_zs:
+    module: laion_fam     # LAION text head as a linear head on standardized z
+    imagenet: {exp: cfm_baseline, model: imagenet/laion_zs/zs_head}
+    cub:      {exp: cfm_baseline, model: cub/laion_zs/zs_head}
 
-# --- corrupted-train cells (disjoint-pool d_k, LOCO, tuned refit strengths) ---
+# --- corrupted-train cells (disjoint-pool d_k, LOCO, recovery fits) ---
 # <train_cell_root>/<corruption>_sev<severity>.pt = {"ids", "clip_emb" [N,512]} and
-# <train_cell_root>/subset.pt = {"ids", "y"} in the same order. ImageNet: written by
-# experiments/imagenet_dk_disjoint_pool/embed_train_pool.py; CUB: by
-# experiments/cub_lfcbm_genericity/embed_corrupted_test.py --split train.
-# Override the root with CBM_TRAIN_CELL_ROOT.
+# <train_cell_root>/subset.pt = {"ids", "y"} in the same order: the seeded OpenAI-z cells
+# (PYTHONHASHSEED=0). ImageNet: experiments/imagenet_dk_disjoint_pool/embed_train_pool.py;
+# CUB: experiments/cub_lfcbm_genericity/embed_corrupted_test.py --split train; every dataset:
+# experiments/cfm_features (writes data/cfm_features/<ds>/train_cells/openai_z, the tree the thesis
+# runs read). Override the root with CBM_TRAIN_CELL_ROOT.
 cache:
   train_z_root: data/train_cells
   train_cell_root: data/train_cells/{ds}
@@ -59,7 +104,9 @@ eval:
   full_source:
     imagenet: experiments/imagenet_c_propagation/{corr}_s{sev}/per_image/{corr}_s{sev}.pt
     cifar10:  experiments/cifar10_c_propagation/{corr}_s{sev}/per_image/{corr}_s{sev}.pt
-    # CUB has no distributed CUB-C: cells are synthesised and cached once by
-    # experiments/cub_lfcbm_genericity/embed_corrupted_test.py (shared by every family).
+    # CUB and the skin sets have no distributed -C set: the cells are synthesised once
+    # (shared by every OpenAI-z family).
     cub:      experiments/cub_lfcbm_genericity/corrupted_test/{corr}_s{sev}.pt
+    skincon:  experiments/skincon_c_propagation/corrupted_test/{corr}_s{sev}.pt
+    derm7pt:  experiments/derm7pt_c_propagation/corrupted_test/{corr}_s{sev}.pt
   severities: [1, 2, 3, 4, 5]
