@@ -520,6 +520,7 @@ def main() -> None:
     # logistic heads fit by minibatch. Handles K=4588 (imagenet) without OOM.
     sub = torch.load(train_z_root / "subset.pt", map_location="cpu")
     fit_ids, y_fit = sub["ids"], sub["y"]
+    rc["_n_fit_ids"] = len(fit_ids)     # _eval_modes has no fit_ids in scope (NameError since the 2026-11-09 split)
     n_classes = int(y_fit.max().item()) + 1
     l2 = rc["lpr_l2_reg"]   # absolute; relative-scaling attempt reverted 2026-09-20 (see below)
     if args.adapters:       # load the saved adapters instead of fitting (2026-11-09, Ch 7 Package A)
@@ -674,7 +675,7 @@ def _eval_modes(args, cfg, ds, fds, fam, bank, K, core, art, corrs, eval_corrs, 
                                  sum(1 for kk in cells if kk.endswith(f"_s{s}")), 4) for s in sevs}
 
     summary = {"dataset": ds, "family": fam, "bank": bank, "K": K,
-               "fit_severity": sev_fit, "n_fit_pool": len(fit_corrs) * len(fit_ids),
+               "fit_severity": sev_fit, "n_fit_pool": len(fit_corrs) * rc.get("_n_fit_ids", 0),
                "fit_corruptions": fit_corrs, "eval_corruptions": eval_corrs,
                "eval_population": population, "n_eval_per_cell": n_eval, "n_test_clean": len(y_te_all),
                "severities": list(sevs), "n_corruptions": len(eval_corrs),
