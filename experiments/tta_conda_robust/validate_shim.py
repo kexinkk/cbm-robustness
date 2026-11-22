@@ -32,7 +32,7 @@ def _check(name: str, a: torch.Tensor, b: torch.Tensor, atol: float = 1e-4) -> N
 
 def check_dcbm() -> None:
     from cbm.dcbm.persistence import load_cbm_artifacts
-    from datasets.paths import CHECKPOINT_DIR
+    from loaders.paths import CHECKPOINT_DIR
     from cbm.dcbm.pipeline import propagate
 
     art = load_cbm_artifacts(CHECKPOINT_DIR / CFG["cbms"]["dcbm"]["bank_ckpt"], device="cpu")

@@ -44,7 +44,7 @@ from corruptions import (  # noqa: E402
     apply_hendrycks_imagenet,
 )
 from corruptions.imagenet_c import imagenet_c_severity_dir  # noqa: E402
-from datasets.paths import cifar10_c_dir  # noqa: E402
+from loaders.paths import cifar10_c_dir  # noqa: E402
 
 
 CORRUPTIONS = ["motion_blur", "gaussian_noise", "jpeg_compression", "fog"]

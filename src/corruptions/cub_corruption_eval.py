@@ -44,7 +44,7 @@ from corruptions import (
     HENDRYCKS_IMAGENET_TRANSFORMS,
     apply_hendrycks_imagenet,
 )
-from datasets.paths import CHECKPOINT_DIR, cub_dir
+from loaders.paths import CHECKPOINT_DIR, cub_dir
 from cbm.dcbm.persistence import load_cbm_artifacts
 from cbm.dcbm.pipeline import (
     _read_upstream_emb,

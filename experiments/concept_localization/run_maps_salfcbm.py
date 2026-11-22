@@ -36,7 +36,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path[:0] = [str(REPO / "src"), str(REPO / "experiments" / "cub_salfcbm")]
 import exp_common as C  # noqa: E402
-from datasets.paths import DATA_DIR  # noqa: E402
+from loaders.paths import DATA_DIR  # noqa: E402
 from cbm.salfcbm.model import spatial_pool  # noqa: E402
 
 B = 64

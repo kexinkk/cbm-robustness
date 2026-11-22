@@ -82,7 +82,7 @@ def main() -> None:
     sevs = list(ev["severities"])
 
     # --- test cells, scores kept in clean-test row order --------------------------------------
-    _, X_te, row_te, y_te = X._clean_z(core, fds, cfg["datasets"][ds]["eval_split"])
+    _, X_te, row_te, y_te = X._clean_z(core, fds, cfg["loaders"][ds]["eval_split"])
     pos = (y_te == 0).numpy()
     cells = {}
     for c in corrs:
@@ -103,7 +103,7 @@ def main() -> None:
     # --- fit pool (as run_recovery_xfamily.main) ------------------------------------------------
     sub = torch.load(X.REPO_ROOT / cfg["cache"]["train_z_root"] / ds / "subset.pt", map_location="cpu")
     fit_ids, y_fit = sub["ids"], sub["y"]
-    _, ztr_all, row_tr, _ = X._clean_z(core, fds, cfg["datasets"][ds]["fit_split"])
+    _, ztr_all, row_tr, _ = X._clean_z(core, fds, cfg["loaders"][ds]["fit_split"])
     a_cl_tr = core.std_acts_from_emb(ztr_all[[row_tr[i] for i in fit_ids]].to(device), art).cpu()
     tcr = cfg["cache"].get("train_cell_root")
     sev_fit = int(rc["adapt_severity"])

@@ -23,7 +23,7 @@ from pathlib import Path
 import torch
 from torch.utils.data import DataLoader, TensorDataset
 
-from datasets.paths import DATA_DIR
+from loaders.paths import DATA_DIR
 from common.seeding import set_all_seeds
 
 from .core import (

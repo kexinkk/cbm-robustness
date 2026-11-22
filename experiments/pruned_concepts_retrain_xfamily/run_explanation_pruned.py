@@ -69,7 +69,7 @@ import run as TS  # noqa: E402
 import run_explanation_detail as RED  # noqa: E402
 from corruptions.corruption_eval import resolve_corruptions  # noqa: E402
 from cbm.families import Family  # noqa: E402
-from datasets.paths import DATA_DIR  # noqa: E402
+from loaders.paths import DATA_DIR  # noqa: E402
 from common.seeding import set_all_seeds  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("pruned_retrain_run", HERE / "run.py")
@@ -117,7 +117,7 @@ def retrain(F, fam, arm, data) -> Path:
     keep = torch.as_tensor(rec_js["keep_ids"]).long()
     K_full = int(F.art["proj_mean"].shape[-1])
     assert keep.tolist() == R.keep_ids(DS, fam, arm, SEED, K_full).tolist(), "keep_ids != run.py ranking"
-    rec = R.CFG["datasets"][DS]["families"][fam]["recipe"]
+    rec = R.CFG["loaders"][DS]["families"][fam]["recipe"]
     assert rec == rec_js["recipe"], (rec, rec_js["recipe"])
     t = time.time()
     if rec["kind"] == "adam_l1":

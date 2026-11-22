@@ -32,7 +32,7 @@ from run_concept_auc_skin import label_fn  # noqa: E402
 
 from decomposition.concept_matching import match_concepts  # noqa: E402
 from cbm.families import Family  # noqa: E402
-from datasets.paths import EXPERIMENTS_DIR  # noqa: E402
+from loaders.paths import EXPERIMENTS_DIR  # noqa: E402
 
 EXACT = {"pcbm", "slcbm"}   # concepts = the labelled attributes, in label order
 

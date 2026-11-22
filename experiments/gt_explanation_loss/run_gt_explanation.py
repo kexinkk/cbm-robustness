@@ -45,7 +45,7 @@ sys.path[:0] = [str(REPO / "src"), str(REPO / "experiments" / "concept_topk_stab
 
 from corruptions.corruption_eval import resolve_corruptions  # noqa: E402
 from cbm.families import Family  # noqa: E402
-from datasets.paths import DATA_DIR  # noqa: E402
+from loaders.paths import DATA_DIR  # noqa: E402
 from run import git_sha  # noqa: E402  (concept_topk_stability/run.py)
 from run import topk_stable  # noqa: E402
 from run_explanation_detail import explain, head_weights  # noqa: E402

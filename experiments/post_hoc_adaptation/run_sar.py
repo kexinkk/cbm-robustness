@@ -26,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from datasets.paths import CHECKPOINT_DIR  # noqa: E402
+from loaders.paths import CHECKPOINT_DIR  # noqa: E402
 from corruptions.corruption_eval import (  # noqa: E402
     _build_cifar10_corrupt_fn, _build_imagenet_corrupt_fn, _load_class_names,
 )

@@ -20,7 +20,7 @@ from sklearn.metrics import roc_auc_score
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "src"))
-from datasets.paths import DATA_DIR  # noqa: E402
+from loaders.paths import DATA_DIR  # noqa: E402
 
 
 def main():

@@ -52,7 +52,7 @@ sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(HERE))
 from valpool_split import split_indices  # noqa: E402
 from cbm.families import Family  # noqa: E402
-from datasets.paths import DATA_DIR  # noqa: E402
+from loaders.paths import DATA_DIR  # noqa: E402
 
 
 def _load(name, path):

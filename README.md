@@ -59,7 +59,7 @@ src/
                   families.py + families.yaml (deployed-model registry)
   references/     CLIP zero-shot head and linear probe
   corruptions/    Hendrycks loaders, the six sensor corruptions, corruption_eval, cub_corruption_eval
-  datasets/       paths, ImageNet labels, CUB parts, SkinCon and Derm7pt splits, training pools
+  loaders/        paths, ImageNet labels, CUB parts, SkinCon and Derm7pt splits, training pools
   metrics/        prediction, concept, CLIP-drift and adaptation metrics
   decomposition/  RQ1 output metrics, probe decomposition, concept matching
   attribution/    RQ3 LeGrad, GradCAM, GAE, TextSpan, patch localization, localization metrics
@@ -93,10 +93,8 @@ pip install -e . git+https://github.com/openai/CLIP.git
 export DCBM_REPO=$PWD/third_party/DCBM LFCBM_REPO=$PWD/third_party/Label-free-CBM
 ```
 
-The packages are importable as `cbm`, `references`, `corruptions`, `datasets`, `metrics`,
+The packages are importable as `cbm`, `references`, `corruptions`, `loaders`, `metrics`,
 `decomposition`, `attribution`, `recovery` and `common`. The runners put `src/` first on `sys.path`.
-`datasets` shares its name with the Hugging Face `datasets` package, so keep that package out of
-this environment, or keep `src/` first on the path.
 
 Rebuilding a DCBM concept set also needs [SAM2](https://github.com/facebookresearch/sam2), installed
 from `third_party/DCBM` without dependency resolution (SAM2 declares a newer PyTorch, but the parts we

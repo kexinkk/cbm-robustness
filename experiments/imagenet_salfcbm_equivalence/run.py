@@ -32,7 +32,7 @@ sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(OFFICIAL))
 from cbm.cfm.pixels import train_fit_listing  # noqa: E402
 from cbm.dcbm.core import load_emb_split  # noqa: E402
-from datasets.paths import imagenet_image_path  # noqa: E402
+from loaders.paths import imagenet_image_path  # noqa: E402
 from cbm.salfcbm.model import SALFCBM  # noqa: E402
 
 N_TEST_PER_CLASS, N_TRAIN_PER_CLASS, BS = 10, 5, 100

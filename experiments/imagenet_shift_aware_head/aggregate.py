@@ -23,7 +23,7 @@ import yaml
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from datasets.paths import DATA_DIR  # noqa: E402
+from loaders.paths import DATA_DIR  # noqa: E402
 
 CFG = yaml.safe_load((HERE / "config.yaml").read_text())
 NAME = {"dcbm": "DCBM", "lfcbm": "LF-CBM", "pcbm": "PCBM-mmL"}

@@ -92,7 +92,7 @@ def _crop_path(p):
 def recrop_imagenet(unit, ids, wnids):
     """Resize(256)+CenterCrop(224) pixels of a clean ImageNet unit from the staged tree."""
     import multiprocessing as mp
-    from datasets.paths import imagenet_image_path
+    from loaders.paths import imagenet_image_path
     split = "test" if unit == "clean_test" else ("val" if unit == "clean_val" else "train")
     with mp.get_context("fork").Pool(12) as pool:
         return np.stack(pool.map(_crop_path, [imagenet_image_path(split, w, i) for i, w in zip(ids, wnids)], chunksize=16))

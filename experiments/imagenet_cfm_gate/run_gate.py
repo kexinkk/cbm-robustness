@@ -31,7 +31,7 @@ import yaml
 EXP_DIR = Path(__file__).resolve().parent
 REPO_ROOT = EXP_DIR.parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
-from datasets.paths import imagenet_dir  # noqa: E402  (stdlib-only module)
+from loaders.paths import imagenet_dir  # noqa: E402  (stdlib-only module)
 
 
 def _shim_cfm_backbone_pkg():

@@ -34,9 +34,9 @@ import torch
 import yaml
 from sklearn.metrics import roc_auc_score
 
-from datasets.cub_parts import META, _tables
+from loaders.cub_parts import META, _tables
 from cbm.families import Family
-from datasets.paths import DATA_DIR
+from loaders.paths import DATA_DIR
 from cbm.pcbm.cub_attributes import class_attribute_labels, kept_attribute_names
 
 HERE = Path(__file__).resolve().parent

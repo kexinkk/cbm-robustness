@@ -38,7 +38,7 @@ from sklearn.metrics import balanced_accuracy_score
 
 import run_recovery_xfamily as R
 from decomposition.output_metrics import auc as binary_auc
-from datasets.paths import DATA_DIR
+from loaders.paths import DATA_DIR
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -154,7 +154,7 @@ def _setup(cfg, ds, fds, core, art):
     dev = _dev()
     ev = cfg["eval"]
     sevs = tuple(ev.get("severities", (1, 2, 3, 4, 5)))
-    _, X_te, row_te, y_te = R._clean_z(core, fds, cfg["datasets"][ds]["eval_split"])
+    _, X_te, row_te, y_te = R._clean_z(core, fds, cfg["loaders"][ds]["eval_split"])
     binary = art["W_g"].shape[0] == 2
     return dev, ev, sevs, X_te.to(dev), row_te, y_te.to(dev), binary
 

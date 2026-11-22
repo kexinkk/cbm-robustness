@@ -27,7 +27,7 @@ from torchvision import transforms as T
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "src"))
 import exp_common as C  # noqa: E402
-from datasets.cub_parts import PARTS, image_gt  # noqa: E402
+from loaders.cub_parts import PARTS, image_gt  # noqa: E402
 
 PART_GROUPS = ["head", "wing", "tail", "leg", "body"]
 PART_GROUP = {"beak": "head", "crown": "head", "forehead": "head", "left eye": "head", "right eye": "head",
@@ -43,7 +43,7 @@ def main() -> None:
     tf = T.Compose([T.Resize(256), T.CenterCrop(224)])
     obj = np.zeros((len(ids), 224, 224), bool)
     sizes = {}
-    with tarfile.open(C.REPO / C.CFG["datasets"]["cub"]["seg_tgz"]) as t:
+    with tarfile.open(C.REPO / C.CFG["loaders"]["cub"]["seg_tgz"]) as t:
         for mem in t:
             k = want.get(mem.name)
             if k is None:

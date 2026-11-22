@@ -21,7 +21,7 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-CFG = yaml.safe_load((HERE / "config.yaml").read_text())["datasets"]["partimagenet"]
+CFG = yaml.safe_load((HERE / "config.yaml").read_text())["loaders"]["partimagenet"]
 SPLITS = ("val", "test")
 USE_NOTE = ("PartImageNet = localization ground truth only, never accuracy: all images are ImageNet train JPEGs "
             "inside our ImageNet train / val split (heads fit or selected on them); acc is logged for the record only.")

@@ -37,7 +37,7 @@ sys.path.insert(0, str(HERE))
 from run_concept_auc import CORRS, L2_GRID, SEVS, _fit_bce, macro_auc  # noqa: E402
 
 from cbm.families import Family, load_xfamily_cfg  # noqa: E402
-from datasets.paths import DATA_DIR, EXPERIMENTS_DIR  # noqa: E402
+from loaders.paths import DATA_DIR, EXPERIMENTS_DIR  # noqa: E402
 from cbm.pcbm.skin_cav import DERM_CONCEPTS, derm7pt_labels  # noqa: E402
 
 

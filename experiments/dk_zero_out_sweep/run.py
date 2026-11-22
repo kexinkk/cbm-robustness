@@ -73,11 +73,11 @@ def imn():
 
 
 def families(ds):
-    return list(CFG["datasets"][ds]["families"])
+    return list(CFG["loaders"][ds]["families"])
 
 
 def nshards(ds, fam):
-    n = CFG["datasets"][ds]["nshards"]
+    n = CFG["loaders"][ds]["nshards"]
     return n[fam] if isinstance(n, dict) else n
 
 
@@ -89,7 +89,7 @@ def k_grid(fc, step):
 
 def mask_list(ds, fam, K_full, smoke=False, ranks=None):
     """[(arm, seed, K, keep_ids sorted int64)] in a fixed order; dk first."""
-    fc = CFG["datasets"][ds]["families"][fam]
+    fc = CFG["loaders"][ds]["families"][fam]
     assert fc["K_full"] == K_full, (fc["K_full"], K_full)
     dk_ks, rd_ks = k_grid(fc, fc["step"]), k_grid(fc, fc["rand_step"])
     if smoke:

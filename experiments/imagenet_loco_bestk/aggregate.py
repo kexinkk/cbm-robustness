@@ -29,7 +29,7 @@ from pathlib import Path
 
 import numpy as np
 
-from datasets.paths import DATA_DIR
+from loaders.paths import DATA_DIR
 
 HERE = Path(__file__).resolve().parent
 PI = DATA_DIR / "imagenet_loco_bestk" / "per_image"

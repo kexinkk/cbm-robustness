@@ -21,7 +21,7 @@ import yaml
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
-from datasets.paths import CHECKPOINT_DIR, DATA_DIR  # noqa: E402
+from loaders.paths import CHECKPOINT_DIR, DATA_DIR  # noqa: E402
 from cbm.dcbm.persistence import LinearProbe, load_cbm_artifacts  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("score_e7", HERE / "score_trainpool_sev3.py")

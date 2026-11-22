@@ -11,7 +11,7 @@ from cbm.feature_family import make_loaders
 from references.core import (  # noqa: F401
     load_artifacts as _load_artifacts, logits_from_std, raw_acts_from_emb, std_acts_from_emb,
 )
-from datasets.paths import DATA_DIR
+from loaders.paths import DATA_DIR
 
 FEATURE_KEY = "salf_c"
 load_emb_split, load_cell = make_loaders(FEATURE_KEY, DATA_DIR / "salfcbm_feats")

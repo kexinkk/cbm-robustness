@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from datasets.paths import CHECKPOINT_DIR
+from loaders.paths import CHECKPOINT_DIR
 from cbm.dcbm.persistence import load_cbm_artifacts
 from cbm.dcbm.pipeline import (_read_upstream_emb, _resolve_dcbm_repo,
                                       _UPSTREAM_DATASET_NAME, _DEFAULT_MODEL_TAG as _UPSTREAM_MODEL_TAG)

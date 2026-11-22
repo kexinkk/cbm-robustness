@@ -59,7 +59,7 @@ def embed(ids: list[str]) -> torch.Tensor:
         assert d["image_ids"] == ids
         return d["clip_emb"]
     from corruptions.corruption_eval import _clip_forward_factory, _load_clip
-    from datasets.derm7pt.data import clean_image
+    from loaders.derm7pt.data import clean_image
     from common.seeding import set_all_seeds
     set_all_seeds(42)
     model, preprocess = _load_clip("cuda", clip_arch="ViT-B/16")

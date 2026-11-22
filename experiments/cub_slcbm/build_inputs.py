@@ -29,8 +29,8 @@ import torch
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "src"))
 
-from datasets.cub_parts import _tables  # noqa: E402
-from datasets.paths import DATA_DIR, EXPERIMENTS_DIR  # noqa: E402
+from loaders.cub_parts import _tables  # noqa: E402
+from loaders.paths import DATA_DIR, EXPERIMENTS_DIR  # noqa: E402
 from cbm.pcbm.cub_attributes import class_attribute_labels, kept_attribute_names  # noqa: E402
 
 OUT = DATA_DIR / "checkpoints" / "slcbm"

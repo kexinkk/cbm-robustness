@@ -26,7 +26,7 @@ from typing import Sequence
 import numpy as np
 import torch
 
-from datasets.paths import CHECKPOINT_DIR, REPO_ROOT
+from loaders.paths import CHECKPOINT_DIR, REPO_ROOT
 from cbm.dcbm.analysis import load_per_image_cell
 
 # The 10 ImageNet-C families the §3.4 pass uses (order fixed; matches shift_grids.npz).

@@ -28,7 +28,7 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO / "experiments" / "cub_salfcbm"))
 from cbm.families import Family  # noqa: E402
-from datasets.paths import DATA_DIR  # noqa: E402
+from loaders.paths import DATA_DIR  # noqa: E402
 from cbm.salfcbm.model import spatial_pool  # noqa: E402
 from concept_pool import select  # noqa: E402
 

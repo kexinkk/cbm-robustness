@@ -42,7 +42,7 @@ from corruptions import (
     apply_hendrycks_cifar10,
     apply_hendrycks_imagenet,
 )
-from datasets.paths import cifar10_dir, cub_dir, imagenet_dir
+from loaders.paths import cifar10_dir, cub_dir, imagenet_dir
 from cbm.dcbm.pipeline import propagate, stratified_sampler
 
 # Upstream DCBM file-name casing (cifar10 lowercase, ImageNet PascalCase).
@@ -152,7 +152,7 @@ def _load_imagenet_image(image_id: str, wnid: str, split: str) -> np.ndarray:
     _check_split(split)
     from torchvision import transforms as T
     cc = T.Compose([T.Resize(256), T.CenterCrop(224)])
-    from datasets.paths import imagenet_image_path
+    from loaders.paths import imagenet_image_path
     p = imagenet_image_path(split, wnid, image_id)
     with Image.open(p) as im:
         return np.asarray(cc(im.convert("RGB")))

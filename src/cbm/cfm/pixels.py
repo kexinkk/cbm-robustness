@@ -77,7 +77,7 @@ def _clip_equiv_224(path) -> np.ndarray:
 
 
 def _clean_path(dataset: str, split: str, image_id: str, cls: str) -> Path:
-    from datasets import paths
+    from loaders import paths
     if dataset == "cifar10":
         return paths.cifar10_dir() / split / cls / image_id
     if dataset == "cub":
@@ -94,14 +94,14 @@ _DERM_ROWS: dict | None = None
 
 def _derm_path(image_id: str) -> Path:
     global _DERM_ROWS
-    from datasets.derm7pt.data import image_path, read_manifest
+    from loaders.derm7pt.data import image_path, read_manifest
     if _DERM_ROWS is None:
         _DERM_ROWS = {r["image_id"]: r for s in ("train", "val", "test") for r in read_manifest(s)}
     return image_path(_DERM_ROWS[image_id], "derm")
 
 
 def _skincon_path(image_id: str) -> Path:
-    from datasets.skincon.data import image_path
+    from loaders.skincon.data import image_path
     return image_path({"image_id": image_id})
 
 
@@ -109,10 +109,10 @@ def load_clean(dataset: str, split: str, ids: list[str], classes: list[str]) -> 
     out = []
     for i, c in zip(ids, classes):
         if dataset == "derm7pt":
-            from datasets.derm7pt.data import clean_image
+            from loaders.derm7pt.data import clean_image
             out.append(clean_image(_derm_path(i)))
         elif dataset == "skincon":
-            from datasets.derm7pt.data import clean_image
+            from loaders.derm7pt.data import clean_image
             out.append(clean_image(_skincon_path(i)))
         elif dataset == "cifar10":
             from common.clip_embed import _load_image
@@ -140,7 +140,7 @@ def load_corrupted(dataset: str, corruption: str, severity: int, ids: list[str],
         from corruptions.hendrycks_imagenet import (
             HENDRYCKS_IMAGENET_TRANSFORMS, apply_hendrycks_imagenet,
         )
-        from datasets.derm7pt.data import clean_image
+        from loaders.derm7pt.data import clean_image
         imgs = []
         path_of = _derm_path if dataset == "derm7pt" else _skincon_path
         for i in ids:
@@ -185,7 +185,7 @@ def load_train_corrupted(dataset: str, corruption: str, severity: int, ids, clas
 def load_train_clean(dataset: str, ids, classes) -> np.ndarray:
     """Clean fit-subset pixels, CLIP-equivalent (as the cached clean train z); ImageNet
     subset images live under imagenet_dir()/train (imagenet_subset.tar layout)."""
-    from datasets import paths
+    from loaders import paths
     assert dataset == "imagenet", dataset
     return np.stack([_clip_equiv_224(paths.imagenet_image_path("train", c, i)) for i, c in zip(ids, classes)])
 

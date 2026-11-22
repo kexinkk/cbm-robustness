@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-from datasets.paths import REPO_ROOT
+from loaders.paths import REPO_ROOT
 
 WS_DIR = Path(os.environ.get("DCBM_DERM7PT_WS",
                              "data/derm7pt"))

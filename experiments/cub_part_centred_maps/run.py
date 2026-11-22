@@ -37,7 +37,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 from corruptions.corruption_eval import resolve_corruptions  # noqa: E402
-from datasets.cub_parts import group_part_indices  # noqa: E402
+from loaders.cub_parts import group_part_indices  # noqa: E402
 
 LOC = REPO / "experiments" / "concept_localization" / "cub"
 PARTS_DIR = REPO / "experiments" / "cub_concept_localization"

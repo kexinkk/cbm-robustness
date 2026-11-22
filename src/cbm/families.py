@@ -19,7 +19,7 @@ from pathlib import Path
 import torch
 import yaml
 
-from datasets.paths import EXPERIMENTS_DIR
+from loaders.paths import EXPERIMENTS_DIR
 
 REPO_ROOT = EXPERIMENTS_DIR.parent
 # Short `module:` names used in families.yaml / the recovery configs -> family-core module.

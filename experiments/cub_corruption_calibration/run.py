@@ -42,7 +42,7 @@ from corruptions import (
     SENSOR_TRANSFORMS,
     apply_hendrycks_imagenet,
 )
-from datasets.paths import cub_dir
+from loaders.paths import cub_dir
 
 SEVERITIES = (1, 2, 3, 4, 5)
 HERE = Path(__file__).resolve().parent
@@ -233,7 +233,7 @@ def main() -> None:
 
     summary = {
         "config": {"severities": list(SEVERITIES)},
-        "datasets": {
+        "loaders": {
             "cub": {
                 "config": {"subset": subset_size, "seed": seed},
                 "git_commit": git_sha(),

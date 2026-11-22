@@ -40,7 +40,7 @@ import yaml
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
-from datasets.paths import DATA_DIR  # noqa: E402
+from loaders.paths import DATA_DIR  # noqa: E402
 from cbm.salfcbm.model import spatial_pool  # noqa: E402
 
 LFCBM = Path(os.environ.get("LFCBM_REPO", Path.home() / "Label-free-CBM"))
@@ -163,7 +163,7 @@ def stage_prep(a, cfg):
     torch.save(((Zva / Zva.norm(dim=-1, keepdim=True)).to(dev) @ T.t()).cpu(), cd / "val_global_clip.pt")
     print(f"[prep] clip cutoff {cut}: {len(names)} concepts", flush=True)
     from cbm.salfcbm.targets import local_targets, local_targets_full
-    from datasets.paths import cub_dir
+    from loaders.paths import cub_dir
     from PIL import Image
     for split in ("train", "val", "test"):
         dst = cd / f"{split}.pt"

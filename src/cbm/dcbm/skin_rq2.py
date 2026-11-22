@@ -36,7 +36,7 @@ from sklearn.preprocessing import StandardScaler
 from cbm.dcbm.bank import bank_crop_keys, centroids_from_segcrop, stack_segcrop_emb
 from corruptions.corruption_eval import resolve_corruptions
 from cbm.dcbm import skin
-from datasets.paths import CHECKPOINT_DIR, EXPERIMENTS_DIR
+from loaders.paths import CHECKPOINT_DIR, EXPERIMENTS_DIR
 from cbm.dcbm.persistence import load_cbm_artifacts
 
 SEVS = [1, 2, 3, 4, 5]

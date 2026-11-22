@@ -33,7 +33,7 @@ from run_concept_auc import CORRS, SEVS  # noqa: E402
 from run_concept_auc_matched import labels_for, scores  # noqa: E402
 
 from cbm.families import Family  # noqa: E402
-from datasets.paths import EXPERIMENTS_DIR  # noqa: E402
+from loaders.paths import EXPERIMENTS_DIR  # noqa: E402
 
 M_GRID = (5, 10, 25)
 RANDOM_SEEDS = (0, 1, 2)

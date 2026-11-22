@@ -14,7 +14,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-from datasets.paths import DATA_DIR
+from loaders.paths import DATA_DIR
 
 _WNID_JSON = DATA_DIR / "imagenet_wnid_to_name.json"
 

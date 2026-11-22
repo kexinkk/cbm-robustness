@@ -34,7 +34,7 @@ import os
 import random
 from pathlib import Path
 
-from datasets.paths import imagenet_dir
+from loaders.paths import imagenet_dir
 
 
 def split_wnid(

@@ -34,7 +34,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "src"))
 
 from attribution import localization as L  # noqa: E402
-from datasets.cub_parts import PARTS  # noqa: E402
+from loaders.cub_parts import PARTS  # noqa: E402
 
 PART_GROUP = {"beak": "head", "crown": "head", "forehead": "head", "left eye": "head",
               "right eye": "head", "nape": "head", "throat": "head",
@@ -43,7 +43,7 @@ PART_GROUP = {"beak": "head", "crown": "head", "forehead": "head", "left eye": "
               "back": "body", "belly": "body", "breast": "body"}
 def _group_idx(labels: dict) -> dict:
     """Keypoint index tensor for every part label in use ('+'-joined labels = union)."""
-    from datasets.cub_parts import group_part_indices
+    from loaders.cub_parts import group_part_indices
     used = {v["label"] for v in labels.values()} - {"object", "none"}
     return {g: torch.tensor(group_part_indices(g, PART_GROUP)) for g in used}
 

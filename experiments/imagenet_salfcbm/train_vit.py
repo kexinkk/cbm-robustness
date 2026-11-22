@@ -44,7 +44,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO / "experiments" / "cub_salfcbm"))
-from datasets.paths import DATA_DIR  # noqa: E402
+from loaders.paths import DATA_DIR  # noqa: E402
 from cbm.salfcbm.model import spatial_pool  # noqa: E402
 
 LFCBM = Path(os.environ.get("LFCBM_REPO", Path.home() / "Label-free-CBM"))
@@ -103,7 +103,7 @@ def concept_text(rec, cfg, dev):
 # ----------------------------------------------------------------------------- prep
 def stage_prep(a):
     from run import Backbone
-    from datasets.paths import imagenet_image_path
+    from loaders.paths import imagenet_image_path
     from cbm.salfcbm.targets import local_targets
     rec, cfg = cfgs()
     dst = CACHE / f"prep_{a.shard:02d}.pt"
@@ -245,7 +245,7 @@ def stage_pool(a):
         names.extend(b[0] for b in buf); buf.clear()
 
     if a.split == "test":
-        from datasets.paths import imagenet_image_path
+        from loaders.paths import imagenet_image_path
         ids, _, y, classes = load_emb_split("imagenet", "test")
         paths = [imagenet_image_path("test", classes[int(c)], i) for i, c in zip(ids, y)]
         with mp.get_context("fork").Pool(14) as pool:

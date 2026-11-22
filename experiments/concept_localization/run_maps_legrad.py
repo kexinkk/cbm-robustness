@@ -36,7 +36,7 @@ def reference_z(F_: Family, ds: str, cond: str, ids: list[str]):
     if C.gate_off(ds):
         return None                                       # E12 PartImageNet: no cached cells (own clean forward)
     if cond == "clean":
-        if C.CFG["datasets"][ds].get("clean_crop") == "resize256_center224":
+        if C.CFG["loaders"][ds].get("clean_crop") == "resize256_center224":
             return None                                   # cached clean z uses CLIP's crop
         rid, z, _ = F_.clean("test")
     else:

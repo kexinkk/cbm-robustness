@@ -46,7 +46,7 @@ REPO = HERE.parents[1]
 from cbm.dcbm.analysis import load_per_image_cell
 from cbm.dcbm.bridge import build_cbm, evaluate_split
 from cbm.dcbm.persistence import LinearProbe, load_cbm_artifacts
-from datasets.paths import CHECKPOINT_DIR
+from loaders.paths import CHECKPOINT_DIR
 from common.runs import capture_context
 from common.seeding import set_all_seeds
 

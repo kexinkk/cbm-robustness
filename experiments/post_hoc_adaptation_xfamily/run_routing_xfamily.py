@@ -95,7 +95,7 @@ def main() -> None:
     # --- fit-split activations -------------------------------------------------
     sub = torch.load(train_z_root / "subset.pt", map_location="cpu")
     fit_ids, y_fit = sub["ids"], sub["y"]
-    _, ztr_all, row_tr, _ = _clean_z(core, ds, cfg["datasets"][ds]["fit_split"])
+    _, ztr_all, row_tr, _ = _clean_z(core, ds, cfg["loaders"][ds]["fit_split"])
     ztr = ztr_all[[row_tr[i] for i in fit_ids]].to(device)
     a_cl_tr = core.std_acts_from_emb(ztr, art).cpu()
     n_classes = int(y_fit.max().item()) + 1
@@ -153,7 +153,7 @@ def main() -> None:
     ev = cfg["eval"]
     population = ev.get("population", "full")
     sevs = tuple(ev.get("severities", (1, 3, 5)))
-    _, _, row_te, y_te_all = _clean_z(core, ds, cfg["datasets"][ds]["eval_split"])
+    _, _, row_te, y_te_all = _clean_z(core, ds, cfg["loaders"][ds]["eval_split"])
 
     def _cell_path(corr, sev):
         if population == "full":

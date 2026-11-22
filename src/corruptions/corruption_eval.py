@@ -46,7 +46,7 @@ def _severity_shift_rate(seq):
         return 0.0
     return sum(1 for a, b in zip(seq[:-1], seq[1:]) if a != b) / (len(seq) - 1)
 from common.metrics_sink import MetricsSink
-from datasets.paths import (
+from loaders.paths import (
     CHECKPOINT_DIR,
     cifar10_dir,
     imagenet_dir,

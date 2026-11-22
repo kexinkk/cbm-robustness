@@ -200,7 +200,7 @@ def main() -> None:
     t0 = time.time()
 
     # --- source stats: pooled + shrunk precision on clean-train raw scores ---
-    ids, X, y, classes = core.load_emb_split(fds, cfg["datasets"][ds]["fit_split"])
+    ids, X, y, classes = core.load_emb_split(fds, cfg["loaders"][ds]["fit_split"])
     C = len(classes)
     # subsample clean train for the covariance (plenty; keeps it fast)
     n = min(len(ids), 200_000)
@@ -220,7 +220,7 @@ def main() -> None:
 
     # --- per-cell transductive adaptation + eval (clean test cell + 10 x sevs) ---
     from run_recovery_xfamily import _git_sha, _row_map, _test_cell   # same cell IO as the recovery runner
-    te_ids, X_te, y_te, _ = core.load_emb_split(fds, cfg["datasets"][ds]["eval_split"])
+    te_ids, X_te, y_te, _ = core.load_emb_split(fds, cfg["loaders"][ds]["eval_split"])
     row_te = _row_map(list(te_ids))
     binary = C == 2
 

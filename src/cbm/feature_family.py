@@ -14,7 +14,7 @@ from pathlib import Path
 
 import torch
 
-from datasets.paths import DATA_DIR
+from loaders.paths import DATA_DIR
 
 FEAT_ROOT = Path(os.environ.get("DCBM_CFM_FEATURES", DATA_DIR / "cfm_features"))
 

@@ -49,7 +49,7 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(HERE))
 
-from datasets.paths import CHECKPOINT_DIR  # noqa: E402
+from loaders.paths import CHECKPOINT_DIR  # noqa: E402
 from cbm.dcbm.persistence import load_cbm_artifacts  # noqa: E402
 from recovery.eval_grid import recovery_provenance  # noqa: E402
 from cbm.dcbm.pipeline import (  # noqa: E402

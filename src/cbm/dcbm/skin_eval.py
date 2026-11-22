@@ -35,7 +35,7 @@ from sklearn.metrics import roc_auc_score
 from corruptions.corruption_eval import resolve_corruptions
 from cbm.dcbm import skin
 from common.metrics_sink import MetricsSink
-from datasets.paths import CHECKPOINT_DIR, EXPERIMENTS_DIR, REPO_ROOT
+from loaders.paths import CHECKPOINT_DIR, EXPERIMENTS_DIR, REPO_ROOT
 from cbm.dcbm.persistence import load_cbm_artifacts
 from cbm.dcbm.pipeline import compare_clean_vs_corrupted, propagate, propagate_corrupted_cell
 from common.runs import capture_context

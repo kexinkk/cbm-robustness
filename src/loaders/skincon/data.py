@@ -23,8 +23,8 @@ import csv
 import os
 from pathlib import Path
 
-from datasets.derm7pt.data import clean_image, generate_cell_from_paths  # noqa: F401
-from datasets.paths import REPO_ROOT
+from loaders.derm7pt.data import clean_image, generate_cell_from_paths  # noqa: F401
+from loaders.paths import REPO_ROOT
 
 WS_DIR = Path(os.environ.get("DCBM_SKINCON_WS",
                              "data/skincon"))

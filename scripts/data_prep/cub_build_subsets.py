@@ -33,7 +33,7 @@ import random
 from collections import defaultdict
 from pathlib import Path
 
-from datasets.paths import EXPERIMENTS_DIR, cub_dir
+from loaders.paths import EXPERIMENTS_DIR, cub_dir
 
 DCBM_REPO = Path(os.environ.get("DCBM_REPO", Path.home() / "DCBM"))
 SUBSET_DIR = DCBM_REPO / "data" / "Embeddings" / "subsets" / "CUB"  # PascalCase (gotcha #6/#8)

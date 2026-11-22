@@ -25,7 +25,7 @@ import numpy as np
 import torch
 
 from cbm.dcbm import skin
-from datasets.paths import CHECKPOINT_DIR, REPO_ROOT
+from loaders.paths import CHECKPOINT_DIR, REPO_ROOT
 from common.runs import capture_context
 from common.seeding import set_all_seeds
 

@@ -22,7 +22,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-from datasets.paths import DATA_DIR
+from loaders.paths import DATA_DIR
 
 # fast.ai S3 mirror — public, reliable, byte-identical to the canonical tarball.
 # (The Caltech data.caltech.edu record 403s to non-browser clients; the old

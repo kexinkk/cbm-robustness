@@ -26,7 +26,7 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(HERE))
 from valpool_split import split_indices  # noqa: E402
-from datasets.paths import DATA_DIR  # noqa: E402
+from loaders.paths import DATA_DIR  # noqa: E402
 
 SRC = REPO / "experiments/imagenet_pruned_concepts_family_retrain/run.py"
 spec = importlib.util.spec_from_file_location("retrain_family", SRC)

@@ -34,7 +34,7 @@ from corruptions import (
     imagenet_c_severity_dir,
     load_cifar10c,
 )
-from datasets.paths import DATA_DIR, imagenet_dir
+from loaders.paths import DATA_DIR, imagenet_dir
 
 SEVERITIES = (1, 2, 3, 4, 5)
 HERE = Path(__file__).resolve().parent
@@ -241,9 +241,9 @@ def main() -> None:
         with open(args.out) as f:
             summary = json.load(f)
     else:
-        summary = {"config": {"severities": list(SEVERITIES)}, "datasets": {}}
-    summary.setdefault("datasets", {})
-    summary["datasets"][args.dataset] = {
+        summary = {"config": {"severities": list(SEVERITIES)}, "loaders": {}}
+    summary.setdefault("loaders", {})
+    summary["loaders"][args.dataset] = {
         "config": {"subset": args.subset, "seed": args.seed},
         "git_commit": git_sha(),
         "elapsed_seconds": round(elapsed, 1),

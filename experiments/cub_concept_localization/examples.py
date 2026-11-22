@@ -27,7 +27,7 @@ import torch
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "src"))
-from datasets.cub_parts import group_part_indices  # noqa: E402
+from loaders.cub_parts import group_part_indices  # noqa: E402
 
 PAIRS = {"A": ("lfcbm", "salfcbm"), "B": ("pcbm", "slcbm")}
 FIG_CORRS = ["gaussian_noise", "patch_masking"]

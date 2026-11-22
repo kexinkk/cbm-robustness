@@ -13,7 +13,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from corruptions.corruption_eval import _clip_forward_factory, _load_clip  # noqa: E402
-from datasets.skincon.data import clean_image, image_path, read_manifest  # noqa: E402
+from loaders.skincon.data import clean_image, image_path, read_manifest  # noqa: E402
 
 OUT = Path(os.environ.get("DCBM_REPO", Path.home() / "DCBM")) / "data" / "Embeddings"
 

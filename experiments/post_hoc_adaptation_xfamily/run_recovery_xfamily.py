@@ -339,7 +339,7 @@ def _run_explain(cfg, ds, fds, fam, bank, K, core, art, corrs, method_spec, args
     ev = cfg["eval"]
     sevs = tuple(ev.get("severities", (1, 3, 5)))
     population = args.explain_population or ev.get("population", "full")
-    _, X_te, row_te, y_te = _clean_z(core, fds, cfg["datasets"][ds]["eval_split"])
+    _, X_te, row_te, y_te = _clean_z(core, fds, cfg["loaders"][ds]["eval_split"])
     W_g, b_g = art["W_g"], art["b_g"]
     keys = ("adapt_cost", "corr_stability", "jaccard5", "jac_cost", "jac_stab", "phi_spear")
     CH = 8192                                                    # row chunk for the rank metric
@@ -575,7 +575,7 @@ def _fit_adapters(args, cfg, rc, ds, fds, fam, core, art, K, fit_ids, y_fit, n_c
                   train_cell_dir, device, t0):
     """The adapter fit block of main() (moved into a function 2026-11-09, code unchanged): CR ridge W_r,
     LPR / CR+LPR / ReStd(refit) heads warm-started from the deployed head."""
-    _, ztr_all, row_tr, _ = _clean_z(core, fds, cfg["datasets"][ds]["fit_split"])
+    _, ztr_all, row_tr, _ = _clean_z(core, fds, cfg["loaders"][ds]["fit_split"])
     ztr = ztr_all[[row_tr[i] for i in fit_ids]].to(device)
     a_cl_tr = core.std_acts_from_emb(ztr, art).cpu()                 # (N,K) clean anchor
     n_classes = int(y_fit.max().item()) + 1
@@ -649,7 +649,7 @@ def _eval_modes(args, cfg, ds, fds, fam, bank, K, core, art, corrs, eval_corrs, 
                 out[m] = d
         return out
 
-    _, X_te, row_te, y_te_all = _clean_z(core, fds, cfg["datasets"][ds]["eval_split"])
+    _, X_te, row_te, y_te_all = _clean_z(core, fds, cfg["loaders"][ds]["eval_split"])
     hits: dict = {}                         # per method: Σ_cells correct, per clean-test row
     clean_hit = {}
     with torch.no_grad():

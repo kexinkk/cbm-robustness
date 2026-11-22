@@ -35,7 +35,7 @@ REPO_SRC = Path(__file__).resolve().parents[2] / "src"
 if str(REPO_SRC) not in sys.path:
     sys.path.insert(0, str(REPO_SRC))
 from common.clip_embed import compute_embeddings_batched, model_tag  # noqa: E402
-from datasets.paths import imagenet_dir  # noqa: E402
+from loaders.paths import imagenet_dir  # noqa: E402
 
 
 DCBM_REPO = Path(os.environ.get("DCBM_REPO", Path.home() / "DCBM"))

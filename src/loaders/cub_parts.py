@@ -20,7 +20,7 @@ from pathlib import Path
 
 import numpy as np
 
-from datasets.paths import DATA_DIR
+from loaders.paths import DATA_DIR
 
 META = DATA_DIR / "raw" / "cub_meta"
 CROP, RESIZE = 224, 256

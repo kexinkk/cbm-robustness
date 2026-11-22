@@ -40,7 +40,7 @@ REPO_ROOT = HERE.parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from corruptions.corruption_eval import _clip_forward_factory, _load_clip  # noqa: E402
-from datasets.paths import CHECKPOINT_DIR  # noqa: E402
+from loaders.paths import CHECKPOINT_DIR  # noqa: E402
 from cbm.dcbm.persistence import load_cbm_artifacts  # noqa: E402
 from recovery import pair_gen_cell, pair_gen_clean  # noqa: E402
 from common.seeding import set_all_seeds  # noqa: E402

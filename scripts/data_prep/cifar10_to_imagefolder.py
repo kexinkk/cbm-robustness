@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from datasets.paths import cifar10_dir, DATA_DIR
+from loaders.paths import cifar10_dir, DATA_DIR
 
 
 RAW_DIR = DATA_DIR / "raw" / "cifar-10-batches-py"

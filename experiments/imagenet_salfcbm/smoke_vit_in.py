@@ -5,7 +5,7 @@ sys.path[:0] = [REPO + "/src", REPO + "/experiments/cub_salfcbm", REPO + "/exper
 from run import Backbone
 from train_vit import _load_path
 from cbm.dcbm.core import load_emb_split
-from datasets.paths import imagenet_image_path
+from loaders.paths import imagenet_image_path
 from transformers import ViTForImageClassification
 ids, _, y, classes = load_emb_split("imagenet", "test")
 sel = torch.randperm(len(ids), generator=torch.Generator().manual_seed(0))[:2000].tolist()

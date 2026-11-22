@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from datasets.paths import cifar10_c_dir
+from loaders.paths import cifar10_c_dir
 
 # Natural-degradation types selected for evaluation.
 SELECTED_CORRUPTIONS = ("motion_blur", "gaussian_noise", "jpeg_compression", "fog")

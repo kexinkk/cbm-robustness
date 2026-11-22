@@ -19,7 +19,7 @@ from scipy.stats import spearmanr
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
-from datasets.paths import DATA_DIR  # noqa: E402
+from loaders.paths import DATA_DIR  # noqa: E402
 
 CKPT = REPO / "experiments" / "cub_slcbm" / "seed2_paper" / "trainable_weights.pt"
 RES = HERE / "results" / "cub" / "slcbm"

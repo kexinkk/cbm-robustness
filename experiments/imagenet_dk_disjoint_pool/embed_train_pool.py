@@ -8,7 +8,7 @@ and the 128,118-image refit pool) and writes
 which compute_dk.py reads. Skips cells that already exist.
 
 Launch with PYTHONHASHSEED=0: the per-image corruption seed is a Python string hash
-(see datasets.train_pool), and 0 is the seed of the released numbers.
+(see loaders.train_pool), and 0 is the seed of the released numbers.
 
 Usage:
     PYTHONHASHSEED=0 python experiments/imagenet_dk_disjoint_pool/embed_train_pool.py [--task i]
@@ -34,8 +34,8 @@ sys.path.insert(0, str(REPO / "src"))
 from corruptions.corruption_eval import (  # noqa: E402
     _clip_forward_factory, _load_clip, resolve_corruptions,
 )
-from datasets.paths import DATA_DIR  # noqa: E402
-from datasets.train_pool import corrupted_train_image  # noqa: E402
+from loaders.paths import DATA_DIR  # noqa: E402
+from loaders.train_pool import corrupted_train_image  # noqa: E402
 
 CELL_ROOT = Path(os.environ.get("DK_POOL_CELL_ROOT", DATA_DIR / "dk_disjoint_pool" / "train_cells"))
 SEVERITIES = [1, 2, 3, 4, 5]

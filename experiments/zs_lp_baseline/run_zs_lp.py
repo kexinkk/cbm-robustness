@@ -99,7 +99,7 @@ def main() -> None:
         if isinstance(t, str):
             cfg["zs"]["templates"][k] = json.loads((HERE / t).read_text())
     ds, dev = args.dataset, (args.device if torch.cuda.is_available() else "cpu")
-    dcfg, lcfg = cfg["datasets"][ds], cfg["lp"]
+    dcfg, lcfg = cfg["loaders"][ds], cfg["lp"]
     out_dir = HERE / ds
     out_dir.mkdir(parents=True, exist_ok=True)
     t0 = time.time()

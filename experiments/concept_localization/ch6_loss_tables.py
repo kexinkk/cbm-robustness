@@ -441,14 +441,14 @@ def main():
                     "severity_value": "mean over the ten corruptions (per_severity_mean)",
                     "derm7pt_source": "post-mask localization.json (sauc keys vs SAM2 pseudo-lesion mask, 310 images); "
                                       "localization.pre_masks.json has no sauc keys and is not used"},
-           "datasets": {}}
+           "loaders": {}}
     for ds, fams in MODELS.items():
-        out["datasets"][ds] = {f: model_entry(ds, f, missing) for f in fams}
-    out["imagenet_partimagenet_appf"] = imagenet_legrad_rows(out["datasets"]["imagenet"], missing)
+        out["loaders"][ds] = {f: model_entry(ds, f, missing) for f in fams}
+    out["imagenet_partimagenet_appf"] = imagenet_legrad_rows(out["loaders"]["imagenet"], missing)
     for ds in ("cub", "imagenet"):
-        for e in out["datasets"][ds].values():
+        for e in out["loaders"][ds].values():
             e["split"] = split_block(e)
-    out["random_reference"] = random_reference(out["datasets"]["cub"])
+    out["random_reference"] = random_reference(out["loaders"]["cub"])
     write_random_block(out["random_reference"])
     out["on_object_share_cub"] = evidence_on_object()
     out["direction_b_cub"] = direction_b()
@@ -464,7 +464,7 @@ def main():
          "is selected on the clean map (the anchor part is chosen there), so it is optimistic for clean and unbiased for "
          "the corrupted-vs-clean comparison; floor 0.5 by construction.", ""]
     for ds in ("cub", "imagenet"):
-        ents = out["datasets"][ds]
+        ents = out["loaders"][ds]
         floor_loc = next((e["locality"]["m0"] for e in ents.values() if e.get("locality")), None)
         for s in TABLE_SEVS:
             L += [f"## {ds} · `tab:rq3:loss` · severity {s}", ""] + md_loss(ds, ents, s, floor_loc) + [""]
@@ -479,7 +479,7 @@ def main():
     for s in TABLE_SEVS:
         L += [f"## derm7pt · `tab:rq3:skin` · severity {s}", "",
               "Object sAUC of the class map against the SAM2 pseudo-lesion mask (post-mask `localization.json`, 310 of 395 "
-              "images with a kept mask); $R$ and $F$ over all 395.", ""] + md_skin(out["datasets"]["derm7pt"], s) + [""]
+              "images with a kept mask); $R$ and $F$ over all 395.", ""] + md_skin(out["loaders"]["derm7pt"], s) + [""]
     for s in TABLE_SEVS:
         L += [f"## cub · `tab:rq3:dirb` · severity {s}", "", "From `direction_b_summary.json` `<fam>.per_severity.s"
               f"{s}`.", ""] + md_dirb(out["direction_b_cub"], s) + [""]

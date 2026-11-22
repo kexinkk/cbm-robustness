@@ -100,7 +100,7 @@ def robust_keep_idx(cbm_cfg: dict, arm_cfg: dict) -> np.ndarray:
 def load_full_artifacts(cbm: str, cbm_cfg: dict, device: str = "cpu") -> dict:
     if cbm_cfg["kind"] == "dcbm":
         from cbm.dcbm.persistence import load_cbm_artifacts
-        from datasets.paths import CHECKPOINT_DIR
+        from loaders.paths import CHECKPOINT_DIR
         return load_cbm_artifacts(CHECKPOINT_DIR / cbm_cfg["bank_ckpt"], device=device)
     if cbm_cfg["kind"] == "lfcbm":
         from cbm.lfcbm import core as lf

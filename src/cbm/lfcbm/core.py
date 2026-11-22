@@ -9,7 +9,7 @@ from pathlib import Path
 
 import torch
 
-from datasets.paths import REPO_ROOT
+from loaders.paths import REPO_ROOT
 
 LFCBM_REPO = Path(os.environ.get("LFCBM_REPO", Path.home() / "Label-free-CBM"))
 DCBM_REPO = Path(os.environ.get("DCBM_REPO", REPO_ROOT.parent / "DCBM"))
@@ -40,7 +40,7 @@ def load_emb_split(dataset: str, split: str, cache: bool = True):
     ImageNet train file) and caches the result in the workspace; later calls
     load the stack in seconds.
     """
-    from datasets.paths import DATA_DIR
+    from loaders.paths import DATA_DIR
 
     stack = DATA_DIR / "lfcbm" / dataset / f"stack_{split}.pt"
     if cache and stack.exists():

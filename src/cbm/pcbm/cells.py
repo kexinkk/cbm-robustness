@@ -12,7 +12,7 @@ from pathlib import Path
 
 import torch
 
-from datasets.paths import REPO_ROOT
+from loaders.paths import REPO_ROOT
 
 IMAGENET_PROP_ROOT = REPO_ROOT / "experiments" / "imagenet_c_propagation"
 

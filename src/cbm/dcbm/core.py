@@ -46,7 +46,7 @@ from pathlib import Path
 
 import torch
 
-from datasets.paths import REPO_ROOT
+from loaders.paths import REPO_ROOT
 
 DCBM_REPO = Path(os.environ.get("DCBM_REPO", REPO_ROOT.parent / "DCBM"))
 
@@ -67,7 +67,7 @@ def load_emb_split(dataset: str, split: str, cache: bool = True):
     stack cache the LF-CBM point built — the embeddings are the identical CLIP
     ViT-B/16 files, so no re-stacking.
     """
-    from datasets.paths import DATA_DIR
+    from loaders.paths import DATA_DIR
 
     stack = DATA_DIR / "lfcbm" / dataset / f"stack_{split}.pt"
     if cache and stack.exists():

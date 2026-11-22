@@ -30,7 +30,7 @@ from cbm.dcbm.concept_names import (  # noqa: E402
     load_centroid_representative_crops,
     load_concept_names,
 )
-from datasets.imagenet_labels import wnid_to_name  # noqa: E402
+from loaders.imagenet_labels import wnid_to_name  # noqa: E402
 
 
 def _pretty(name: str, dataset: str) -> str:

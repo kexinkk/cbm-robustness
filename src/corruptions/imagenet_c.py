@@ -18,7 +18,7 @@ from typing import Callable
 
 from torchvision.datasets import ImageFolder
 
-from datasets.paths import imagenet_c_dir
+from loaders.paths import imagenet_c_dir
 
 # Natural-degradation types selected for evaluation.
 SELECTED_CORRUPTIONS = ("motion_blur", "gaussian_noise", "jpeg_compression", "fog")

@@ -31,7 +31,7 @@ import sys
 import tarfile
 from pathlib import Path
 
-from datasets.paths import imagenet_c_dir
+from loaders.paths import imagenet_c_dir
 
 ZENODO_RECORD = "2235448"
 ZENODO_URL = f"https://zenodo.org/records/{ZENODO_RECORD}/files"

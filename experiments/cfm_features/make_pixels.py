@@ -60,7 +60,7 @@ def reference(cfg, dataset, unit, ids, emb_cache):
     """Cached OpenAI z for `ids` (rows aligned)."""
     import torch
     kind, a, b = parse_unit(unit)
-    ds = cfg["datasets"][dataset]
+    ds = cfg["loaders"][dataset]
     if kind in ("clean", "train_clean"):
         split = "train" if kind == "train_clean" else a
         emb = emb_cache.get(split)
@@ -90,7 +90,7 @@ def main():
                     help="skip the OpenAI z of corrupted-train pools (already cached by the CFM pass; 2026-10-07)")
     args = ap.parse_args()
     cfg = load_cfg(args.config)
-    ds = cfg["datasets"][args.dataset]
+    ds = cfg["loaders"][args.dataset]
 
     if args.write_train_subset:
         assert args.dataset == "imagenet"

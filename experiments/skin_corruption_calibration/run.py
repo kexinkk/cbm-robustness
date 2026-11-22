@@ -119,8 +119,8 @@ def write_md(out: dict, cub: dict) -> None:
          "Corridor rule (operational form of the CUB check): sensor sev1 PSNR 22–28, sev5 PSNR 11–14, monotone; natural",
          "(fixed Hendrycks-ImageNet params) within ±3 dB of the CUB cell at every severity, monotone. SSIM beside CUB;",
          "|ΔSSIM| > 0.15 is listed as a flag only (CUB itself passed with sev5 SSIM 0.09–0.75).", ""]
-    for ds in CFG["datasets"]:
-        r = out["datasets"][ds]
+    for ds in CFG["loaders"]:
+        r = out["loaders"][ds]
         L += [f"## {DS_LABEL[ds]} (n = {r['n_subset']} of {r['n_test']} test; labels {r['label_counts']})", "",
               "| corruption | " + " | ".join(f"s{s} PSNR | s{s} SSIM" for s in SEVS) + " |",
               "|---|" + "---:|" * (2 * len(SEVS))]
@@ -139,19 +139,19 @@ def write_md(out: dict, cub: dict) -> None:
 
 def main() -> None:
     jp = HERE / "calibration.json"
-    out = json.loads(jp.read_text()) if jp.exists() else {"datasets": {}}
-    cub = json.loads((REPO / CFG["cub_reference"]).read_text())["datasets"]["cub"]["corruptions"]
-    for ds in CFG["datasets"]:
-        if ds in out["datasets"]:
+    out = json.loads(jp.read_text()) if jp.exists() else {"loaders": {}}
+    cub = json.loads((REPO / CFG["cub_reference"]).read_text())["loaders"]["cub"]["corruptions"]
+    for ds in CFG["loaders"]:
+        if ds in out["loaders"]:
             print(f"[skip] {ds} already in calibration.json", flush=True)
             continue
         t0 = time.time()
         r = run_dataset(ds)
         r["elapsed_s"] = round(time.time() - t0, 1)
-        out["datasets"][ds] = r
+        out["loaders"][ds] = r
         jp.write_text(json.dumps(out, indent=1))
-    for ds in CFG["datasets"]:
-        r = out["datasets"][ds]
+    for ds in CFG["loaders"]:
+        r = out["loaders"][ds]
         r["exceptions"] = check(r["corruptions"], cub)
         hard = [e for e in r["exceptions"] if not e.startswith("[SSIM")]
         nflag = len(r["exceptions"]) - len(hard)

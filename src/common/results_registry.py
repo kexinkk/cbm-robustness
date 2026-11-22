@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-from datasets.paths import EXPERIMENTS_DIR
+from loaders.paths import EXPERIMENTS_DIR
 
 EXP = EXPERIMENTS_DIR
 CORRS = ["motion_blur", "gaussian_noise", "jpeg_compression", "fog",               # natural

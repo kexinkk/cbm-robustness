@@ -41,7 +41,7 @@ import matplotlib.pyplot as plt
 from PIL import Image
 from scipy.stats import spearmanr
 
-from datasets.paths import CHECKPOINT_DIR, REPO_ROOT
+from loaders.paths import CHECKPOINT_DIR, REPO_ROOT
 from cbm.dcbm.persistence import load_cbm_artifacts
 
 HERE       = Path(__file__).resolve().parent

@@ -35,7 +35,7 @@ from pathlib import Path
 import torch
 import tqdm
 
-from datasets.paths import imagenet_dir
+from loaders.paths import imagenet_dir
 
 
 DCBM_REPO = Path(os.environ.get("DCBM_REPO", Path.home() / "DCBM"))

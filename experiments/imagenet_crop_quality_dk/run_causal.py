@@ -35,7 +35,7 @@ import numpy as np
 import torch
 import pandas as pd
 
-from datasets.paths import CHECKPOINT_DIR, REPO_ROOT
+from loaders.paths import CHECKPOINT_DIR, REPO_ROOT
 
 HERE       = Path(__file__).resolve().parent
 REPO       = HERE.parents[1]

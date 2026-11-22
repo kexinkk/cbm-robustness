@@ -42,7 +42,7 @@ def main() -> None:
     ids = M["ids"]
     want = {Path(i).stem: k for k, i in enumerate(ids)}
     found: dict[int, tuple] = {}
-    with tarfile.open(C.REPO / C.CFG["datasets"]["imagenet"]["bbox_tgz"]) as tf:
+    with tarfile.open(C.REPO / C.CFG["loaders"]["imagenet"]["bbox_tgz"]) as tf:
         for mem in tf:
             stem = Path(mem.name).stem
             if stem not in want:

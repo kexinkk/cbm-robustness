@@ -30,7 +30,7 @@ import random
 from collections import defaultdict
 from pathlib import Path
 
-from datasets.paths import EXPERIMENTS_DIR
+from loaders.paths import EXPERIMENTS_DIR
 
 DCBM_REPO = Path(os.environ.get("DCBM_REPO", Path.home() / "DCBM"))
 SPLIT_DIR = EXPERIMENTS_DIR / "cub_baseline" / "splits"

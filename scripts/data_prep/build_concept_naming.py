@@ -17,7 +17,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
 
 from cbm.dcbm.concept_naming import DEFAULT_VOCAB, name_centroids_from_vocab  # noqa: E402
-from datasets.paths import CHECKPOINT_DIR  # noqa: E402
+from loaders.paths import CHECKPOINT_DIR  # noqa: E402
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

@@ -152,7 +152,7 @@ def main() -> None:
         arr = C.pixels(ds, "clean")
         a0 = torch.cat([forward(m, arr[s:s + B], art)[2] for s in range(0, len(ids), B)])
         sel_con, sel_act = C.select_v2(W, y.cuda(), a0)
-    skip_clean_gate = C.CFG["datasets"][ds].get("clean_crop") == "resize256_center224"
+    skip_clean_gate = C.CFG["loaders"][ds].get("clean_crop") == "resize256_center224"
     for cond in (["clean"] if a_.backbone == "rn18_released" else (a_.conds.split(",") if a_.conds else M["conditions"])):
         dst = out / f"{cond}.pt"
         if dst.exists():

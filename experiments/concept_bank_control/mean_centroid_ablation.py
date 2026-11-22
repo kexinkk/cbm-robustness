@@ -25,7 +25,7 @@ REPO_ROOT = HERE.parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 sys.path.insert(0, str(HERE))  # for run / pilot imports
 
-from datasets.paths import CHECKPOINT_DIR
+from loaders.paths import CHECKPOINT_DIR
 from cbm.dcbm.persistence import load_cbm_artifacts
 from cbm.dcbm.bridge import build_cbm
 from cbm.dcbm.pipeline import (_read_upstream_emb, _resolve_dcbm_repo,

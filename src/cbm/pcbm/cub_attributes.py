@@ -26,8 +26,8 @@ from pathlib import Path
 
 import numpy as np
 
-from datasets.cub_parts import META, _tables, attribute_names
-from datasets.paths import EXPERIMENTS_DIR
+from loaders.cub_parts import META, _tables, attribute_names
+from loaders.paths import EXPERIMENTS_DIR
 
 MIN_CLASS_COUNT = 10
 KOH_112 = [1, 4, 6, 7, 10, 14, 15, 20, 21, 23, 25, 29, 30, 35, 36, 38, 40, 44, 45, 50, 51, 53, 54, 56, 57,

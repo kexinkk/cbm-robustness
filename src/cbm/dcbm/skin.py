@@ -35,7 +35,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from datasets.paths import EXPERIMENTS_DIR
+from loaders.paths import EXPERIMENTS_DIR
 
 DCBM_REPO = Path(os.environ.get("DCBM_REPO", Path.home() / "DCBM"))
 EMB_DIR = DCBM_REPO / "data" / "Embeddings"
@@ -87,18 +87,18 @@ def split_dir(ds: str) -> Path:
 
 def read_manifest(ds: str, split: str) -> list[dict]:
     if check(ds) == "derm7pt":
-        from datasets.derm7pt.data import read_manifest as rm
+        from loaders.derm7pt.data import read_manifest as rm
     else:
-        from datasets.skincon.data import read_manifest as rm
+        from loaders.skincon.data import read_manifest as rm
     return rm(split)
 
 
 def source_image(ds: str, row: dict) -> Path:
     """Staged ($TMPDIR) full-resolution source image for SAM2 (dermoscopic for Derm7pt)."""
     if check(ds) == "derm7pt":
-        from datasets.derm7pt.data import image_path
+        from loaders.derm7pt.data import image_path
         return image_path(row, "derm")
-    from datasets.skincon.data import image_path
+    from loaders.skincon.data import image_path
     return image_path(row)
 
 

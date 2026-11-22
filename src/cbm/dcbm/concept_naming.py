@@ -27,7 +27,7 @@ import torch
 import torch.nn.functional as F
 
 from cbm.dcbm.concept_names import _centroid_key
-from datasets.paths import CHECKPOINT_DIR, DATA_DIR
+from loaders.paths import CHECKPOINT_DIR, DATA_DIR
 from cbm.dcbm.persistence import load_cbm_artifacts
 
 DEFAULT_VOCAB = DATA_DIR / "vocab" / "clip_dissect_20k.txt"

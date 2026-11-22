@@ -39,7 +39,7 @@ sys.path.insert(0, str(ROOT / "experiments/imagenet_pruned_valpool_refit"))
 from valpool_split import split_indices  # noqa: E402
 from corruptions.corruption_eval import resolve_corruptions  # noqa: E402
 from cbm.families import Family  # noqa: E402
-from datasets.paths import DATA_DIR  # noqa: E402
+from loaders.paths import DATA_DIR  # noqa: E402
 
 CFG = yaml.safe_load((HERE / "config.yaml").read_text())
 STORE = DATA_DIR / "shift_aware_head"

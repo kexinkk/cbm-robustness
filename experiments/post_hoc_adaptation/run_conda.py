@@ -38,7 +38,7 @@ from corruptions.corruption_eval import (  # noqa: E402
     _build_cifar10_corrupt_fn, _build_imagenet_corrupt_fn,
     _clip_forward_factory, _load_clip,
 )
-from datasets.paths import CHECKPOINT_DIR  # noqa: E402
+from loaders.paths import CHECKPOINT_DIR  # noqa: E402
 from cbm.dcbm.persistence import load_cbm_artifacts  # noqa: E402
 from cbm.dcbm.pipeline import propagate  # noqa: E402
 from recovery.conda.adaptations import adapt_cell  # noqa: E402

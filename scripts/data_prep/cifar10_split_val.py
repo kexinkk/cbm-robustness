@@ -33,7 +33,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from datasets.paths import cifar10_dir
+from loaders.paths import cifar10_dir
 
 
 def split_class(

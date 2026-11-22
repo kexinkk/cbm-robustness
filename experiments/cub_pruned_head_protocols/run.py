@@ -246,7 +246,7 @@ def run_l2(ctx: Ctx, arm, seed):
 def run_reg(ctx: Ctx, arm, seed, mult):
     p = out_path("reg", ctx.fam, arm, seed, mult)
     keep = keep_ids(ctx, arm, seed)
-    rec = dict(rc.CFG["datasets"]["cub"]["families"][ctx.fam]["recipe"])
+    rec = dict(rc.CFG["loaders"]["cub"]["families"][ctx.fam]["recipe"])
     key = "lambda_1" if rec["kind"] == "adam_l1" else "lam"
     base = float(rec[key])
     rec[key] = base * float(mult)

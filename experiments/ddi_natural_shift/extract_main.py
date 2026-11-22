@@ -25,7 +25,7 @@ from exp_common import CELLS, CFG, FEATS, PX, REPO, cell_files, ddi_rows  # noqa
 
 def pixels():
     from cbm.cfm.pixels import load_clean
-    from datasets.derm7pt.data import clean_image
+    from loaders.derm7pt.data import clean_image
     from cbm.dcbm.core import load_emb_split
     PX.mkdir(parents=True, exist_ok=True)
     rows = ddi_rows()

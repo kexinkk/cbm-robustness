@@ -30,7 +30,7 @@ def gt(ds: str) -> dict | None:
 
 
 def families(ds: str) -> list[str]:
-    return C.CFG["datasets"][ds]["families"]
+    return C.CFG["loaders"][ds]["families"]
 
 
 def pairs(ds: str) -> list[str]:
@@ -50,7 +50,7 @@ def concept_names(ds: str, fam: str) -> list[str]:
         from cbm.families import Family
         return [str(c) for c in Family(ds, fam).art["concepts"]]
     if fam == "slcbm":
-        from datasets.paths import DATA_DIR
+        from loaders.paths import DATA_DIR
         sfx = {"cub": "cub", "skincon": "skincon_allconcepts", "derm7pt": "derm7pt"}[ds]
         a = json.loads((DATA_DIR / "checkpoints" / "slcbm" / f"{sfx}_processed" / "attributes.json").read_text())
         return list(a.get("concepts") or a["attributes"])

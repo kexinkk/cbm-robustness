@@ -19,7 +19,7 @@ from corruptions import (
     SENSOR_TRANSFORMS,
     apply_hendrycks_imagenet,
 )
-from datasets.paths import imagenet_image_path
+from loaders.paths import imagenet_image_path
 
 
 def corruption_seed(image_id: str, corruption: str, severity: int) -> int:

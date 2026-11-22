@@ -28,7 +28,7 @@ from pathlib import Path
 import torch
 
 from cbm.dcbm.bridge import _resolve_dcbm_repo
-from datasets.paths import CHECKPOINT_DIR
+from loaders.paths import CHECKPOINT_DIR
 from cbm.dcbm.persistence import load_cbm_artifacts
 
 

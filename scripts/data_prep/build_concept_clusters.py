@@ -38,8 +38,8 @@ from cbm.dcbm.concept_names import (  # noqa: E402
     _centroid_key,
 )
 from cbm.dcbm.bridge import _resolve_dcbm_repo  # noqa: E402
-from datasets.imagenet_labels import wnid_to_name  # noqa: E402
-from datasets.paths import CHECKPOINT_DIR  # noqa: E402
+from loaders.imagenet_labels import wnid_to_name  # noqa: E402
+from loaders.paths import CHECKPOINT_DIR  # noqa: E402
 from cbm.dcbm.persistence import load_cbm_artifacts  # noqa: E402
 
 

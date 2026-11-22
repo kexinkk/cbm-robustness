@@ -37,7 +37,7 @@ import io
 import tarfile
 from pathlib import Path
 
-from datasets.paths import DATA_DIR, imagenet_dir
+from loaders.paths import DATA_DIR, imagenet_dir
 
 
 RAW_DIR = DATA_DIR / "raw"

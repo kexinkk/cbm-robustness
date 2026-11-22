@@ -61,7 +61,7 @@ from metrics.concept_stats import (
 )
 from metrics.prediction import accuracy
 from common.metrics_sink import MetricsSink
-from datasets.paths import CHECKPOINT_DIR
+from loaders.paths import CHECKPOINT_DIR
 
 
 # Canonical stage names — match the JSONL `stage` field.

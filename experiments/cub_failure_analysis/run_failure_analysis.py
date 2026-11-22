@@ -33,7 +33,7 @@ sys.path.insert(0, str(HERE.parents[1] / "src"))
 from corruptions.corruption_eval import resolve_corruptions  # noqa: E402
 from decomposition import decomposition as dec  # noqa: E402
 from cbm.families import Family  # noqa: E402
-from datasets.paths import DATA_DIR  # noqa: E402
+from loaders.paths import DATA_DIR  # noqa: E402
 from decomposition.output_metrics import cell_metrics  # noqa: E402
 
 OPENAI_Z_FAMILIES = {"dcbm", "lfcbm", "pcbm", "lp", "zs"}

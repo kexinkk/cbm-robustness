@@ -39,7 +39,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from datasets.paths import EXPERIMENTS_DIR
+from loaders.paths import EXPERIMENTS_DIR
 
 from .core import load_emb_split, raw_acts_from_emb, save_bank, save_head, save_proj_stats, load_artifacts
 

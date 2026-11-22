@@ -26,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 import sys  # noqa: E402
 sys.path.insert(0, str(REPO / "src"))
-from datasets.paths import CHECKPOINT_DIR, DATA_DIR  # noqa: E402
+from loaders.paths import CHECKPOINT_DIR, DATA_DIR  # noqa: E402
 from cbm.dcbm.persistence import LinearProbe, load_cbm_artifacts  # noqa: E402
 
 OUT_F = HERE / "reg_sweep_trainpool.jsonl"

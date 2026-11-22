@@ -52,7 +52,7 @@ def out_dir(ds, fam):
 
 
 def ks(ds, fam):
-    return (R3.CFG if fam in OLD else R6.CFG)["datasets"][ds]["families"][fam]["ks"]
+    return (R3.CFG if fam in OLD else R6.CFG)["loaders"][ds]["families"][fam]["ks"]
 
 
 # ------------------------------------------------------------------ stats

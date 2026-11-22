@@ -315,7 +315,7 @@ def pointing_appendix(d, gt, ds, fam, ok) -> dict:
     p = REPO / "experiments" / "cub_concept_localization" / fam / "concept_parts.json"
     if ds != "cub" or not p.exists():
         return {}
-    from datasets.cub_parts import group_part_indices
+    from loaders.cub_parts import group_part_indices
     sys.path.insert(0, str(HERE.parent / "cub_concept_localization"))
     from examples import PART_GROUP
     lab = json.loads(p.read_text())["concepts"]

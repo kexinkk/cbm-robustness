@@ -36,8 +36,8 @@ HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from datasets import paths as P  # noqa: E402
-from datasets.paths import CHECKPOINT_DIR  # noqa: E402
+from loaders import paths as P  # noqa: E402
+from loaders.paths import CHECKPOINT_DIR  # noqa: E402
 from cbm.dcbm.persistence import load_cbm_artifacts, save_cbm_artifacts  # noqa: E402
 from cbm.dcbm.pipeline import (  # noqa: E402
     _resolve_dcbm_repo, _read_upstream_emb, _UPSTREAM_DATASET_NAME,

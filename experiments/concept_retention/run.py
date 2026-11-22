@@ -35,7 +35,7 @@ from cbm.dcbm.concept_retention import (
     top1_shift_per_concept,
 )
 from cbm.dcbm.analysis import load_per_image_cell
-from datasets.paths import CHECKPOINT_DIR
+from loaders.paths import CHECKPOINT_DIR
 from cbm.dcbm.persistence import load_cbm_artifacts
 
 HERE = Path(__file__).resolve().parent

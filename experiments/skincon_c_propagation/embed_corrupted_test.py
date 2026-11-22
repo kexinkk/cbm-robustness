@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 from corruptions.corruption_eval import resolve_corruptions  # noqa: E402
-from datasets.skincon.data import generate_cell  # noqa: E402
+from loaders.skincon.data import generate_cell  # noqa: E402
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

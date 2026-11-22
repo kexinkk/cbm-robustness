@@ -38,9 +38,9 @@ sys.path.insert(0, str(REPO / "src"))
 from attribution.legrad_clip import LeGradCLIP, to_tensor  # noqa: E402
 from corruptions.corruption_eval import _load_clip, resolve_corruptions  # noqa: E402
 from corruptions.cub_corruption_eval import _build_cub_corrupt_fn, _cub_clean_image  # noqa: E402
-from datasets.cub_parts import image_gt  # noqa: E402
+from loaders.cub_parts import image_gt  # noqa: E402
 from cbm.families import Family  # noqa: E402
-from datasets.paths import cub_dir  # noqa: E402
+from loaders.paths import cub_dir  # noqa: E402
 from concept_pool import select  # noqa: E402
 
 

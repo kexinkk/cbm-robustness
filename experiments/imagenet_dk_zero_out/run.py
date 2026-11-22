@@ -24,7 +24,7 @@ import pandas as pd
 import torch
 import yaml
 
-from datasets.paths import CHECKPOINT_DIR
+from loaders.paths import CHECKPOINT_DIR
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]

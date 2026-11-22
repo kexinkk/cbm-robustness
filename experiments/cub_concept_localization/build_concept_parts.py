@@ -30,7 +30,7 @@ import torch.nn.functional as F
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "src"))
 
-from datasets.cub_parts import PARTS, _tables  # noqa: E402
+from loaders.cub_parts import PARTS, _tables  # noqa: E402
 from cbm.families import Family  # noqa: E402
 
 PART_GROUP = {"beak": "head", "crown": "head", "forehead": "head", "left eye": "head",
@@ -44,11 +44,11 @@ SEG = Path.home() / "DCBM" / "data" / "Segments"
 
 def text_family(fam: str) -> None:
     """Text-named families: keyword rules on the concept phrase (cub_parts.text_concept_group)."""
-    from datasets.cub_parts import text_concept_group
+    from loaders.cub_parts import text_concept_group
     F_ = Family("cub", fam)
     if fam == "slcbm":  # Koh's 112 CUB attributes (same order as the head), exact part names
         import json as _j
-        from datasets.paths import DATA_DIR
+        from loaders.paths import DATA_DIR
         names = _j.loads((DATA_DIR / "checkpoints" / "slcbm" / "cub_processed" / "attributes.json").read_text())["attributes"]
     elif fam == "cfm":   # SAE concepts are CLIP-text named in the released checkpoint
         from cbm.cfm.plan import load_cfg

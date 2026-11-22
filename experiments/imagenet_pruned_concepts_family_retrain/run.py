@@ -35,7 +35,7 @@ import torch
 import yaml
 from torch.utils.data import DataLoader, TensorDataset
 
-from datasets.paths import DATA_DIR
+from loaders.paths import DATA_DIR
 from common.seeding import set_all_seeds
 
 HERE = Path(__file__).resolve().parent

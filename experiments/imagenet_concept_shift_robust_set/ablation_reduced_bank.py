@@ -34,7 +34,7 @@ import matplotlib.pyplot as plt
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 
-from datasets.paths import CHECKPOINT_DIR
+from loaders.paths import CHECKPOINT_DIR
 from cbm.dcbm.persistence import load_cbm_artifacts
 from cbm.dcbm.analysis import load_per_image_cell
 

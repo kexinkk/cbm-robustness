@@ -32,7 +32,7 @@ import torch
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, TensorDataset
 
-from datasets.paths import DATA_DIR, REPO_ROOT
+from loaders.paths import DATA_DIR, REPO_ROOT
 from common.seeding import set_all_seeds
 
 # glm_saga (elastic-net multinomial solver) ships with the LF-CBM repo; it's a
