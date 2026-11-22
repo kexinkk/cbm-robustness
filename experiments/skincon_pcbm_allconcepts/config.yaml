@@ -1,0 +1,13 @@
+# PCBM-CAV concept-count ablation on SkinCon (author 2026-10-13). Identical to experiments/skincon_pcbm_genericity
+# (cached CLIP ViT-B/16 z, fork get_cavs: 50 pos / 50 neg fit + 50 / 50 val per concept, linear SVC C grid,
+# SGD elastic-net head with lam on clean val AUROC, seeds 0-2) except the concepts: all 48 SkinCon concepts
+# instead of the 22 with >= 50 images. 33 of 48 have < 100 train positives -> sampled with replacement
+# (the paired 22 already have 7 such). Logic: src/cbm/pcbm/skin_cav.py, concept_set "all".
+dataset: skincon
+concept_set: all
+seeds: [0, 1, 2]
+n_samples: 50
+svm_C_grid: [0.001, 0.01, 0.1, 1.0, 10.0]
+head:
+  alpha: 0.99
+  lam_grid: [1.0e-5, 1.0e-4, 2.0e-4, 1.0e-3, 1.0e-2]

@@ -1,0 +1,14 @@
+# PCBM multimodal bank (mmL) on derm7pt (author 2026-10-24). Identical to experiments/derm7pt_pcbm_genericity
+# (cached CLIP ViT-B/16 z, standardized projections, SGD elastic-net head with lam on clean val AUROC,
+# seeds 0-2) except the bank: CLIP text embeddings of the LF-CBM derm7pt concept list (293), unit norm,
+# intercept 0 — PCBM's multimodal variant, as the CUB / ImageNet mmL. Same list as LF-CBM, SL-CBM-LLM.
+# Logic: src/cbm/pcbm/skin_cav.py, concept_set "mmL". Deployed bank chosen on val (vs CAV).
+dataset: derm7pt
+concept_set: mmL
+mm_large_concept_file: experiments/derm7pt_lfcbm_genericity/model_seed1/concepts.txt   # identical across LF-CBM seeds
+clip_name: ViT-B/16
+model_prefix: model_mmL
+seeds: [0, 1, 2]
+head:
+  alpha: 0.99
+  lam_grid: [1.0e-5, 1.0e-4, 2.0e-4, 1.0e-3, 1.0e-2]

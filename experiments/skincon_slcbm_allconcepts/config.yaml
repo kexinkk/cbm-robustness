@@ -1,0 +1,12 @@
+# SL-CBM concept-count ablation on SkinCon (author 2026-10-13). Identical to experiments/skincon_slcbm
+# (paper defaults lambda 1/1/5, class-balanced sampler, Adam 3e-4, batch 8, 60 epochs, last checkpoint,
+# OpenAI CLIP ViT-B/16 = open_clip ViT-B-16-quickgelu, our split, seeds 0-2) except the supervised labels:
+# all 48 SkinCon concepts instead of the 22 with >= 50 images (paired with PCBM-CAV).
+# Inputs: experiments/cub_slcbm/build_inputs_skin.py --dataset skincon --concept-set all
+#   -> data/checkpoints/slcbm/skincon_allconcepts_processed/ + bank ..._skincon_allconcepts48.pkl
+#   train positives per concept 2-1000+; 3 concepts have no test positive (concept AUROC over 45).
+# Scripts: experiments/cub_slcbm/*.py --dataset skincon --concept-set all. Features: data/slcbm_feats/skincon_allconcepts/.
+concept_set: all
+n_concepts: 48
+seeds: [0, 1, 2]
+deployed_seed: 1   # clean test AUROC 0.8477 / 0.8651 / 0.8336 (seed_comparison.json, 2026-10-13)

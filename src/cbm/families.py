@@ -4,7 +4,8 @@ Single source of truth for "which model is deployed" = `families.yaml` next to
 this module: the retrain, head-protocol, zero-out and LOCO runners all read the
 same heads through it.
 
-Feature sources (every family reads the same OpenAI CLIP ViT-B/16 embedding z):
+Feature sources (OpenAI-z families dcbm / lfcbm / pcbm / lp / zs read the same CLIP ViT-B/16 embedding z;
+feature families with `core.load_cell` (cfm, laion_*, salfcbm, slcbm) read their own per-image features):
     clean test/train z   core.load_emb_split(ds, split)
     corrupted test z     cfg.eval.full_source[ds]            (full test split)
     corrupted train z    cfg.cache.train_cell_root           (disjoint-pool d_k, LOCO)
@@ -89,6 +90,8 @@ class Family:
         return list(ids), X.float(), y
 
     def test_cell(self, corr: str, sev: int):
+        if hasattr(self.core, "load_cell"):    # feature families (CFM, LAION, SALF-CBM, SL-CBM) read their own cells
+            return self.core.load_cell(self.feat_ds, "test", corr, sev)
         p = REPO_ROOT / self.cfg["eval"]["full_source"][self.ds].format(corr=corr, sev=sev)
         d = torch.load(p, map_location="cpu")
         return list(d.get("image_ids", d.get("ids"))), d["clip_emb"].float()
@@ -96,6 +99,9 @@ class Family:
     def train_cell(self, corr: str, sev: int):
         """Corrupted-train z over the fit subset (ids == subset.pt order).
         Returns (ids, z, source)."""
+        if hasattr(self.core, "load_cell"):
+            ids, x = self.core.load_cell(self.feat_ds, "train", corr, sev)
+            return ids, x, "family_load_cell"
         root = Path(self.cfg["cache"]["train_cell_root"].format(ds=self.ds))
         if not root.is_absolute():
             root = REPO_ROOT / root

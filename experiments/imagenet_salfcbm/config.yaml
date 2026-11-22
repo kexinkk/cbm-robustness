@@ -1,0 +1,24 @@
+# SALF-CBM on ImageNet, CLIP ViT-B/16 (added 2026-10-07; author: deployed ImageNet
+# SALF-CBM = ViT, the released RN50 checkpoint in released/ is the pipeline sanity row only).
+# Recipe = experiments/cub_salfcbm/config.yaml (accepted: no clip / interpretability cutoffs, image
+# batches, 7x7 grid, softmax pooling, patch + CLS tokens); ImageNet-specific values below.
+concept_set: data/concept_sets/imagenet_filtered.txt   # LF-CBM's ImageNet list (4,750), as for our LF-CBM model
+fit_subset: data/post_hoc_adaptation_xfamily/train_clip_emb/imagenet/subset.pt   # xfamily fit pool, 50/class = 50k
+val_per_class: 10                 # concept-layer early stop on 10/class of the 128k held-out val (10k)
+val_seed: 0
+prep_shards: 12                   # 0-9: fit (5k each, imagenet_subset.tar), 10-11: val (train100_val tar)
+pool_shards: 16                   # stream-read imagenet.tar over train (1.15M) + val (128k)
+crop: resize256_centercrop224     # = the ImageNet cells' pre-crop (corruption_eval / pair_gen)
+head:                             # LF-CBM ImageNet values (paper: "same ... regularization as LF-CBM"),
+  lam: 0.0001                     # = experiments/imagenet_lfcbm_genericity saga block
+  n_iters: 80
+  batch_size: 256
+  step_size: 0.1
+  alpha: 0.99
+  chunk_epochs: 15
+seeds: [0, 1, 2]
+gate:                             # paper-backbone gate (supervisor 2026-10-17), added 2026-10-20
+  vit_b16_in:                     # App. B Fig. 8: ViT-B/16 pre-trained on ImageNet, patch + CLS, sparse head
+    paper_top1_sparse: 0.767      # (standard ViT, sparse head: 0.742; dense SALF 0.786)
+    backbone: google/vit-base-patch16-224   # paper: unspecified checkpoint; HF as the authors' RN50 (microsoft/resnet-50)
+    tolerance_pp: 2.0

@@ -1,0 +1,6 @@
+# SL-CBM on skincon (added 2026-10-07). Scripts: experiments/cub_slcbm/*.py --dataset skincon.
+# Training: CUB recipe (paper defaults lambda 1/1/5, class-balanced sampler, Adam 3e-4, batch 8,
+# 60 epochs, last checkpoint), OpenAI CLIP ViT-B/16 (open_clip ViT-B-16-quickgelu); seeds 0-2.
+# Concepts = the dataset's own image-level labels, same set as PCBM-CAV (build_inputs_skin.py).
+# Deployed = best seed by clean TEST AUROC on the shared pixels (filled after the seed comparison).
+deployed_seed: 1   # clean test AUROC 0.8094 / 0.8178 / 0.8062 (seed_comparison.json, 2026-10-11)

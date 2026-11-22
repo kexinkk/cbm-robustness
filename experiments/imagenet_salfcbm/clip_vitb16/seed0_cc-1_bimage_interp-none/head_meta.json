@@ -1,0 +1,23 @@
+{
+ "seed": 0,
+ "backbone": "clip_vitb16",
+ "dataset": "imagenet",
+ "n_concepts": 4751,
+ "val_top1": 0.7664106488227844,
+ "test_top1": 0.7497199773788452,
+ "nnz_frac": 0.008402862586081028,
+ "head": {
+  "lam": 0.0001,
+  "n_iters": 80,
+  "batch_size": 256,
+  "step_size": 0.1,
+  "alpha": 0.99,
+  "chunk_epochs": 15
+ },
+ "pooling": "softmax",
+ "epochs": 80,
+ "fit": {
+  "concept_layer": "subset.pt 50/class (50k) + val 10/class early stop",
+  "head": "full train 1153049 pooled on the fly, val 128118"
+ }
+}

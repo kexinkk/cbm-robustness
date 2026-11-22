@@ -1,0 +1,143 @@
+# STAGE_P copy of pixels_config.yaml (2026-10-13, local-family decomposition): only out_root differs.
+# Pixel-producer config for the SALF-CBM cell pass (added 2026-10-07): a copy of
+# experiments/cfm_features/config.yaml (same units, hashseeds, verification -> identical pixels)
+# with out_root -> salfcbm_feats. Keep the dataset/task blocks in sync with that file.
+# CFM / LAION-CLIP shared feature pass (, §3; §11 option (a), 2026-09-28).
+#
+# Per image, ONE forward of CFM's released stack on OpenCLIP ViT-B-16 laion2b_s34b_b88k emits
+#   cfm_max : dense post-ReLU SAE acts (8192), spatial max-pool      [N, 8192] float16
+#   laion_z : the same LAION backbone's global image embedding        [N, 512]  float32
+#             (open_clip encode_image = CLS -> ln_post -> proj, unnormalised; captured by a
+#              forward hook on backbone.visual inside the DINOiser's own forward -> same weights)
+# laion_z is CFM's matched no-bottleneck baseline (LAION ZS / LP rows).
+#
+# Two envs, one job (scripts/slurm/cfm/extract.sbatch):
+#   make_pixels.py (project env) — reproduces the EXACT corrupted uint8 pixels the cached
+#       OpenAI-z families saw (same corruptor factories, same id order, same hash seed) and
+#       streams them as .npy shards to $TMPDIR; also re-embeds the first `verify_n` images of
+#       every item with OpenAI CLIP and compares to the cached z (pixel-identity check).
+#   extract.py (the CFM env) — consumes shards, runs CFM + hook, writes the output .pt.
+# No corruption code runs in the CFM env (it lacks cv2/skimage and has numpy 2 / PIL 12,
+# which could shift JPEG/blur outputs) — so pixels are byte-identical by construction.
+
+out_root: data/stage_p/salfcbm
+corruption_set: combined          # 4 Hendrycks + 6 sensor = 10 x 5 sev = 50 cells
+severities: [1, 2, 3, 4, 5]
+shard_size: 1024
+max_pending_shards: 8             # producer back-pressure ($TMPDIR bound)
+verify_n: 64                      # images per item re-embedded with OpenAI CLIP
+verify_min_cos: 0.9999
+
+# Corrupted-TRAIN fit pools (items train:<corr>, sev 3; ids/order = xfamily subset.pt).
+# Recipe = embed_corrupt_train_z.py / post_hoc_adaptation.pair_gen (vendored Hendrycks for
+# all 4 natural types, split='train' loaders). The cached OpenAI pools
+# (data/post_hoc_adaptation_xfamily/train_clip_emb) were generated with NO pinned
+# PYTHONHASHSEED (random salt per process; job probe 7346814: hashseed 0 and 42 both give
+# cos ~0.97 on the 8 seeded corruptions, 0.999999 on the 2 seed-free ones) -> only these
+# two can be pixel-verified; the other 8 are a NEW realization (dataset hashseed below) and
+# the producer writes OpenAI z of the same pixels to train_cells/openai_z/<corr>_sev3.pt.
+train_exact_corruptions: [jpeg_compression, structured_pixel_dropout]
+
+cfm:
+  cfm_repo: third_party/CFM
+  ckpt_dir: data/checkpoints/cfm
+  dinoiser_ckpt: last.pt
+  sae_dir: SAE
+  probe_ckpt: example_linear_probe_imagenet.pt
+  dinoiser_cfg: clip_dinoiser.yaml
+  batch_size: 128
+  gate_top1: 0.7814               # experiments/imagenet_cfm_gate (job 7339225, dense/max)
+
+# Per dataset: hashseed = PYTHONHASHSEED the cached cells were generated under (sensor masks
+# and in-memory Hendrycks noise are seeded by hash((image_id, corruption, severity))).
+# ref_cell = cached OpenAI corrupted z (pixel-identity reference, key clip_emb, image_ids order
+# = canonical test order). Clean ids/classes come from the cached clean OpenAI embedding file
+# $DCBM_REPO/data/Embeddings/images_<emb_name>_<split>_CLIP-ViT-B16.torch (dict order).
+# tasks: array task id -> list of items; an item is clean_<split> or <corruption> (all 5 sev).
+datasets:
+  cub:
+    emb_name: CUB
+    hashseed: 0                   # lfcbm_genericity/cub_embed_cells.sbatch
+    ref_cell: experiments/cub_lfcbm_genericity/corrupted_test/{cell}.pt
+    tasks: [[clean_test, clean_train, clean_val], [motion_blur, gaussian_noise],
+            [jpeg_compression, fog], [random_pixel_dropout, salt_and_pepper],
+            [sparse_random_occlusion, patch_masking], [row_column_dropout, structured_pixel_dropout],
+            # 6: corrupted-train fit pool (5394 = full train split, already == clean_train ids)
+            [train:motion_blur, train:gaussian_noise, train:jpeg_compression, train:fog,
+             train:random_pixel_dropout, train:salt_and_pepper, train:sparse_random_occlusion,
+             train:patch_masking, train:row_column_dropout, train:structured_pixel_dropout],
+            # 7-10 (2026-10-03): seeded corrupted-train pools at sev 1/2/4/5
+            [train:motion_blur@1, train:gaussian_noise@1, train:jpeg_compression@1, train:fog@1, train:random_pixel_dropout@1, train:salt_and_pepper@1, train:sparse_random_occlusion@1, train:patch_masking@1, train:row_column_dropout@1, train:structured_pixel_dropout@1],
+            [train:motion_blur@2, train:gaussian_noise@2, train:jpeg_compression@2, train:fog@2, train:random_pixel_dropout@2, train:salt_and_pepper@2, train:sparse_random_occlusion@2, train:patch_masking@2, train:row_column_dropout@2, train:structured_pixel_dropout@2],
+            [train:motion_blur@4, train:gaussian_noise@4, train:jpeg_compression@4, train:fog@4, train:random_pixel_dropout@4, train:salt_and_pepper@4, train:sparse_random_occlusion@4, train:patch_masking@4, train:row_column_dropout@4, train:structured_pixel_dropout@4],
+            [train:motion_blur@5, train:gaussian_noise@5, train:jpeg_compression@5, train:fog@5, train:random_pixel_dropout@5, train:salt_and_pepper@5, train:sparse_random_occlusion@5, train:patch_masking@5, train:row_column_dropout@5, train:structured_pixel_dropout@5]]
+  derm7pt:
+    emb_name: derm7pt
+    hashseed: 0                   # scripts/slurm/derm7pt/staged.sbatch
+    ref_cell: experiments/derm7pt_c_propagation/corrupted_test/{cell}.pt
+    tasks: [[clean_test, clean_train, clean_val, motion_blur, gaussian_noise, jpeg_compression,
+             fog, random_pixel_dropout, salt_and_pepper, sparse_random_occlusion, patch_masking,
+             row_column_dropout, structured_pixel_dropout],
+            [train:motion_blur@1, train:gaussian_noise@1, train:jpeg_compression@1, train:fog@1, train:random_pixel_dropout@1, train:salt_and_pepper@1, train:sparse_random_occlusion@1, train:patch_masking@1, train:row_column_dropout@1, train:structured_pixel_dropout@1],
+            [train:motion_blur@2, train:gaussian_noise@2, train:jpeg_compression@2, train:fog@2, train:random_pixel_dropout@2, train:salt_and_pepper@2, train:sparse_random_occlusion@2, train:patch_masking@2, train:row_column_dropout@2, train:structured_pixel_dropout@2],
+            [train:motion_blur@3, train:gaussian_noise@3, train:jpeg_compression@3, train:fog@3, train:random_pixel_dropout@3, train:salt_and_pepper@3, train:sparse_random_occlusion@3, train:patch_masking@3, train:row_column_dropout@3, train:structured_pixel_dropout@3],
+            [train:motion_blur@4, train:gaussian_noise@4, train:jpeg_compression@4, train:fog@4, train:random_pixel_dropout@4, train:salt_and_pepper@4, train:sparse_random_occlusion@4, train:patch_masking@4, train:row_column_dropout@4, train:structured_pixel_dropout@4],
+            [train:motion_blur@5, train:gaussian_noise@5, train:jpeg_compression@5, train:fog@5, train:random_pixel_dropout@5, train:salt_and_pepper@5, train:sparse_random_occlusion@5, train:patch_masking@5, train:row_column_dropout@5, train:structured_pixel_dropout@5]]   # tasks 1-5: corrupted-train pools sev 1-5 (2026-10-07, RQ1 decomposition)
+  cifar10:
+    emb_name: cifar10
+    # cifar10_lfcbm_genericity cells were built via corruption_eval.setup_for_cells(seed 42)
+    # with no launcher pin -> seeding._pin_hashseed re-exec'd with PYTHONHASHSEED=42.
+    hashseed: 42
+    ref_cell: experiments/cifar10_lfcbm_genericity/corrupted_test/{cell}.pt
+    tasks: [[clean_test, clean_val], [clean_train], [motion_blur, gaussian_noise, jpeg_compression],
+            [fog, random_pixel_dropout, salt_and_pepper],
+            [sparse_random_occlusion, patch_masking, row_column_dropout, structured_pixel_dropout],
+            # 5-6: corrupted-train fit pool (45k = full train split, already == clean_train ids)
+            [train:motion_blur, train:gaussian_noise, train:jpeg_compression, train:fog,
+             train:random_pixel_dropout],
+            [train:salt_and_pepper, train:sparse_random_occlusion, train:patch_masking,
+             train:row_column_dropout, train:structured_pixel_dropout]]
+  imagenet:
+    emb_name: ImageNet
+    hashseed: 0                   # imagenet_c_propagation/05_redump_all_staged.sbatch
+    ref_cell: experiments/imagenet_c_propagation/{cell}/per_image/{cell}.pt
+    # train is NOT extracted in full (1.17M): stratified 100/class subset of the cached train
+    # ids, seed 0 -> imagenet_train100_ids.txt (built by make_pixels.py --write-train-subset).
+    # CFM ships a released ImageNet probe; the subset is for the LAION LP head. val = full 130/class.
+    train_per_class: 100
+    train_subset_seed: 0
+    tasks: [[clean_test], [clean_train], [clean_val], [motion_blur], [gaussian_noise],
+            [jpeg_compression], [fog], [random_pixel_dropout], [salt_and_pepper],
+            [sparse_random_occlusion], [patch_masking], [row_column_dropout],
+            [structured_pixel_dropout],
+            # 13-15: corrupted-train fit pool = xfamily subset.pt = the 50/class
+            # ImageNet_rand_50 subset (imagenet_subset.tar), 50k — NOT the 100/class
+            # clean_train above (overlap 4 340) -> its clean features too.
+            [train:motion_blur, train:gaussian_noise, train:jpeg_compression, train:fog,
+             train:random_pixel_dropout],
+            [train:salt_and_pepper, train:sparse_random_occlusion, train:patch_masking,
+             train:row_column_dropout, train:structured_pixel_dropout],
+            [train:clean_subset],
+            # 16-23 (2026-10-03): corrupted-train pools at sev 1/2/4/5 (seeded, same recipe),
+            # for the failure-analysis decomposition at every severity.
+            [train:motion_blur@1, train:gaussian_noise@1, train:jpeg_compression@1, train:fog@1, train:random_pixel_dropout@1],
+            [train:salt_and_pepper@1, train:sparse_random_occlusion@1, train:patch_masking@1, train:row_column_dropout@1, train:structured_pixel_dropout@1],
+            [train:motion_blur@2, train:gaussian_noise@2, train:jpeg_compression@2, train:fog@2, train:random_pixel_dropout@2],
+            [train:salt_and_pepper@2, train:sparse_random_occlusion@2, train:patch_masking@2, train:row_column_dropout@2, train:structured_pixel_dropout@2],
+            [train:motion_blur@4, train:gaussian_noise@4, train:jpeg_compression@4, train:fog@4, train:random_pixel_dropout@4],
+            [train:salt_and_pepper@4, train:sparse_random_occlusion@4, train:patch_masking@4, train:row_column_dropout@4, train:structured_pixel_dropout@4],
+            [train:motion_blur@5, train:gaussian_noise@5, train:jpeg_compression@5, train:fog@5, train:random_pixel_dropout@5],
+            [train:salt_and_pepper@5, train:sparse_random_occlusion@5, train:patch_masking@5, train:row_column_dropout@5, train:structured_pixel_dropout@5]
+            ]
+  skincon:
+    emb_name: skincon
+    hashseed: 0                   # scripts/slurm/skincon/staged.sbatch
+    ref_cell: experiments/skincon_c_propagation/corrupted_test/{cell}.pt
+    tasks: [[clean_test, clean_train, clean_val, motion_blur, gaussian_noise],
+            [jpeg_compression, fog, random_pixel_dropout, salt_and_pepper],
+            [sparse_random_occlusion, patch_masking, row_column_dropout, structured_pixel_dropout],
+            [train:motion_blur@1, train:gaussian_noise@1, train:jpeg_compression@1, train:fog@1, train:random_pixel_dropout@1, train:salt_and_pepper@1, train:sparse_random_occlusion@1, train:patch_masking@1, train:row_column_dropout@1, train:structured_pixel_dropout@1],
+            [train:motion_blur@2, train:gaussian_noise@2, train:jpeg_compression@2, train:fog@2, train:random_pixel_dropout@2, train:salt_and_pepper@2, train:sparse_random_occlusion@2, train:patch_masking@2, train:row_column_dropout@2, train:structured_pixel_dropout@2],
+            [train:motion_blur@3, train:gaussian_noise@3, train:jpeg_compression@3, train:fog@3, train:random_pixel_dropout@3, train:salt_and_pepper@3, train:sparse_random_occlusion@3, train:patch_masking@3, train:row_column_dropout@3, train:structured_pixel_dropout@3],
+            [train:motion_blur@4, train:gaussian_noise@4, train:jpeg_compression@4, train:fog@4, train:random_pixel_dropout@4, train:salt_and_pepper@4, train:sparse_random_occlusion@4, train:patch_masking@4, train:row_column_dropout@4, train:structured_pixel_dropout@4],
+            [train:motion_blur@5, train:gaussian_noise@5, train:jpeg_compression@5, train:fog@5, train:random_pixel_dropout@5, train:salt_and_pepper@5, train:sparse_random_occlusion@5, train:patch_masking@5, train:row_column_dropout@5, train:structured_pixel_dropout@5]]   # tasks 3-7: corrupted-train pools sev 1-5 (2026-10-07)

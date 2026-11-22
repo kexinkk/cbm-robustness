@@ -1,0 +1,30 @@
+# SALF-CBM on CUB, trained from the paper (added 2026-10-03).
+# Benou & Riklin Raviv, CVPR 2025 (arXiv 2502.20134). Architecture validated against the
+# released checkpoint (experiments/imagenet_salfcbm_equivalence). Unspecified-in-paper choices
+# are marked; LF-CBM values per the paper's "same ... as [LF-CBM]".
+# Accepted recipe (2026-10-04, closest to the paper's RN18 gate: 72.97% vs 74.35%):
+#   --clip-cutoff -1 --batch-mode image --interp none   (target-mode crop, val early stop)
+#   = all 370 concepts, no clip/interpretability cutoffs, one image's 49 grid samples per batch row.
+#   Ablations (RN18 seed 0): LF-CBM cutoffs 69.5-72.1%, no clip cutoff 72.66%, full-image targets 72.06%.
+deployed:                 # best seed by clean test top-1 (0.745 / 0.744 / 0.746), author rule 2026-10-04
+  model_dir: clip_vitb16/seed2_cc-1_bimage_interp-none
+concept_set: data/concept_sets/cub_filtered.txt   # LF-CBM CUB list (369), relative to third_party/Label-free-CBM
+pooling: softmax          # paper: unspecified; released checkpoint: softmax (forensic check)
+vit_cls: true             # ViT-B/16: patch tokens + broadcast CLS (paper App. B variant)
+concepts:
+  grid: 7                 # paper: 7x7 visual-prompting grid = concept-map size
+  radius: 32              # paper
+  clip_cutoff: 0.26       # LF-CBM CUB
+  interpretability_cutoff: 0.45   # LF-CBM default (paper: unspecified)
+  lr: 1.0e-3              # LF-CBM (paper: unspecified)
+  proj_steps: 1000        # LF-CBM
+  proj_batch_size: 50000  # LF-CBM; samples = (image, grid location) pairs here
+head:                     # LF-CBM CUB command: --lam 0.0002 --n_iters 5000; train_cbm.py STEP_SIZE/ALPHA
+  lam: 0.0002
+  alpha: 0.99
+  step_size: 0.1
+  batch_size: 256
+  n_iters: 5000
+gate:
+  resnet18_cub: {paper_top1_sparse: 0.7435, tolerance_pp: 2.0}   # paper Table, CUB RN18 sparse
+  clip_vitb16: {floor_top1: 0.70}                                 # no published CUB ViT number

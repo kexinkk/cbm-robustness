@@ -1,0 +1,11 @@
+# PCBM with dataset concept CAVs on skincon (added 2026-10-07 RQ1).
+# Logic: src/cbm/pcbm/skin_cav.py. Backbone = cached CLIP ViT-B/16 z (OpenAI).
+# Concepts: 22 SkinCon concepts with >= 50 images (splits/concepts_ge50.txt); pool = TRAIN split only.
+# Deployed = best seed by clean TEST AUROC (author rule 2026-10-04); xfamily config points at it.
+dataset: skincon
+seeds: [0, 1, 2]
+n_samples: 50                              # fork default: 50 pos / 50 neg to fit, 50 / 50 to validate
+svm_C_grid: [0.001, 0.01, 0.1, 1.0, 10.0]  # fork README derm7pt grid; C with best mean CAV val acc kept
+head:                                      # fork train_pcbm.py SGDClassifier elastic-net
+  alpha: 0.99
+  lam_grid: [1.0e-5, 1.0e-4, 2.0e-4, 1.0e-3, 1.0e-2]   # fork default 1e-5, README 2e-4; pick on clean val AUROC

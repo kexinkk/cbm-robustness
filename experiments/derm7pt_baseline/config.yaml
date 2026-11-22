@@ -1,0 +1,26 @@
+# derm7pt + CLIP ViT-B/16 DCBM baseline — sweep + 3-seed replication.
+# Runner: experiments/derm7pt_baseline/run_dcbm.py -> src/cbm/dcbm/skin_baseline.py
+# Split: train 413 / val 203 / test 395, 25 % melanoma (splits/*.tsv). Mirrors cub_baseline except:
+#  - select on val AUC (binary, imbalanced), not val acc;
+#  - K grid restricted to K <= crop_pool/4 (degeneracy gate; pool = train imgs with >=1
+#    SAM2 crop, since upstream keeps the first crop per subset image).
+dataset: derm7pt
+model_name: CLIP-ViT-B16
+segmentation_technique: SAM2
+concept_per_class: all        # subsets/derm7pt/derm7pt_rand_all.txt = ALL train images
+cluster_method: kmeans
+centroid_method: median
+epochs: 200
+batch_size: 32                # CUB/CIFAR-scale regime
+one_hot: false
+device: cpu                   # cache-only, runs on cpu_il
+select_metric: auc
+max_k_over_pool: 0.25       # gate: K <= pool/4 (>=4 crops per cluster on average)
+sweep:
+  n_clusters: [8, 16, 32, 64]
+  lambda_lr_pairs:
+    - [1.0e-4, 1.0e-4]
+    - [1.0e-3, 1.0e-3]
+    - [1.0e-3, 1.0e-4]
+replication_seeds: [0, 1, 2]
+lp_reference_clean_auc: 0.7887   # experiments/zs_lp_baseline/derm7pt/summary.json (floor, not a gate)

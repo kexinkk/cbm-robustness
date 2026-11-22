@@ -1,0 +1,460 @@
+{
+  "dataset": "derm7pt",
+  "family": "dcbm",
+  "config": {
+    "dataset": "derm7pt",
+    "model_name": "CLIP-ViT-B16",
+    "segmentation_technique": "SAM2",
+    "concept_per_class": "all",
+    "cluster_method": "kmeans",
+    "centroid_method": "median",
+    "epochs": 200,
+    "batch_size": 32,
+    "one_hot": false,
+    "device": "cpu",
+    "select_metric": "auc",
+    "max_k_over_pool": 0.25,
+    "sweep": {
+      "n_clusters": [
+        8,
+        16,
+        32,
+        64
+      ],
+      "lambda_lr_pairs": [
+        [
+          0.0001,
+          0.0001
+        ],
+        [
+          0.001,
+          0.001
+        ],
+        [
+          0.001,
+          0.0001
+        ]
+      ]
+    },
+    "replication_seeds": [
+      0,
+      1,
+      2
+    ],
+    "lp_reference_clean_auc": 0.7887
+  },
+  "context": {},
+  "best_sweep_cell": {
+    "n_clusters": 64,
+    "lambda_1": 0.001,
+    "lr": 0.001,
+    "val": {
+      "acc": 0.7536945939064026,
+      "bal_acc": 0.6182175129652023,
+      "auc": 0.783768182867698
+    },
+    "test": {
+      "acc": 0.7873417735099792,
+      "bal_acc": 0.6491547226905823,
+      "auc": 0.8137670909948138
+    },
+    "bank": {
+      "pool": 287,
+      "K_eff": 64,
+      "cluster_size_min": 1,
+      "cluster_size_median": 3.5,
+      "cluster_size_max": 14,
+      "n_singletons": 16,
+      "frac_singletons": 0.25
+    }
+  },
+  "deployed_seed0": {
+    "val": {
+      "acc": 0.7536945939064026,
+      "bal_acc": 0.6182175129652023,
+      "auc": 0.783768182867698
+    },
+    "test": {
+      "acc": 0.7873417735099792,
+      "bal_acc": 0.6491547226905823,
+      "auc": 0.8137670909948138
+    },
+    "checkpoint": "data/checkpoints/derm7pt_baseline"
+  },
+  "replication": {
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "val_auc": {
+      "mean": 0.7860771184483953,
+      "std": 0.003054434669896745,
+      "values": [
+        0.783768182867698,
+        0.7849226506580468,
+        0.7895405218194412
+      ]
+    },
+    "val_bal_acc": {
+      "mean": 0.6100207914908727,
+      "std": 0.008196718990803894,
+      "values": [
+        0.6182175129652023,
+        0.610020786523819,
+        0.6018240749835968
+      ]
+    },
+    "val_acc": {
+      "mean": 0.7487684686978658,
+      "std": 0.004926115274459371,
+      "values": [
+        0.7536945939064026,
+        0.7487684488296509,
+        0.743842363357544
+      ]
+    },
+    "test_auc": {
+      "mean": 0.814732493657529,
+      "std": 0.0012352254959231861,
+      "values": [
+        0.8137670909948138,
+        0.8143059203879571,
+        0.8161244695898161
+      ]
+    },
+    "test_bal_acc": {
+      "mean": 0.647454043229421,
+      "std": 0.002815441401274093,
+      "values": [
+        0.6491547226905823,
+        0.6490031778812408,
+        0.6442042291164398
+      ]
+    },
+    "test_acc": {
+      "mean": 0.7848101258277893,
+      "std": 0.0025316476821899414,
+      "values": [
+        0.7873417735099792,
+        0.7822784781455994,
+        0.7848101258277893
+      ]
+    }
+  },
+  "lp_reference_clean_auc": 0.7887,
+  "sweep_rows": [
+    {
+      "seed": 0,
+      "n_clusters": 8,
+      "lambda_1": 0.0001,
+      "lr": 0.0001,
+      "bank": {
+        "pool": 287,
+        "K_eff": 8,
+        "cluster_size_min": 18,
+        "cluster_size_median": 34.5,
+        "cluster_size_max": 57,
+        "n_singletons": 0,
+        "frac_singletons": 0.0
+      },
+      "val": {
+        "acc": 0.6945812702178955,
+        "bal_acc": 0.505830068141222,
+        "auc": 0.5557607942738396
+      },
+      "test": {
+        "acc": 0.7316455841064453,
+        "bal_acc": 0.5012460397556424,
+        "auc": 0.5754361150400754
+      },
+      "seconds": 26.1
+    },
+    {
+      "seed": 0,
+      "n_clusters": 8,
+      "lambda_1": 0.001,
+      "lr": 0.001,
+      "bank": {
+        "pool": 287,
+        "K_eff": 8,
+        "cluster_size_min": 18,
+        "cluster_size_median": 34.5,
+        "cluster_size_max": 57,
+        "n_singletons": 0,
+        "frac_singletons": 0.0
+      },
+      "val": {
+        "acc": 0.7192118167877197,
+        "bal_acc": 0.5374624915421009,
+        "auc": 0.5782729161856384
+      },
+      "test": {
+        "acc": 0.7341772317886353,
+        "bal_acc": 0.49969691317528486,
+        "auc": 0.6283424260793427
+      },
+      "seconds": 2.7
+    },
+    {
+      "seed": 0,
+      "n_clusters": 8,
+      "lambda_1": 0.001,
+      "lr": 0.0001,
+      "bank": {
+        "pool": 287,
+        "K_eff": 8,
+        "cluster_size_min": 18,
+        "cluster_size_median": 34.5,
+        "cluster_size_max": 57,
+        "n_singletons": 0,
+        "frac_singletons": 0.0
+      },
+      "val": {
+        "acc": 0.6945812702178955,
+        "bal_acc": 0.505830068141222,
+        "auc": 0.5557607942738398
+      },
+      "test": {
+        "acc": 0.7316455841064453,
+        "bal_acc": 0.5012460397556424,
+        "auc": 0.5756044992254328
+      },
+      "seconds": 2.7
+    },
+    {
+      "seed": 0,
+      "n_clusters": 16,
+      "lambda_1": 0.0001,
+      "lr": 0.0001,
+      "bank": {
+        "pool": 287,
+        "K_eff": 16,
+        "cluster_size_min": 4,
+        "cluster_size_median": 16.5,
+        "cluster_size_max": 30,
+        "n_singletons": 0,
+        "frac_singletons": 0.0
+      },
+      "val": {
+        "acc": 0.7093595862388611,
+        "bal_acc": 0.5350958108901978,
+        "auc": 0.6213345647656431
+      },
+      "test": {
+        "acc": 0.744303822517395,
+        "bal_acc": 0.5324981361627579,
+        "auc": 0.6418805145820705
+      },
+      "seconds": 2.7
+    },
+    {
+      "seed": 0,
+      "n_clusters": 16,
+      "lambda_1": 0.001,
+      "lr": 0.001,
+      "bank": {
+        "pool": 287,
+        "K_eff": 16,
+        "cluster_size_min": 4,
+        "cluster_size_median": 16.5,
+        "cluster_size_max": 30,
+        "n_singletons": 0,
+        "frac_singletons": 0.0
+      },
+      "val": {
+        "acc": 0.738916277885437,
+        "bal_acc": 0.5749249532818794,
+        "auc": 0.6650888940198568
+      },
+      "test": {
+        "acc": 0.7594936490058899,
+        "bal_acc": 0.542702242732048,
+        "auc": 0.7538223210076109
+      },
+      "seconds": 2.7
+    },
+    {
+      "seed": 0,
+      "n_clusters": 16,
+      "lambda_1": 0.001,
+      "lr": 0.0001,
+      "bank": {
+        "pool": 287,
+        "K_eff": 16,
+        "cluster_size_min": 4,
+        "cluster_size_median": 16.5,
+        "cluster_size_max": 30,
+        "n_singletons": 0,
+        "frac_singletons": 0.0
+      },
+      "val": {
+        "acc": 0.7093595862388611,
+        "bal_acc": 0.5350958108901978,
+        "auc": 0.6220272454398523
+      },
+      "test": {
+        "acc": 0.744303822517395,
+        "bal_acc": 0.5324981361627579,
+        "auc": 0.6428571428571429
+      },
+      "seconds": 2.7
+    },
+    {
+      "seed": 0,
+      "n_clusters": 32,
+      "lambda_1": 0.0001,
+      "lr": 0.0001,
+      "bank": {
+        "pool": 287,
+        "K_eff": 32,
+        "cluster_size_min": 1,
+        "cluster_size_median": 7.0,
+        "cluster_size_max": 27,
+        "n_singletons": 3,
+        "frac_singletons": 0.09375
+      },
+      "val": {
+        "acc": 0.7093595862388611,
+        "bal_acc": 0.609905332326889,
+        "auc": 0.6854075271299932
+      },
+      "test": {
+        "acc": 0.7291139364242554,
+        "bal_acc": 0.6327877640724182,
+        "auc": 0.6853573112413283
+      },
+      "seconds": 2.8
+    },
+    {
+      "seed": 0,
+      "n_clusters": 32,
+      "lambda_1": 0.001,
+      "lr": 0.001,
+      "bank": {
+        "pool": 287,
+        "K_eff": 32,
+        "cluster_size_min": 1,
+        "cluster_size_median": 7.0,
+        "cluster_size_max": 27,
+        "n_singletons": 3,
+        "frac_singletons": 0.09375
+      },
+      "val": {
+        "acc": 0.7241379022598267,
+        "bal_acc": 0.5550103932619095,
+        "auc": 0.7129993073193258
+      },
+      "test": {
+        "acc": 0.7772151827812195,
+        "bal_acc": 0.6131036728620529,
+        "auc": 0.7697514649424126
+      },
+      "seconds": 2.8
+    },
+    {
+      "seed": 0,
+      "n_clusters": 32,
+      "lambda_1": 0.001,
+      "lr": 0.0001,
+      "bank": {
+        "pool": 287,
+        "K_eff": 32,
+        "cluster_size_min": 1,
+        "cluster_size_median": 7.0,
+        "cluster_size_max": 27,
+        "n_singletons": 3,
+        "frac_singletons": 0.09375
+      },
+      "val": {
+        "acc": 0.7093595862388611,
+        "bal_acc": 0.609905332326889,
+        "auc": 0.6861002078042022
+      },
+      "test": {
+        "acc": 0.7265822887420654,
+        "bal_acc": 0.6278372704982758,
+        "auc": 0.6863339395164005
+      },
+      "seconds": 2.8
+    },
+    {
+      "seed": 0,
+      "n_clusters": 64,
+      "lambda_1": 0.0001,
+      "lr": 0.0001,
+      "bank": {
+        "pool": 287,
+        "K_eff": 64,
+        "cluster_size_min": 1,
+        "cluster_size_median": 3.5,
+        "cluster_size_max": 14,
+        "n_singletons": 16,
+        "frac_singletons": 0.25
+      },
+      "val": {
+        "acc": 0.7093595862388611,
+        "bal_acc": 0.6286077052354813,
+        "auc": 0.7095359039482798
+      },
+      "test": {
+        "acc": 0.7417721748352051,
+        "bal_acc": 0.6900383830070496,
+        "auc": 0.7736579780427023
+      },
+      "seconds": 2.8
+    },
+    {
+      "seed": 0,
+      "n_clusters": 64,
+      "lambda_1": 0.001,
+      "lr": 0.001,
+      "bank": {
+        "pool": 287,
+        "K_eff": 64,
+        "cluster_size_min": 1,
+        "cluster_size_median": 3.5,
+        "cluster_size_max": 14,
+        "n_singletons": 16,
+        "frac_singletons": 0.25
+      },
+      "val": {
+        "acc": 0.7536945939064026,
+        "bal_acc": 0.6182175129652023,
+        "auc": 0.783768182867698
+      },
+      "test": {
+        "acc": 0.7873417735099792,
+        "bal_acc": 0.6491547226905823,
+        "auc": 0.8137670909948138
+      },
+      "seconds": 2.8
+    },
+    {
+      "seed": 0,
+      "n_clusters": 64,
+      "lambda_1": 0.001,
+      "lr": 0.0001,
+      "bank": {
+        "pool": 287,
+        "K_eff": 64,
+        "cluster_size_min": 1,
+        "cluster_size_median": 3.5,
+        "cluster_size_max": 14,
+        "n_singletons": 16,
+        "frac_singletons": 0.25
+      },
+      "val": {
+        "acc": 0.7093595862388611,
+        "bal_acc": 0.6286077052354813,
+        "auc": 0.7103440314015239
+      },
+      "test": {
+        "acc": 0.746835470199585,
+        "bal_acc": 0.690189927816391,
+        "auc": 0.7735569475314877
+      },
+      "seconds": 2.8
+    }
+  ]
+}

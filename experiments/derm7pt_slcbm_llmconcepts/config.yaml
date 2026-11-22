@@ -1,0 +1,11 @@
+# SL-CBM on derm7pt with the LF-CBM LLM concept list (author 2026-10-24). Identical to experiments/derm7pt_slcbm
+# (paper defaults lambda 1/1/5, class-balanced sampler, Adam 3e-4, batch 8, 60 epochs, last checkpoint,
+# OpenAI CLIP ViT-B/16 = open_clip ViT-B-16-quickgelu, official split, seeds 0-2) except the concepts:
+# experiments/derm7pt_lfcbm_genericity/model_seed1/concepts.txt (293), the list PCBM-mmL uses (pairing kept).
+# Concept supervision: CLIP soft pseudo-labels: per-concept min-max (train range) of cos(z, text) on cached OpenAI z, clipped [0,1].
+# Inputs: experiments/cub_slcbm/build_inputs_skin.py --dataset derm7pt --concept-set llm
+# Scripts: experiments/cub_slcbm/*.py --dataset derm7pt --concept-set llm; submit scripts/slurm/skin_slcbm/submit_llm.sh.
+concept_set: llm
+n_concepts: 293
+seeds: [0, 1, 2]
+deployed_seed: null   # set after seed_compare_skin.py (best clean test AUROC); deployed bank vs PCBM's 8 / 48 chosen on val

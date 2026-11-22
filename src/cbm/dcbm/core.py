@@ -50,7 +50,8 @@ from datasets.paths import REPO_ROOT
 
 DCBM_REPO = Path(os.environ.get("DCBM_REPO", REPO_ROOT.parent / "DCBM"))
 
-_DS_CASING = {"cifar10": "cifar10", "imagenet": "ImageNet", "cub": "CUB"}
+_DS_CASING = {"cifar10": "cifar10", "imagenet": "ImageNet", "cub": "CUB",
+              "skincon": "skincon", "derm7pt": "derm7pt"}
 
 
 def emb_path(dataset: str, split: str) -> Path:

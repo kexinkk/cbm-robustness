@@ -1,0 +1,22 @@
+# CFM + LAION-CLIP ZS/LP rows (, option (a), decided 2026-09-28).
+# Features: data/cfm_features/<ds>/ (experiments/cfm_features) — pixel-identical
+# to the OpenAI-z cells; CFM input = dense post-ReLU SAE acts, spatial max (gate 78.1).
+seeds: [0, 1, 2]
+corruption_set: combined
+severities: [1, 2, 3, 4, 5]
+zs_temperature: 100.0
+head:                       # same protocol as experiments/zs_lp_baseline
+  l2_grid: [1.0e-8, 1.0e-7, 1.0e-6, 1.0e-5, 1.0e-4, 1.0e-3, 1.0e-2, 3.0e-2, 1.0e-1, 3.0e-1, 1.0]   # widened 2026-09-28: cfm/cub hit 1e-6, laion_lp/derm7pt hit 0.1
+  sweep_max_iter: 500
+  max_iter: 1000
+  sweep_n_per_class: {}     # ImageNet LAION-LP train is already the 100/class subset
+released_probe:             # CFM ImageNet head = released probe (no refit), scaler folded
+  imagenet: data/checkpoints/cfm/example_linear_probe_imagenet.pt
+# Step-0 scaler fix (04_CFM_completion, 2026-09-30). Default stays `none` (current
+# deployed heads) until the author decides; `--scaler-fix <name>` writes a would-be
+# twin to <ds>/<family>__sfix-<name>/. See diagnose_scaler.py / scaler_fix().
+scaler_fix: none
+scaler_fixes:
+  zero_dead: {mode: zero_dead}                       # W=0 on train-constant dims (exact L2 optimum)
+  drop_rare5: {mode: drop_rare, min_active: 5}       # + drop dims active on <5 train images
+  floor10: {mode: floor, floor_frac: 0.1}            # σ ≥ 0.1·median σ, + zero_dead

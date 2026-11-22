@@ -1,0 +1,16 @@
+# Skin corruption calibration CHECK (E15, 2026-10-30). No re-tuning: verifies the SkinCon / Derm7pt cells
+# against the CUB corridor (experiments/cub_corruption_calibration/).
+# Pixels = the exact uint8 inputs of the cached cells (data/concept_localization_px/<ds>/, full test split,
+# written by experiments/concept_localization/write_pixels.py via cbm.cfm.pixels, PYTHONHASHSEED=0).
+datasets: [skincon, derm7pt]
+subset_size: 500          # label-stratified (proportional); Derm7pt test has 395 images -> all 395
+seed: 42
+severities: [1, 2, 3, 4, 5]
+px_root: data/concept_localization_px
+cub_reference: experiments/cub_corruption_calibration/summary.json
+corridor:                  # operational form of the CUB acceptance rule
+  sensor_sev1_psnr: [22.0, 28.0]
+  sensor_sev5_psnr: [11.0, 14.0]
+  natural_max_abs_dpsnr_vs_cub: 3.0
+  monotone_tol_db: 0.1
+  ssim_flag_abs_dssim_vs_cub: 0.15   # informational flag only

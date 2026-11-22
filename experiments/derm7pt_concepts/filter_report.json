@@ -1,0 +1,1518 @@
+{
+ "dataset": "derm7pt",
+ "models": [
+  "qwen3.8-27b",
+  "gpt-oss-120b"
+ ],
+ "classes_for_cls_filter": [
+  "basal cell carcinoma",
+  "blue nevus",
+  "clark nevus",
+  "combined nevus",
+  "congenital nevus",
+  "dermal nevus",
+  "dermatofibroma",
+  "lentigo",
+  "melanoma",
+  "melanoma in situ",
+  "melanoma metastasis",
+  "melanosis",
+  "recurrent nevus",
+  "reed or spitz nevus",
+  "seborrheic keratosis",
+  "vascular lesion",
+  "melanoma",
+  "non-melanoma lesion"
+ ],
+ "cutoffs": {
+  "max_len": 30,
+  "class_sim": 0.85,
+  "other_sim": 0.9,
+  "clip_cutoff_0.25_and_interpretability_0.45": "applied at LF-CBM training time"
+ },
+ "stage_counts": {
+  "responses": 192,
+  "responses_without_dash_lines": 0,
+  "parsed_lines": 1224,
+  "union_exact_dedup": 708,
+  "remove_too_long_30": 631,
+  "filter_too_similar_to_cls_0.85": 619,
+  "filter_too_similar_0.9": 405
+ },
+ "per_ptype_unique": {
+  "important": 282,
+  "around": 370,
+  "superclass": 121
+ },
+ "per_model": {
+  "qwen3.8-27b": {
+   "unique_normalized": 264,
+   "only_this_model": 213,
+   "in_final": 163,
+   "in_final_only_this_model": 140
+  },
+  "gpt-oss-120b": {
+   "unique_normalized": 495,
+   "only_this_model": 444,
+   "in_final": 265,
+   "in_final_only_this_model": 242
+  }
+ },
+ "cross_model_overlap": {
+  "exact_intersection": 51,
+  "exact_jaccard": 0.072,
+  "final_from_both": 23,
+  "final_fraction_from_both": 0.0568
+ },
+ "expert_vocab_overlap": {
+  "reference": "Derm7pt 7-point checklist criterion values (meta.csv)",
+  "exact_matches_in_final": [
+   "arborizing vessels",
+   "irregular streaks"
+  ],
+  "keyword_hits_in_final": {
+   "pigment_network": [
+    "atypical network pattern",
+    "blotchy vascular network",
+    "delicate peripheral network",
+    "fine brown network",
+    "fine network of lines",
+    "irregular brown-black network",
+    "irregular pigmented network",
+    "lack of network structures",
+    "light brown pigment network",
+    "no pigment network",
+    "peripheral pigment network",
+    "pigment network irregularities",
+    "regular network pattern",
+    "regular peripheral network",
+    "symmetrical pigment network"
+   ],
+   "streaks": [
+    "irregular radial streaks",
+    "irregular streaks",
+    "irregular streaks at periphery",
+    "peripheral radial lines",
+    "peripheral streaks or halos",
+    "shiny white streaks",
+    "streaks",
+    "streaks at edge",
+    "streaks at periphery"
+   ],
+   "pigmentation": [
+    "blotchy vascular network",
+    "color blotches",
+    "hyperpigmentation",
+    "irregular blotches",
+    "mixed pigmentation",
+    "peripheral hypopigmentation",
+    "peripheral pigmentation",
+    "red pigmentation",
+    "scar-like depigmentation",
+    "symmetrical pigmentation",
+    "variable pigmentation",
+    "variegated pigmentation",
+    "vascular blotches or dots"
+   ],
+   "regression_structures": [
+    "central white scar-like area",
+    "focal areas of regression",
+    "focal regression structures",
+    "localized regression lines",
+    "regression structures",
+    "scar-like depigmentation",
+    "white scar-like patches"
+   ],
+   "dots_and_globules": [
+    "atypical globules",
+    "black dots",
+    "blue-gray dots and globules",
+    "central dark dots",
+    "central globules",
+    "dermoscopic globules",
+    "dotted/globular vessels",
+    "fine dots",
+    "focal pigment globules",
+    "globules at periphery",
+    "homogeneous globular pattern",
+    "irregular globules or dots",
+    "large globules or clods",
+    "light brown globules in center",
+    "new focal globules",
+    "peripheral dots and globules",
+    "pigmented dots",
+    "red dots",
+    "red globules",
+    "regular globules",
+    "scattered dots/globules",
+    "small black dots or globules",
+    "small globular structures",
+    "small peripheral dots",
+    "symmetrical globules",
+    "uniform pigmented globules",
+    "varied pigment globules",
+    "vascular blotches or dots"
+   ],
+   "blue_whitish_veil": [
+    "blue-gray veil area",
+    "blue-gray veil over surface",
+    "blue-white veil areas",
+    "bluish-white veil",
+    "structureless blue-white veil"
+   ],
+   "vascular_structures": [
+    "aberrant vessel",
+    "absence of vessels",
+    "arborizing blood vessels",
+    "arborizing telangiectasias",
+    "arborizing vessels",
+    "atypical vessels",
+    "blood vessel anomaly",
+    "blotchy vascular network",
+    "cutaneous vascular anomaly",
+    "dotted/globular vessels",
+    "fine peripheral vessels",
+    "irregular vascular loops",
+    "linear vessels",
+    "polymorphous vessels",
+    "presence of dotted vessels",
+    "prominent superficial vessels",
+    "serpiginous vessels",
+    "spider-like vessels",
+    "telangiectasia",
+    "telangiectatic vessels",
+    "vascular blotches or dots",
+    "vascular skin disorder",
+    "vascular structures",
+    "vascular structures absent"
+   ]
+  },
+  "nearest_per_reference": {
+   "typical pigment network": {
+    "nearest": "symmetrical pigment network",
+    "mpnet_cos": 0.857
+   },
+   "atypical pigment network": {
+    "nearest": "pigment network irregularities",
+    "mpnet_cos": 0.821
+   },
+   "regular streaks": {
+    "nearest": "streaks",
+    "mpnet_cos": 0.851
+   },
+   "irregular streaks": {
+    "nearest": "irregular streaks",
+    "mpnet_cos": 1.0
+   },
+   "diffuse regular pigmentation": {
+    "nearest": "mixed pigmentation",
+    "mpnet_cos": 0.782
+   },
+   "diffuse irregular pigmentation": {
+    "nearest": "mixed pigmentation",
+    "mpnet_cos": 0.794
+   },
+   "localized regular pigmentation": {
+    "nearest": "mixed pigmentation",
+    "mpnet_cos": 0.753
+   },
+   "localized irregular pigmentation": {
+    "nearest": "mixed pigmentation",
+    "mpnet_cos": 0.779
+   },
+   "blue regression areas": {
+    "nearest": "homogeneous red areas",
+    "mpnet_cos": 0.554
+   },
+   "white regression areas": {
+    "nearest": "structureless white areas",
+    "mpnet_cos": 0.597
+   },
+   "blue and white regression areas": {
+    "nearest": "blue-white veil areas",
+    "mpnet_cos": 0.573
+   },
+   "regular dots and globules": {
+    "nearest": "irregular globules or dots",
+    "mpnet_cos": 0.852
+   },
+   "irregular dots and globules": {
+    "nearest": "irregular globules or dots",
+    "mpnet_cos": 0.965
+   },
+   "blue-whitish veil": {
+    "nearest": "bluish-white veil",
+    "mpnet_cos": 0.915
+   },
+   "arborizing vessels": {
+    "nearest": "arborizing vessels",
+    "mpnet_cos": 1.0
+   },
+   "comma vessels": {
+    "nearest": "linear vessels",
+    "mpnet_cos": 0.556
+   },
+   "dotted vessels": {
+    "nearest": "presence of dotted vessels",
+    "mpnet_cos": 0.915
+   },
+   "hairpin vessels": {
+    "nearest": "polymorphous vessels",
+    "mpnet_cos": 0.611
+   },
+   "linear irregular vessels": {
+    "nearest": "linear vessels",
+    "mpnet_cos": 0.901
+   },
+   "vessels within regression": {
+    "nearest": "linear vessels",
+    "mpnet_cos": 0.667
+   },
+   "wreath vessels": {
+    "nearest": "arborizing vessels",
+    "mpnet_cos": 0.48
+   }
+  },
+  "criteria_covered_by_keyword": 7
+ },
+ "final_origin": {
+  "aberrant vessel": [
+   "qwen3.8-27b"
+  ],
+  "abrupt color change": [
+   "gpt-oss-120b"
+  ],
+  "absence of surface scale": [
+   "gpt-oss-120b"
+  ],
+  "absence of vessels": [
+   "qwen3.8-27b"
+  ],
+  "acquired skin mark": [
+   "qwen3.8-27b"
+  ],
+  "adjacent dry skin": [
+   "gpt-oss-120b"
+  ],
+  "aggressive dermal cancer": [
+   "gpt-oss-120b"
+  ],
+  "amelanotic nodule": [
+   "qwen3.8-27b"
+  ],
+  "annular erythema": [
+   "gpt-oss-120b"
+  ],
+  "annular erythematous patch": [
+   "gpt-oss-120b"
+  ],
+  "annular shape": [
+   "gpt-oss-120b"
+  ],
+  "arborizing blood vessels": [
+   "gpt-oss-120b"
+  ],
+  "arborizing telangiectasias": [
+   "qwen3.8-27b"
+  ],
+  "arborizing vessels": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "arterial lake": [
+   "qwen3.8-27b"
+  ],
+  "asymmetric border": [
+   "qwen3.8-27b"
+  ],
+  "asymmetric color zones": [
+   "gpt-oss-120b"
+  ],
+  "asymmetric coloration": [
+   "gpt-oss-120b"
+  ],
+  "asymmetric dark patches": [
+   "gpt-oss-120b"
+  ],
+  "asymmetric pattern": [
+   "gpt-oss-120b"
+  ],
+  "asymmetric pigmented patch": [
+   "gpt-oss-120b"
+  ],
+  "asymmetric shape": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "asymmetry of structure": [
+   "qwen3.8-27b"
+  ],
+  "atypical globules": [
+   "gpt-oss-120b"
+  ],
+  "atypical melanocytic nests": [
+   "qwen3.8-27b"
+  ],
+  "atypical network pattern": [
+   "gpt-oss-120b"
+  ],
+  "atypical vessels": [
+   "qwen3.8-27b"
+  ],
+  "auspitz sign spots": [
+   "gpt-oss-120b"
+  ],
+  "basaloid neoplasm": [
+   "qwen3.8-27b"
+  ],
+  "benign cutaneous nodule": [
+   "qwen3.8-27b"
+  ],
+  "benign fibrous tumor": [
+   "gpt-oss-120b"
+  ],
+  "benign neoplasm": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "benign skin growth": [
+   "qwen3.8-27b"
+  ],
+  "black dots": [
+   "qwen3.8-27b"
+  ],
+  "blood vessel anomaly": [
+   "gpt-oss-120b"
+  ],
+  "blotchy vascular network": [
+   "gpt-oss-120b"
+  ],
+  "blue or black color": [
+   "qwen3.8-27b"
+  ],
+  "blue-gray dots and globules": [
+   "qwen3.8-27b"
+  ],
+  "blue-gray ovoid nests": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "blue-gray veil area": [
+   "gpt-oss-120b"
+  ],
+  "blue-gray veil over surface": [
+   "gpt-oss-120b"
+  ],
+  "blue-white veil areas": [
+   "gpt-oss-120b"
+  ],
+  "bluish-purple hue": [
+   "qwen3.8-27b"
+  ],
+  "bluish-white veil": [
+   "qwen3.8-27b"
+  ],
+  "brown or pigmented": [
+   "qwen3.8-27b"
+  ],
+  "brown papule": [
+   "qwen3.8-27b"
+  ],
+  "brown to black pigment": [
+   "qwen3.8-27b"
+  ],
+  "central clearing": [
+   "gpt-oss-120b"
+  ],
+  "central clearing lesions": [
+   "gpt-oss-120b"
+  ],
+  "central clearing on lesion": [
+   "gpt-oss-120b"
+  ],
+  "central dark dots": [
+   "gpt-oss-120b"
+  ],
+  "central globules": [
+   "gpt-oss-120b"
+  ],
+  "central structureless area": [
+   "qwen3.8-27b"
+  ],
+  "central ulceration": [
+   "gpt-oss-120b"
+  ],
+  "central white scar-like area": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "circular erythematous ring": [
+   "gpt-oss-120b"
+  ],
+  "clear borders": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "clear central zone": [
+   "gpt-oss-120b"
+  ],
+  "color blotches": [
+   "gpt-oss-120b"
+  ],
+  "comedo-like openings": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "common age-related lesion": [
+   "gpt-oss-120b"
+  ],
+  "compound structure": [
+   "qwen3.8-27b"
+  ],
+  "congenital pigmentary anomaly": [
+   "gpt-oss-120b"
+  ],
+  "crusted lesions in folds": [
+   "gpt-oss-120b"
+  ],
+  "crusted lesions on trunk": [
+   "gpt-oss-120b"
+  ],
+  "cutaneous cancer": [
+   "gpt-oss-120b"
+  ],
+  "cutaneous hamartomatous lesion": [
+   "gpt-oss-120b"
+  ],
+  "cutaneous pigmented growth": [
+   "gpt-oss-120b"
+  ],
+  "cutaneous proliferation": [
+   "gpt-oss-120b"
+  ],
+  "cutaneous vascular anomaly": [
+   "qwen3.8-27b"
+  ],
+  "dark brown background": [
+   "qwen3.8-27b"
+  ],
+  "dark ulcerated plaques": [
+   "gpt-oss-120b"
+  ],
+  "delicate peripheral network": [
+   "gpt-oss-120b"
+  ],
+  "dermal connective tumor": [
+   "qwen3.8-27b"
+  ],
+  "dermal neoplasm subtype": [
+   "gpt-oss-120b"
+  ],
+  "dermoscopic globules": [
+   "qwen3.8-27b"
+  ],
+  "developmental skin anomaly": [
+   "gpt-oss-120b"
+  ],
+  "diameter >6\u202fmm": [
+   "gpt-oss-120b"
+  ],
+  "diffuse pattern": [
+   "qwen3.8-27b"
+  ],
+  "diffuse pigment distribution": [
+   "qwen3.8-27b"
+  ],
+  "dimple sign when pinched": [
+   "gpt-oss-120b"
+  ],
+  "distinct border": [
+   "qwen3.8-27b"
+  ],
+  "distinct central area": [
+   "qwen3.8-27b"
+  ],
+  "dotted/globular vessels": [
+   "gpt-oss-120b"
+  ],
+  "dry, scaly perilesional skin": [
+   "gpt-oss-120b"
+  ],
+  "edge accentuation": [
+   "gpt-oss-120b"
+  ],
+  "elevated erythematous borders": [
+   "gpt-oss-120b"
+  ],
+  "epidermal proliferation": [
+   "qwen3.8-27b"
+  ],
+  "epithelial malignancy": [
+   "qwen3.8-27b"
+  ],
+  "erythematous background": [
+   "gpt-oss-120b"
+  ],
+  "erythematous halo": [
+   "gpt-oss-120b"
+  ],
+  "erythematous plaques": [
+   "gpt-oss-120b"
+  ],
+  "evolving appearance": [
+   "gpt-oss-120b"
+  ],
+  "expanding lesion margin": [
+   "gpt-oss-120b"
+  ],
+  "expanding margin": [
+   "gpt-oss-120b"
+  ],
+  "expanding peripheral edge": [
+   "gpt-oss-120b"
+  ],
+  "expanding peripheral margin": [
+   "gpt-oss-120b"
+  ],
+  "fibroblastic lesion": [
+   "gpt-oss-120b"
+  ],
+  "fibroblastic skin growth": [
+   "gpt-oss-120b"
+  ],
+  "fibrous nodule": [
+   "qwen3.8-27b"
+  ],
+  "fibrous structure": [
+   "qwen3.8-27b"
+  ],
+  "fine brown network": [
+   "gpt-oss-120b"
+  ],
+  "fine dots": [
+   "qwen3.8-27b"
+  ],
+  "fine network of lines": [
+   "gpt-oss-120b"
+  ],
+  "fine peripheral vessels": [
+   "gpt-oss-120b"
+  ],
+  "fine scaling at edge": [
+   "gpt-oss-120b"
+  ],
+  "fine scaling at lesion edge": [
+   "gpt-oss-120b"
+  ],
+  "firm dermal nodule": [
+   "qwen3.8-27b"
+  ],
+  "firm nodule appearance": [
+   "qwen3.8-27b"
+  ],
+  "firm subcutaneous masses": [
+   "qwen3.8-27b"
+  ],
+  "firm, firm-to-touch nodule": [
+   "gpt-oss-120b"
+  ],
+  "fissured surface texture": [
+   "gpt-oss-120b"
+  ],
+  "fissures or ridges": [
+   "qwen3.8-27b"
+  ],
+  "flat surface": [
+   "qwen3.8-27b"
+  ],
+  "flesh to brown color": [
+   "qwen3.8-27b"
+  ],
+  "focal areas of regression": [
+   "gpt-oss-120b"
+  ],
+  "focal hyperkeratosis": [
+   "gpt-oss-120b"
+  ],
+  "focal nail pits or ridging": [
+   "gpt-oss-120b"
+  ],
+  "focal nail pitting": [
+   "gpt-oss-120b"
+  ],
+  "focal pigment globules": [
+   "gpt-oss-120b"
+  ],
+  "focal regression structures": [
+   "gpt-oss-120b"
+  ],
+  "focal skin fissures": [
+   "gpt-oss-120b"
+  ],
+  "focal ulceration": [
+   "gpt-oss-120b"
+  ],
+  "follicular keratotic plugs": [
+   "gpt-oss-120b"
+  ],
+  "follicular plugging": [
+   "gpt-oss-120b"
+  ],
+  "follicular plugs on scalp": [
+   "gpt-oss-120b"
+  ],
+  "globules at periphery": [
+   "qwen3.8-27b"
+  ],
+  "hair follicles present": [
+   "qwen3.8-27b"
+  ],
+  "hair on lesion": [
+   "qwen3.8-27b"
+  ],
+  "hemorrhagic crust": [
+   "gpt-oss-120b"
+  ],
+  "heterogeneous coloration": [
+   "gpt-oss-120b"
+  ],
+  "heterogeneous texture": [
+   "gpt-oss-120b"
+  ],
+  "homogeneous blue structure": [
+   "qwen3.8-27b"
+  ],
+  "homogeneous globular pattern": [
+   "gpt-oss-120b"
+  ],
+  "homogeneous pattern": [
+   "qwen3.8-27b"
+  ],
+  "homogeneous pigment pattern": [
+   "gpt-oss-120b"
+  ],
+  "homogeneous red areas": [
+   "qwen3.8-27b"
+  ],
+  "homogeneous structure": [
+   "qwen3.8-27b"
+  ],
+  "homogeneous structureless area": [
+   "gpt-oss-120b"
+  ],
+  "homogenous blue color": [
+   "qwen3.8-27b"
+  ],
+  "homogenous brown areas": [
+   "gpt-oss-120b"
+  ],
+  "homogenous brown pigment": [
+   "qwen3.8-27b"
+  ],
+  "hyperkeratotic crusts in folds": [
+   "gpt-oss-120b"
+  ],
+  "hyperkeratotic plaques": [
+   "gpt-oss-120b"
+  ],
+  "hyperpigmentation": [
+   "qwen3.8-27b"
+  ],
+  "hyperpigmented macules": [
+   "gpt-oss-120b"
+  ],
+  "in situ carcinoma": [
+   "qwen3.8-27b"
+  ],
+  "intraepidermal cancer": [
+   "gpt-oss-120b"
+  ],
+  "intraepidermal lesion": [
+   "qwen3.8-27b"
+  ],
+  "invasive neoplasm": [
+   "qwen3.8-27b"
+  ],
+  "involved trunk or limbs": [
+   "gpt-oss-120b"
+  ],
+  "irregular blotches": [
+   "gpt-oss-120b"
+  ],
+  "irregular border outline": [
+   "gpt-oss-120b"
+  ],
+  "irregular border transition": [
+   "qwen3.8-27b"
+  ],
+  "irregular borders": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "irregular borders, not smooth": [
+   "gpt-oss-120b"
+  ],
+  "irregular brown macules": [
+   "gpt-oss-120b"
+  ],
+  "irregular brown-black network": [
+   "gpt-oss-120b"
+  ],
+  "irregular brown-black pigment": [
+   "gpt-oss-120b"
+  ],
+  "irregular globules or dots": [
+   "gpt-oss-120b"
+  ],
+  "irregular pigmented network": [
+   "qwen3.8-27b"
+  ],
+  "irregular pigmented nodules": [
+   "gpt-oss-120b"
+  ],
+  "irregular radial streaks": [
+   "gpt-oss-120b"
+  ],
+  "irregular streaks": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "irregular streaks at periphery": [
+   "gpt-oss-120b"
+  ],
+  "irregular vascular loops": [
+   "gpt-oss-120b"
+  ],
+  "keratin pearls (rare": [
+   "gpt-oss-120b"
+  ],
+  "keratin plugs": [
+   "qwen3.8-27b"
+  ],
+  "keratinizing tumor": [
+   "qwen3.8-27b"
+  ],
+  "keratinocyte malignancy": [
+   "gpt-oss-120b"
+  ],
+  "keratotic surface": [
+   "qwen3.8-27b"
+  ],
+  "lack of clear border": [
+   "gpt-oss-120b"
+  ],
+  "lack of network structures": [
+   "gpt-oss-120b"
+  ],
+  "lacunae structures": [
+   "qwen3.8-27b"
+  ],
+  "large globules or clods": [
+   "gpt-oss-120b"
+  ],
+  "large in size": [
+   "qwen3.8-27b"
+  ],
+  "leaf-like structures": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "light brown globules in center": [
+   "gpt-oss-120b"
+  ],
+  "light brown macule": [
+   "gpt-oss-120b"
+  ],
+  "light brown pigment network": [
+   "gpt-oss-120b"
+  ],
+  "linear nail pits": [
+   "gpt-oss-120b"
+  ],
+  "linear vessels": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "localized regression lines": [
+   "gpt-oss-120b"
+  ],
+  "lower legs": [
+   "qwen3.8-27b"
+  ],
+  "macular lesion": [
+   "qwen3.8-27b"
+  ],
+  "malignant tumor": [
+   "qwen3.8-27b"
+  ],
+  "maple leaf-like areas": [
+   "qwen3.8-27b"
+  ],
+  "melanocytic disorder": [
+   "qwen3.8-27b"
+  ],
+  "melanocytic tumor": [
+   "gpt-oss-120b"
+  ],
+  "metastatic cancer": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "metastatic potential lesion": [
+   "gpt-oss-120b"
+  ],
+  "milia-like cysts": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "milky red background": [
+   "qwen3.8-27b"
+  ],
+  "minimal scaling": [
+   "gpt-oss-120b"
+  ],
+  "mixed pigmentation": [
+   "qwen3.8-27b"
+  ],
+  "mixed pigmented pattern": [
+   "qwen3.8-27b"
+  ],
+  "moist intertriginous areas": [
+   "gpt-oss-120b"
+  ],
+  "multiple color zones": [
+   "qwen3.8-27b"
+  ],
+  "multiple colors present": [
+   "gpt-oss-120b"
+  ],
+  "multiple colors, brown-black": [
+   "gpt-oss-120b"
+  ],
+  "multiple concentric rings": [
+   "gpt-oss-120b"
+  ],
+  "multiple red-brown nodules": [
+   "qwen3.8-27b"
+  ],
+  "multiple skin nodules": [
+   "qwen3.8-27b"
+  ],
+  "nail pitting": [
+   "gpt-oss-120b"
+  ],
+  "neoplastic growth": [
+   "qwen3.8-27b"
+  ],
+  "neoplastic skin disease": [
+   "gpt-oss-120b"
+  ],
+  "new focal globules": [
+   "gpt-oss-120b"
+  ],
+  "no asymmetry": [
+   "qwen3.8-27b"
+  ],
+  "no pigment network": [
+   "qwen3.8-27b"
+  ],
+  "no scale": [
+   "qwen3.8-27b"
+  ],
+  "no significant scaling": [
+   "qwen3.8-27b"
+  ],
+  "no surrounding inflammation": [
+   "gpt-oss-120b"
+  ],
+  "non-invasive cancer": [
+   "qwen3.8-27b"
+  ],
+  "non-malignant growth": [
+   "gpt-oss-120b"
+  ],
+  "non-malignant pigment disorder": [
+   "gpt-oss-120b"
+  ],
+  "non-uniform border": [
+   "qwen3.8-27b"
+  ],
+  "normal overlying epidermis": [
+   "qwen3.8-27b"
+  ],
+  "onycholysis": [
+   "gpt-oss-120b"
+  ],
+  "pearly border": [
+   "gpt-oss-120b"
+  ],
+  "pearly pink background": [
+   "gpt-oss-120b"
+  ],
+  "pearly translucent nodules": [
+   "gpt-oss-120b"
+  ],
+  "peripheral dots and globules": [
+   "qwen3.8-27b"
+  ],
+  "peripheral hypopigmentation": [
+   "qwen3.8-27b"
+  ],
+  "peripheral pigment network": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "peripheral pigmentation": [
+   "gpt-oss-120b"
+  ],
+  "peripheral radial lines": [
+   "gpt-oss-120b"
+  ],
+  "peripheral scaling ring": [
+   "gpt-oss-120b"
+  ],
+  "peripheral streaks or halos": [
+   "gpt-oss-120b"
+  ],
+  "peripheral vesicles": [
+   "gpt-oss-120b"
+  ],
+  "pigment network irregularities": [
+   "gpt-oss-120b"
+  ],
+  "pigmentary skin disorder": [
+   "qwen3.8-27b"
+  ],
+  "pigmented dots": [
+   "qwen3.8-27b"
+  ],
+  "pigmented lesion": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "pigmented malignancy": [
+   "gpt-oss-120b"
+  ],
+  "pigmented tumor": [
+   "gpt-oss-120b"
+  ],
+  "pink to red background": [
+   "qwen3.8-27b"
+  ],
+  "pitting of nail plate": [
+   "gpt-oss-120b"
+  ],
+  "plaque thickness": [
+   "gpt-oss-120b"
+  ],
+  "polymorphous vessels": [
+   "qwen3.8-27b"
+  ],
+  "polypoid or nodular elevation": [
+   "gpt-oss-120b"
+  ],
+  "possible hemorrhagic spots": [
+   "gpt-oss-120b"
+  ],
+  "post-traumatic reaction": [
+   "qwen3.8-27b"
+  ],
+  "presence of dotted vessels": [
+   "gpt-oss-120b"
+  ],
+  "presence of hair shafts": [
+   "gpt-oss-120b"
+  ],
+  "present at birth": [
+   "qwen3.8-27b"
+  ],
+  "proliferative disorder": [
+   "qwen3.8-27b"
+  ],
+  "prominent follicular openings": [
+   "qwen3.8-27b"
+  ],
+  "prominent superficial vessels": [
+   "gpt-oss-120b"
+  ],
+  "pseudofollicular openings": [
+   "gpt-oss-120b"
+  ],
+  "pseudofollicular plugs": [
+   "gpt-oss-120b"
+  ],
+  "pustular spots": [
+   "gpt-oss-120b"
+  ],
+  "raised peripheral scaling": [
+   "gpt-oss-120b"
+  ],
+  "raised scaly margin": [
+   "gpt-oss-120b"
+  ],
+  "raised scaly peripheral edge": [
+   "gpt-oss-120b"
+  ],
+  "raised, scaly border": [
+   "gpt-oss-120b"
+  ],
+  "rapid growth or change": [
+   "gpt-oss-120b"
+  ],
+  "rapid size increase over weeks": [
+   "gpt-oss-120b"
+  ],
+  "rapidly enlarging lesions": [
+   "gpt-oss-120b"
+  ],
+  "red background color": [
+   "gpt-oss-120b"
+  ],
+  "red dots": [
+   "qwen3.8-27b"
+  ],
+  "red globules": [
+   "gpt-oss-120b"
+  ],
+  "red or brown color": [
+   "qwen3.8-27b"
+  ],
+  "red or pink color": [
+   "qwen3.8-27b"
+  ],
+  "red or purple hue": [
+   "qwen3.8-27b"
+  ],
+  "red papules with silvery sheen": [
+   "gpt-oss-120b"
+  ],
+  "red pigmentation": [
+   "qwen3.8-27b"
+  ],
+  "red to violaceous hue": [
+   "gpt-oss-120b"
+  ],
+  "redness of surrounding skin": [
+   "gpt-oss-120b"
+  ],
+  "regression structures": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "regular borders": [
+   "qwen3.8-27b"
+  ],
+  "regular globules": [
+   "gpt-oss-120b"
+  ],
+  "regular network pattern": [
+   "gpt-oss-120b"
+  ],
+  "regular peripheral network": [
+   "gpt-oss-120b"
+  ],
+  "regular polygonal pattern": [
+   "qwen3.8-27b"
+  ],
+  "regular reticular pattern": [
+   "gpt-oss-120b"
+  ],
+  "regular smooth border": [
+   "gpt-oss-120b"
+  ],
+  "regular smooth outline": [
+   "gpt-oss-120b"
+  ],
+  "ring-shaped erythema": [
+   "gpt-oss-120b"
+  ],
+  "ring-shaped lesions": [
+   "gpt-oss-120b"
+  ],
+  "rolled border": [
+   "qwen3.8-27b"
+  ],
+  "satellite papules nearby": [
+   "gpt-oss-120b"
+  ],
+  "scaling on scalp patches": [
+   "gpt-oss-120b"
+  ],
+  "scalp involvement": [
+   "gpt-oss-120b"
+  ],
+  "scalp scaling": [
+   "gpt-oss-120b"
+  ],
+  "scar-like depigmentation": [
+   "qwen3.8-27b"
+  ],
+  "scattered dots/globules": [
+   "gpt-oss-120b"
+  ],
+  "serpiginous vessels": [
+   "gpt-oss-120b"
+  ],
+  "sharp demarcated borders": [
+   "gpt-oss-120b"
+  ],
+  "sharp demarcation": [
+   "gpt-oss-120b"
+  ],
+  "sharp lesion borders": [
+   "gpt-oss-120b"
+  ],
+  "sharp peripheral border": [
+   "gpt-oss-120b"
+  ],
+  "shiny surface texture": [
+   "gpt-oss-120b"
+  ],
+  "shiny white areas": [
+   "qwen3.8-27b"
+  ],
+  "shiny white lines": [
+   "qwen3.8-27b"
+  ],
+  "shiny white streaks": [
+   "qwen3.8-27b"
+  ],
+  "shiny white-red structure": [
+   "qwen3.8-27b"
+  ],
+  "short duration": [
+   "qwen3.8-27b"
+  ],
+  "silvery scale": [
+   "gpt-oss-120b"
+  ],
+  "silvery scaling on plaques": [
+   "gpt-oss-120b"
+  ],
+  "silvery-white scales": [
+   "gpt-oss-120b"
+  ],
+  "silvery-white scaling": [
+   "gpt-oss-120b"
+  ],
+  "skin cancer": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "skin discoloration": [
+   "qwen3.8-27b"
+  ],
+  "skin malignancy": [
+   "qwen3.8-27b"
+  ],
+  "slight peripheral brownish rim": [
+   "gpt-oss-120b"
+  ],
+  "slight peripheral erythema": [
+   "gpt-oss-120b"
+  ],
+  "slight thickening of skin": [
+   "gpt-oss-120b"
+  ],
+  "slightly raised borders": [
+   "gpt-oss-120b"
+  ],
+  "slightly raised edges on limbs": [
+   "gpt-oss-120b"
+  ],
+  "slightly raised margins": [
+   "gpt-oss-120b"
+  ],
+  "slightly raised peripheral rim": [
+   "gpt-oss-120b"
+  ],
+  "slow growth": [
+   "qwen3.8-27b"
+  ],
+  "small black dots or globules": [
+   "gpt-oss-120b"
+  ],
+  "small globular structures": [
+   "gpt-oss-120b"
+  ],
+  "small peripheral dots": [
+   "gpt-oss-120b"
+  ],
+  "small size": [
+   "qwen3.8-27b"
+  ],
+  "small white halos": [
+   "qwen3.8-27b"
+  ],
+  "small, round to oval shape": [
+   "qwen3.8-27b"
+  ],
+  "smooth dome-shaped nodule": [
+   "qwen3.8-27b"
+  ],
+  "smooth or pebbly surface": [
+   "qwen3.8-27b"
+  ],
+  "smooth surface": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "smooth surface contour": [
+   "gpt-oss-120b"
+  ],
+  "soft texture": [
+   "qwen3.8-27b"
+  ],
+  "solitary lesion": [
+   "qwen3.8-27b"
+  ],
+  "spider-like vessels": [
+   "qwen3.8-27b"
+  ],
+  "spoke-wheel areas": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "starburst pattern": [
+   "qwen3.8-27b"
+  ],
+  "streaks": [
+   "qwen3.8-27b"
+  ],
+  "streaks at edge": [
+   "gpt-oss-120b"
+  ],
+  "streaks at periphery": [
+   "gpt-oss-120b"
+  ],
+  "structureless blue-gray areas": [
+   "qwen3.8-27b"
+  ],
+  "structureless blue-white veil": [
+   "qwen3.8-27b"
+  ],
+  "structureless brown areas": [
+   "qwen3.8-27b"
+  ],
+  "structureless pattern": [
+   "qwen3.8-27b"
+  ],
+  "structureless white areas": [
+   "qwen3.8-27b"
+  ],
+  "stuck-on appearance": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "stuck-on brownish plaque": [
+   "gpt-oss-120b"
+  ],
+  "subtle color variegation": [
+   "gpt-oss-120b"
+  ],
+  "subungual hyperkeratosis": [
+   "gpt-oss-120b"
+  ],
+  "sun-exposed areas": [
+   "qwen3.8-27b"
+  ],
+  "superficial scaling": [
+   "gpt-oss-120b"
+  ],
+  "surface keratinous scaling": [
+   "gpt-oss-120b"
+  ],
+  "surface ulceration or crusting": [
+   "gpt-oss-120b"
+  ],
+  "symmetric border contour": [
+   "gpt-oss-120b"
+  ],
+  "symmetric border shape": [
+   "gpt-oss-120b"
+  ],
+  "symmetric distribution pattern": [
+   "gpt-oss-120b"
+  ],
+  "symmetric layout": [
+   "gpt-oss-120b"
+  ],
+  "symmetric lesion layout": [
+   "gpt-oss-120b"
+  ],
+  "symmetric plaque shape": [
+   "gpt-oss-120b"
+  ],
+  "symmetric structure": [
+   "qwen3.8-27b"
+  ],
+  "symmetrical globules": [
+   "gpt-oss-120b"
+  ],
+  "symmetrical lesion shape": [
+   "gpt-oss-120b"
+  ],
+  "symmetrical pigment network": [
+   "gpt-oss-120b"
+  ],
+  "symmetrical pigmentation": [
+   "gpt-oss-120b"
+  ],
+  "symmetrical plaque layout": [
+   "gpt-oss-120b"
+  ],
+  "target-like pattern": [
+   "qwen3.8-27b"
+  ],
+  "targetoid pattern": [
+   "qwen3.8-27b"
+  ],
+  "telangiectasia": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "telangiectatic vessels": [
+   "gpt-oss-120b"
+  ],
+  "thickened plaque surface": [
+   "gpt-oss-120b"
+  ],
+  "thickened plaques": [
+   "gpt-oss-120b"
+  ],
+  "ulcerated area": [
+   "gpt-oss-120b"
+  ],
+  "uneven border with protrusions": [
+   "gpt-oss-120b"
+  ],
+  "uneven borders": [
+   "gpt-oss-120b"
+  ],
+  "uneven thickness": [
+   "gpt-oss-120b"
+  ],
+  "uniform blue-gray coloration": [
+   "gpt-oss-120b"
+  ],
+  "uniform brown to black color": [
+   "qwen3.8-27b"
+  ],
+  "uniform color": [
+   "qwen3.8-27b"
+  ],
+  "uniform deep blue hue": [
+   "gpt-oss-120b"
+  ],
+  "uniform pigment": [
+   "gpt-oss-120b"
+  ],
+  "uniform pigment distribution": [
+   "gpt-oss-120b"
+  ],
+  "uniform pigmented globules": [
+   "gpt-oss-120b"
+  ],
+  "uniform pink macules on trunk": [
+   "gpt-oss-120b"
+  ],
+  "uniform pink-red color": [
+   "gpt-oss-120b"
+  ],
+  "uniform pink-tan color": [
+   "gpt-oss-120b"
+  ],
+  "uniform red borders": [
+   "gpt-oss-120b"
+  ],
+  "uniform structure": [
+   "qwen3.8-27b"
+  ],
+  "uniform tan macule": [
+   "gpt-oss-120b"
+  ],
+  "uniform thickness": [
+   "gpt-oss-120b"
+  ],
+  "uv-induced neoplasm": [
+   "gpt-oss-120b"
+  ],
+  "variable pigmentation": [
+   "gpt-oss-120b"
+  ],
+  "varied colors within one area": [
+   "gpt-oss-120b"
+  ],
+  "varied pigment globules": [
+   "gpt-oss-120b"
+  ],
+  "variegated hue pattern": [
+   "gpt-oss-120b"
+  ],
+  "variegated pigmentation": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "vascular blotches or dots": [
+   "gpt-oss-120b"
+  ],
+  "vascular skin disorder": [
+   "gpt-oss-120b"
+  ],
+  "vascular structures": [
+   "qwen3.8-27b"
+  ],
+  "vascular structures absent": [
+   "gpt-oss-120b"
+  ],
+  "waxy or stuck-on appearance": [
+   "qwen3.8-27b"
+  ],
+  "waxy or verrucous surface": [
+   "qwen3.8-27b"
+  ],
+  "waxy, stuck-on plaque": [
+   "gpt-oss-120b"
+  ],
+  "well-circumscribed borders": [
+   "qwen3.8-27b"
+  ],
+  "well-circumscribed margin": [
+   "gpt-oss-120b"
+  ],
+  "well-defined borders": [
+   "gpt-oss-120b",
+   "qwen3.8-27b"
+  ],
+  "well-defined edges": [
+   "qwen3.8-27b"
+  ],
+  "well-demarcated brown macule": [
+   "qwen3.8-27b"
+  ],
+  "well-demarcated erythema": [
+   "gpt-oss-120b"
+  ],
+  "well-demarcated plaques": [
+   "gpt-oss-120b"
+  ],
+  "white collarette": [
+   "gpt-oss-120b"
+  ],
+  "white scar-like patches": [
+   "qwen3.8-27b"
+  ],
+  "white scars": [
+   "qwen3.8-27b"
+  ],
+  "white shiny structures": [
+   "gpt-oss-120b"
+  ],
+  "yellowish surface": [
+   "qwen3.8-27b"
+  ],
+  "younger patient": [
+   "qwen3.8-27b"
+  ]
+ }
+}

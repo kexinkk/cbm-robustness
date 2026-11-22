@@ -1,0 +1,65 @@
+{
+  "experiment": "imagenet_cfm_gate",
+  "split": "test",
+  "n": 50000,
+  "limit": null,
+  "primary_pooling": "max",
+  "top1": 0.6960399746894836,
+  "metrics": {
+    "max": {
+      "top1": 0.6960399746894836,
+      "top5": 0.91518
+    },
+    "mean": {
+      "top1": 0.5385599732398987,
+      "top5": 0.81082
+    },
+    "max_plus_mean": {
+      "top1": 0.6912599802017212,
+      "top5": 0.91304
+    }
+  },
+  "target_top1": 0.789,
+  "tolerance": 0.01,
+  "passed": false,
+  "mean_active_concepts_per_patch": 13.67116821757363,
+  "load_info": {
+    "n_ckpt_keys": 4,
+    "n_missing_total": 305,
+    "missing_non_backbone": [],
+    "unexpected": []
+  },
+  "device": "NVIDIA A100-PCIE-40GB",
+  "versions": {
+    "torch": "2.9.1",
+    "torchvision": "0.24.1",
+    "open_clip_torch": "3.2.0",
+    "dictionary-learning": "0.1.0",
+    "numpy": "2.3.5"
+  },
+  "wall_s": 194.83100152015686,
+  "config": {
+    "seed": 0,
+    "split": "test",
+    "limit": null,
+    "batch_size": 128,
+    "num_workers": 16,
+    "device": "cuda",
+    "cfm_repo": "third_party/CFM",
+    "ckpt_dir": "data/checkpoints/cfm",
+    "dinoiser_ckpt": "last.pt",
+    "sae_dir": "SAE",
+    "probe_ckpt": "example_linear_probe_imagenet.pt",
+    "dinoiser_cfg": "clip_dinoiser.yaml",
+    "primary_pooling": "max",
+    "poolings": [
+      "max",
+      "mean",
+      "max_plus_mean"
+    ],
+    "gate": {
+      "target_top1": 0.789,
+      "tolerance": 0.01
+    }
+  }
+}

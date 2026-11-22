@@ -1,0 +1,6 @@
+# SL-CBM on derm7pt (added 2026-10-07). Scripts: experiments/cub_slcbm/*.py --dataset derm7pt.
+# Training: CUB recipe (paper defaults lambda 1/1/5, class-balanced sampler, Adam 3e-4, batch 8,
+# 60 epochs, last checkpoint), OpenAI CLIP ViT-B/16 (open_clip ViT-B-16-quickgelu); seeds 0-2.
+# Concepts = the dataset's own image-level labels, same set as PCBM-CAV (build_inputs_skin.py).
+# Deployed = best seed by clean TEST AUROC on the shared pixels (filled after the seed comparison).
+deployed_seed: 2   # clean test AUROC 0.8334 / 0.8299 / 0.8357 (seed_comparison.json)

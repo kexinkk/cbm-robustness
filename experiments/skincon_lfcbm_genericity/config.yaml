@@ -1,0 +1,20 @@
+# LF-CBM on skincon (added 2026-10-07 RQ1).
+# Deployed pipeline as on CUB: CLIP ViT-B/16 z -> W_c concept projection -> standardize -> sparse GLM-SAGA head,
+# trained on the cached clean embeddings (our split). LF-CBM has no skin recipe, so every hyperparameter is
+# upstream train_cbm.py's default. Concept list: gpt-oss-120b + Qwen3.8-27B, filtered
+# (experiments/skincon_concepts/, 2026-10-01). Seeds {0,1,2} -> model_seed<s>/; deployed = best clean test AUROC.
+
+dataset: skincon
+clip_name: ViT-B/16
+model_name: CLIP-ViT-B16
+seed: 0                      # overridden per job by --seed
+concept_set: experiments/skincon_concepts/skincon_filtered.txt
+clip_cutoff: 0.25            # upstream default
+interpretability_cutoff: 0.45
+proj_steps: 1000
+proj_batch_size: 50000       # min(., |train|) at runtime
+saga:
+  lam: 0.0007                # upstream default
+  n_iters: 1000
+  batch_size: 256
+  chunk_epochs: 500
