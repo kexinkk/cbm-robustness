@@ -84,11 +84,11 @@ PAPER = {
 }
 # None of the six families' papers report SkinCon or Derm7pt (checked per PDF, 2026-10-07).
 
-# SLURM jobs producing pending pieces (2026-10-07); printed when a file is missing.
+# Experiments whose result files must exist before the registry entry resolves; printed when a file is missing.
 PENDING_JOBS = {
-    "fa_skincon": "see experiments/skincon_failure_analysis/slurm_jobs.txt",
-    "fa_derm7pt": "see experiments/derm7pt_failure_analysis/slurm_jobs.txt",
-    "topk": "see concept_topk_stability/slurm_jobs.txt",
+    "fa_skincon": "run experiments/skincon_failure_analysis first",
+    "fa_derm7pt": "run experiments/derm7pt_failure_analysis first",
+    "topk": "run experiments/concept_topk_stability first",
 }
 
 

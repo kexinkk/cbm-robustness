@@ -1,8 +1,7 @@
 # CUB PCBM under d~_k = d_k / sigma_k (2026-11-11)
 
 Every the paper PCBM-CUB number under the relative shift. Numbers + CIs: `summary.json`; full tables (incl. the d_k view rerun as
-reproduction check, 0.000 pp vs transfer.csv and E18): `summary_tables.md`. Jobs: `slurm_jobs.txt` (8544029 A, 8544031 B, 8544033 C,
-8544034 D, 8544035 aggregate; K 14 / 56 LOCO 8544069, aggregate rerun 8544071; waves 2 8544030 / 8544032 / 8544070 cancelled as no-ops). Git 1ebd921. Seeds 0-2 (config.yaml).
+reproduction check, 0.000 pp vs transfer.csv and E18): `summary_tables.md`. Git 1ebd921. Seeds 0-2 (config.yaml).
 
 ## A. LOCO transfer (sev-3 %, held-out corruption; CI = 95 % paired image bootstrap)
 | K | deployed | test-split | LOCO | disjoint | random | LOCO−dep [CI] | wins | LOCO−rand [CI] | LOCO−disj [CI] | LOCO−test [CI] |
