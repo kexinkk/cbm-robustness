@@ -29,6 +29,7 @@ model dir.
 from __future__ import annotations
 
 import argparse
+import os
 import importlib
 import json
 import subprocess
@@ -91,6 +92,10 @@ def _run_config(args, rc, l2, model_dir=None) -> dict:
         "cr_l2_rel": rc.get("cr_l2_rel", DEFAULT_L2_REL),
         "lpr_l2_reg": l2,
         "tag": args.tag or None,
+        "extra_methods": getattr(args, "extra_methods", "") or None,
+        "lpr_val_frac": getattr(args, "lpr_val_frac", 0.0),
+        "lpr_en": getattr(args, "lpr_en", None),
+        "cr_clean_weight": getattr(args, "cr_clean_weight", None),
         "train_cell_root": rc.get("_train_cell_root"),
         "git_sha": _git_sha(),
     }
@@ -218,6 +223,64 @@ def fit_logistic_shards(shards, n_classes, K, *, l2, device, epochs=800, lr=0.02
             _obj().backward(); opt.step()
     W, b = W.detach().clone().float(), b.detach().clone().float()
     del X, y, W0
+    torch.cuda.empty_cache() if device == "cuda" else None
+    return W, b
+
+
+def fit_elastic_shards(shards, n_classes, K, *, lam, alpha, device, epochs=800, W_init=None, b_init=None,
+                        fit_dtype=torch.float32, max_iter=8000, tol=1e-5):
+    """Elastic-net multinomial logistic head: the GLM-SAGA objective LF-CBM / SALF-CBM deploy,
+        mean CE(XW^T + b, y) + lam * (alpha * ||W||_1 + (1 - alpha) / 2 * ||W||_2^2),
+    solved full-batch on the GPU by FISTA (accelerated proximal gradient; soft-threshold on W, b free),
+    warm-started from the deployed head. Step 1/L with L = sigma_max(X)^2 / (2 n) + lam (1 - alpha)
+    (softmax Hessian <= 1/2), sigma_max by 20 power iterations. Control for the Ch 7 LPR-penalty confound
+    (2026-11-22): same pool as LPR, the deployed head's own penalty instead of the dense L2."""
+    X = torch.cat([sh[0].to(device) for sh in shards]).to(fit_dtype)
+    y = torch.cat([sh[1] for sh in shards]).to(device)
+    n = X.shape[0]
+    v = torch.randn(K, device=device, dtype=fit_dtype)
+    for _ in range(20):
+        v = X.t() @ (X @ v); v = v / v.norm()
+    sigma2 = float((X @ v).norm() ** 2)
+    L = sigma2 / (2 * n) + lam * (1 - alpha)
+    eta = 1.0 / L
+    W0 = (W_init.clone().to(device) if W_init is not None else torch.zeros(n_classes, K, device=device)).to(fit_dtype)
+    b = (b_init.clone().to(device) if b_init is not None else torch.zeros(n_classes, device=device)).to(fit_dtype)
+    W, Wp, tk = W0.clone(), W0.clone(), 1.0
+    thr = eta * lam * alpha
+    lossf = torch.nn.CrossEntropyLoss()
+
+    def _obj(Wc, bc):
+        return float(lossf(X @ Wc.t() + bc, y) + lam * (alpha * Wc.abs().sum() + (1 - alpha) / 2 * (Wc * Wc).sum()))
+    prev = _obj(W, b); it = 0
+    # at least `epochs` iterations, then run on (to max_iter) until the objective's relative decrease
+    # over 50 iterations drops below tol -- the conservative 1/L step needs more than 800 steps
+    for it in range(max_iter):
+        if it >= epochs and it % 50 == 0:
+            cur = _obj(W, b)
+            if (prev - cur) / max(abs(prev), 1e-12) < tol:
+                break
+            prev = cur
+        # momentum point
+        tn = (1 + (1 + 4 * tk * tk) ** 0.5) / 2
+        Y = W + ((tk - 1) / tn) * (W - Wp)
+        P = torch.softmax(X @ Y.t() + b, dim=1)
+        P[torch.arange(n, device=device), y] -= 1
+        gW = (P.t() @ X) / n + lam * (1 - alpha) * Y
+        gb = P.sum(0) / n
+        Wn = Y - eta * gW
+        Wn = torch.sign(Wn) * torch.clamp(Wn.abs() - thr, min=0)        # prox of lam*alpha*||.||_1
+        b = b - eta * gb
+        # adaptive restart (O'Donoghue & Candes 2015): drop the momentum when the step turns against it
+        if os.environ.get("DCBM_EN_RESTART", "1") != "0" and float(((Y - Wn) * (Wn - W)).sum()) > 0:
+            tn = 1.0
+        Wp, W, tk = W, Wn, tn
+        del P, gW, Y
+    nnz = float((W != 0).float().mean())
+    print(f"[fit] elastic net lam={lam} alpha={alpha} iters={it+1} eta={eta:.3g} obj={_obj(W, b):.5f} "
+          f"nnz={nnz:.3f} (W0 nnz={float((W0 != 0).float().mean()):.3f})", flush=True)
+    W, b = W.detach().float(), b.detach().float()
+    del X, y, Wp
     torch.cuda.empty_cache() if device == "cuda" else None
     return W, b
 
@@ -467,6 +530,29 @@ def main() -> None:
                     help="load the fitted adapters (W_r, lpr, cr_lpr) from this .pt instead of fitting; "
                          "'saved' = recovery/<ds>/adapters/<fam>.pt (2026-11-09, Ch 7 Package A)")
     ap.add_argument("--n-boot", type=int, default=1000, help="bootstrap draws for the top-1 CI (accuracy mode)")
+    # --- Ch 7 LPR / CR controls (2026-11-22, reviewer items; dev_docs/migration_2026-11-22_vast_lpr_control.md) ---
+    ap.add_argument("--lpr-l2", type=float, default=None,
+                    help="override config lpr_l2_reg (absolute L2 of LPR / CR+LPR / ReStd-refit): the lambda sweep")
+    ap.add_argument("--lpr-val-frac", type=float, default=0.0,
+                    help="hold out this stratified fraction of the fit ids (their clean AND sev-3 corrupted rows) "
+                         "from every fit and score each method on it (summary['val_heldout']); lambda is then "
+                         "selected on corrupted validation data, never on test")
+    ap.add_argument("--extra-methods", default="",
+                    help="comma list of control methods: lpr_clean (LPR recipe, clean rows only), "
+                         "cr_id (CR ridge with (clean,clean) identity pairs; also cr_id_lpr), "
+                         "lpr_en (elastic-net LPR, GLM-SAGA objective solved by FISTA; see --lpr-en)")
+    ap.add_argument("--lpr-en", default="1e-4,0.99",
+                    help="lam,alpha of lpr_en (LF-CBM ImageNet saga block: lam 1e-4; CUB 2e-4)")
+    ap.add_argument("--save-adapters", action="store_true",
+                    help="after fitting (any mode), also save the adapters incl. the control heads to "
+                         "recovery/<ds>/adapters/<fam><tag>.pt, so explain / exploss can reload them with --adapters")
+    ap.add_argument("--fit-only-lpr", action="store_true",
+                    help="lambda-sweep economy: fit CR and LPR only (skip CR+LPR and ReStd-refit heads; "
+                         "they are dropped from the summary)")
+    ap.add_argument("--eval-severities", default=None,
+                    help="comma list overriding eval.severities (e.g. 3,5 when only those cells are on disk)")
+    ap.add_argument("--cr-clean-weight", type=float, default=1.0,
+                    help="weight of the clean identity block in cr_id (1 = one clean shard vs the 10 corrupted shards)")
     ap.add_argument("--explain-population", choices=("full", "subset"), default=None,
                     help="explain-mode test population (default: config eval.population = full; "
                          "'subset' = the pre-2026-10-24 n=1000 run, written as *_explain_n1000.json)")
@@ -523,6 +609,10 @@ def main() -> None:
     rc["_n_fit_ids"] = len(fit_ids)     # _eval_modes has no fit_ids in scope (NameError since the 2026-11-09 split)
     n_classes = int(y_fit.max().item()) + 1
     l2 = rc["lpr_l2_reg"]   # absolute; relative-scaling attempt reverted 2026-09-20 (see below)
+    if args.lpr_l2 is not None:          # lambda sweep (2026-11-22)
+        l2 = float(args.lpr_l2); rc["lpr_l2_reg"] = l2
+    extra_methods = [m for m in args.extra_methods.split(",") if m]
+    extra: dict = {}
     if args.adapters:       # load the saved adapters instead of fitting (2026-11-09, Ch 7 Package A)
         ad_path = (HERE / "recovery" / ds / "adapters" / f"{fam}{args.tag}.pt" if args.adapters == "saved"
                    else Path(args.adapters))
@@ -531,23 +621,39 @@ def main() -> None:
         W_r = ad["W_r"].to(device).float()
         W_lpr, b_lpr = (t.to(device).float() for t in ad["lpr"])
         W_crlpr, b_crlpr = (t.to(device).float() for t in ad["cr_lpr"])
+        extra = {m: (k, None if W is None else W.to(device).float(), None if b is None else b.to(device).float(),
+                     None if M is None else M.to(device).float()) for m, (k, W, b, M) in ad.get("extra", {}).items()}
         rc["_adapters"] = {"path": str(ad_path.relative_to(REPO_ROOT)) if ad_path.is_relative_to(REPO_ROOT)
                            else str(ad_path), "fit_run_config": ad.get("run_config")}
         print(f"[fit] adapters loaded from {ad_path} ({time.time()-t0:.0f}s)", flush=True)
     else:
-        W_r, W_lpr, b_lpr, W_crlpr, b_crlpr, W_rsr, b_rsr = _fit_adapters(
+        W_r, W_lpr, b_lpr, W_crlpr, b_crlpr, W_rsr, b_rsr, extra = _fit_adapters(
             args, cfg, rc, ds, fds, fam, core, art, K, fit_ids, y_fit, n_classes, l2, fit_corrs, sev_fit,
-            train_cell_dir, device, t0)
+            train_cell_dir, device, t0, extra_methods=extra_methods)
 
+    if args.save_adapters and not args.adapters and not args.fit_only_lpr:
+        out = HERE / "recovery" / ds / "adapters" / f"{fam}{args.tag}.pt"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        torch.save({"W_r": W_r.cpu(), "lpr": (W_lpr.cpu(), b_lpr.cpu()), "cr_lpr": (W_crlpr.cpu(), b_crlpr.cpu()),
+                    "restd_refit": (W_rsr.cpu(), b_rsr.cpu()), "K": K,
+                    "extra": {m: (k, None if W is None else W.cpu(), None if b is None else b.cpu(),
+                                  None if M is None else M.cpu()) for m, (k, W, b, M) in extra.items()},
+                    "run_config": _run_config(args, rc, l2, model_dir)}, out)
+        print(f"[fit] adapters saved -> {out.relative_to(REPO_ROOT)}", flush=True)
     # per-method forward spec: (acts from z, head W, head b). cr/cr_lpr correct the
     # standardized acts by W_r; refit methods carry their own head.
     def _cr(z): return core.std_acts_from_emb(z, art) @ W_r
     method_spec = {
         "b0": (_std, None, None), "restd": (_rs, None, None), "cr": (_cr, None, None),
-        "lpr": (_std, W_lpr, b_lpr), "cr_lpr": (_cr, W_crlpr, b_crlpr),
+        "lpr": (_std, W_lpr, b_lpr),
     }
-    if not args.adapters:
+    if W_crlpr is not None:
+        method_spec["cr_lpr"] = (_cr, W_crlpr, b_crlpr)
+    if not args.adapters and W_rsr is not None:
         method_spec["restd_refit"] = (_rs, W_rsr, b_rsr)
+    for m, (kind, W_m, b_m, M_m) in extra.items():       # control methods (2026-11-22)
+        fn = _std if kind == "std" else (lambda z, M=M_m: core.std_acts_from_emb(z, art) @ M)
+        method_spec[m] = (fn, W_m, b_m)
 
     # --- MODE: exploss — Ch 7 Package A (+ gate G0), restd_refit excluded ---
     if args.mode == "exploss":
@@ -563,8 +669,11 @@ def main() -> None:
     if args.mode == "fit":
         out = HERE / "recovery" / ds / "adapters" / f"{fam}{args.tag}.pt"
         out.parent.mkdir(parents=True, exist_ok=True)
+        assert not args.fit_only_lpr, "--mode fit saves all four adapters"
         torch.save({"W_r": W_r.cpu(), "lpr": (W_lpr.cpu(), b_lpr.cpu()), "cr_lpr": (W_crlpr.cpu(), b_crlpr.cpu()),
                     "restd_refit": (W_rsr.cpu(), b_rsr.cpu()), "K": K,
+                    "extra": {m: (k, None if W is None else W.cpu(), None if b is None else b.cpu(),
+                                  None if M is None else M.cpu()) for m, (k, W, b, M) in extra.items()},
                     "run_config": _run_config(args, rc, l2, model_dir)}, out)
         print(f"[done] {out} ({time.time()-t0:.0f}s)")
         return
@@ -573,22 +682,43 @@ def main() -> None:
 
 
 def _fit_adapters(args, cfg, rc, ds, fds, fam, core, art, K, fit_ids, y_fit, n_classes, l2, fit_corrs, sev_fit,
-                  train_cell_dir, device, t0):
+                  train_cell_dir, device, t0, extra_methods=()):
     """The adapter fit block of main() (moved into a function 2026-11-09, code unchanged): CR ridge W_r,
-    LPR / CR+LPR / ReStd(refit) heads warm-started from the deployed head."""
+    LPR / CR+LPR / ReStd(refit) heads warm-started from the deployed head.
+
+    2026-11-22 (Ch 7 controls): optional stratified hold-out of the fit ids (--lpr-val-frac; with 0 the
+    masks are all-True and every number is unchanged) and the control methods of --extra-methods,
+    returned as the 8th value {name: (acts_kind, W, b, M)}."""
     _, ztr_all, row_tr, _ = _clean_z(core, fds, cfg["loaders"][ds]["fit_split"])
     ztr = ztr_all[[row_tr[i] for i in fit_ids]].to(device)
     a_cl_tr = core.std_acts_from_emb(ztr, art).cpu()                 # (N,K) clean anchor
     n_classes = int(y_fit.max().item()) + 1
 
+    # --- held-out validation rows (same ids in the clean and every corrupted shard) ---
+    val_mask = torch.zeros(len(fit_ids), dtype=torch.bool)
+    if args.lpr_val_frac > 0:
+        g = torch.Generator().manual_seed(0)
+        for c in range(n_classes):
+            rows = (y_fit == c).nonzero().flatten()
+            nv = int(round(args.lpr_val_frac * len(rows)))
+            if nv:
+                val_mask[rows[torch.randperm(len(rows), generator=g)[:nv]]] = True
+    tr_mask, val_mask_d = ~val_mask, val_mask.to(device)
+    y_tr, y_va = y_fit[tr_mask], y_fit[val_mask]
+    a_cl_va, a_cl_tr = a_cl_tr[val_mask], a_cl_tr[tr_mask]
+    y_fit = y_tr
+
     XtX = torch.zeros(K, K, device=device)
     XtY = torch.zeros(K, K, device=device)
-    co_shards, restd_shards = [], []
+    co_shards, restd_shards, val_shards = [], [], []
     for c in fit_corrs:
         cids, cz = _cell(core, fds, "train", c, sev_fit, train_cell_dir / f"{c}_sev{sev_fit}.pt")
         assert list(cids) == list(fit_ids), f"id order mismatch in {c}_sev{sev_fit}"
         z = cz.float().to(device)
         a_co = core.std_acts_from_emb(z, art)
+        if val_mask.any():
+            val_shards.append((a_co[val_mask_d].cpu(), y_va, c))
+            a_co, z = a_co[~val_mask_d], z[~val_mask_d]
         a_cl = a_cl_tr.to(device)
         XtX += a_co.T @ a_co                                          # CR streaming
         XtY += a_co.T @ a_cl
@@ -597,7 +727,8 @@ def _fit_adapters(args, cfg, rc, ds, fds, fam, core, art, K, fit_ids, y_fit, n_c
         del z, a_co, a_cl
     W_r = solve_ridge(XtX, XtY, K, rc.get("cr_l2_rel", DEFAULT_L2_REL))
     clean_shard = [(a_cl_tr, y_fit, None)]
-    print(f"[fit] {ds}/{fam} K={K} pool={len(fit_corrs)}×{len(fit_ids)} ({time.time()-t0:.0f}s)", flush=True)
+    print(f"[fit] {ds}/{fam} K={K} pool={len(fit_corrs)}×{len(fit_ids)} val={int(val_mask.sum())} "
+          f"({time.time()-t0:.0f}s)", flush=True)
 
     # --- fit adapter heads (balanced clean+corrupt pools; warm-start from b0) ---
     W0, b0h = art["W_g"], art["b_g"]
@@ -606,12 +737,60 @@ def _fit_adapters(args, cfg, rc, ds, fds, fam, core, art, K, fit_ids, y_fit, n_c
                fit_dtype=torch.float64 if args.fit_dtype == "float64" else torch.float32,
                optimizer=args.fit_opt, anchor_sum=args.anchor_sum)
     W_lpr, b_lpr = fit_logistic_shards(clean_shard + co_shards, n_classes, K, **_kw)
-    # CR+LPR: clean raw + corrupt passed through W_r (per-shard transform)
-    co_rec_shards = [(X, y, (lambda xb: xb @ W_r)) for (X, y, _) in co_shards]
-    W_crlpr, b_crlpr = fit_logistic_shards(clean_shard + co_rec_shards, n_classes, K, **_kw)
-    W_rsr, b_rsr = fit_logistic_shards(restd_shards, n_classes, K, **_kw)
+    if args.fit_only_lpr:               # sweep economy (2026-11-22)
+        W_crlpr = b_crlpr = W_rsr = b_rsr = None
+    else:
+        # CR+LPR: clean raw + corrupt passed through W_r (per-shard transform)
+        co_rec_shards = [(X, y, (lambda xb: xb @ W_r)) for (X, y, _) in co_shards]
+        W_crlpr, b_crlpr = fit_logistic_shards(clean_shard + co_rec_shards, n_classes, K, **_kw)
+        W_rsr, b_rsr = fit_logistic_shards(restd_shards, n_classes, K, **_kw)
     print(f"[fit] adapters done ({time.time()-t0:.0f}s)", flush=True)
-    return W_r, W_lpr, b_lpr, W_crlpr, b_crlpr, W_rsr, b_rsr
+
+    # --- control methods (2026-11-22) ---
+    extra = {}
+    if "cr_id" in extra_methods:      # CR ridge that also asks M to be the identity on clean rows
+        a_cl_d = a_cl_tr.to(device); G = a_cl_d.T @ a_cl_d; del a_cl_d
+        W_r_id = solve_ridge(XtX + args.cr_clean_weight * G, XtY + args.cr_clean_weight * G, K,
+                             rc.get("cr_l2_rel", DEFAULT_L2_REL)); del G
+        extra["cr_id"] = ("cr", None, None, W_r_id)
+        co_id_shards = [(X, y, (lambda xb, M=W_r_id: xb @ M)) for (X, y, _) in co_shards]
+        Wx, bx = fit_logistic_shards(clean_shard + co_id_shards, n_classes, K, **_kw)
+        extra["cr_id_lpr"] = ("cr", Wx, bx, W_r_id)
+    if "lpr_clean" in extra_methods:  # same recipe, clean rows only: "better head" vs recovery
+        Wx, bx = fit_logistic_shards(clean_shard, n_classes, K, **_kw)
+        extra["lpr_clean"] = ("std", Wx, bx, None)
+    if "lpr_en" in extra_methods:     # deployed-recipe penalty (elastic net) on the same pool
+        lam, alpha = (float(v) for v in args.lpr_en.split(","))
+        Wx, bx = fit_elastic_shards(clean_shard + co_shards, n_classes, K, lam=lam, alpha=alpha, device=device,
+                                    W_init=W0, b_init=b0h, epochs=args.refit_epochs, fit_dtype=_kw["fit_dtype"])
+        extra["lpr_en"] = ("std", Wx, bx, None)
+        Wx, bx = fit_elastic_shards(clean_shard, n_classes, K, lam=lam, alpha=alpha, device=device,
+                                    W_init=W0, b_init=b0h, epochs=args.refit_epochs, fit_dtype=_kw["fit_dtype"])
+        extra["lpr_en_clean"] = ("std", Wx, bx, None)
+    if extra:
+        print(f"[fit] controls done: {sorted(extra)} ({time.time()-t0:.0f}s)", flush=True)
+
+    # --- held-out validation scores (never test): what the lambda sweep selects on ---
+    if val_shards:
+        heads = {"b0": ("std", W0, b0h, None), "cr": ("cr", W0, b0h, W_r), "lpr": ("std", W_lpr, b_lpr, None),
+                 **({} if W_crlpr is None else {"cr_lpr": ("cr", W_crlpr, b_crlpr, W_r)}), **extra}
+        val = {"frac": args.lpr_val_frac, "n_val_ids": int(val_mask.sum()), "severity": sev_fit,
+               "corrupt": {}, "clean": {}, "per_corruption": {}}
+        with torch.no_grad():
+            for m, (kind, Wm, bm, M) in heads.items():
+                Wm = (W0 if Wm is None else Wm).to(device).float()      # head-less methods use b0's head
+                bm = (b0h if bm is None else bm).to(device).float()
+                def _acc(X, y):
+                    a = X.to(device).float()
+                    if kind == "cr": a = a @ M.to(device).float()
+                    return float(((a @ Wm.t() + bm).argmax(1) == y.to(device)).float().mean())
+                pc = {c: round(_acc(X, y), 4) for X, y, c in val_shards}
+                val["per_corruption"][m] = pc
+                val["corrupt"][m] = round(sum(pc.values()) / len(pc), 4)
+                val["clean"][m] = round(_acc(a_cl_va, y_va), 4)
+        rc["_val_heldout"] = val
+        print("[val] " + "  ".join(f"{m}={val['corrupt'][m]}/{val['clean'][m]}" for m in val["corrupt"]), flush=True)
+    return W_r, W_lpr, b_lpr, W_crlpr, b_crlpr, W_rsr, b_rsr, extra
 
 
 def _eval_modes(args, cfg, ds, fds, fam, bank, K, core, art, corrs, eval_corrs, fit_corrs, method_spec,
@@ -628,6 +807,8 @@ def _eval_modes(args, cfg, ds, fds, fam, bank, K, core, art, corrs, eval_corrs, 
     ev = cfg["eval"]
     population = ev.get("population", "full")
     sevs = tuple(ev.get("severities", (1, 3, 5)))
+    if args.eval_severities:
+        sevs = tuple(int(v) for v in args.eval_severities.split(","))
     binary = n_classes == 2
     mkeys = ("acc", "auc", "bal_acc") if binary else ("acc",)
 
@@ -680,6 +861,7 @@ def _eval_modes(args, cfg, ds, fds, fam, bank, K, core, art, corrs, eval_corrs, 
                "eval_population": population, "n_eval_per_cell": n_eval, "n_test_clean": len(y_te_all),
                "severities": list(sevs), "n_corruptions": len(eval_corrs),
                "run_config": _run_config(args, rc, l2, model_dir),
+               "val_heldout": rc.get("_val_heldout"),      # None unless --lpr-val-frac > 0 (2026-11-22)
                # `methods` / `per_cell` stay top-1 (schema readers); other metrics alongside
                "methods": {m: _sev_means(cells) for m, cells in per_cell["acc"].items()},
                "clean": {m: round(d["acc"], 4) for m, d in clean.items()},
