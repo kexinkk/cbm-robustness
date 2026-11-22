@@ -1,0 +1,73 @@
+{
+  "dataset": "cifar10",
+  "family": "zs",
+  "bank": "cifar10/zs_head",
+  "K": 512,
+  "fit_severity": 3,
+  "n_fit_pool": 450000,
+  "eval_population": "full",
+  "n_eval_per_cell": 10000,
+  "severities": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "n_corruptions": 10,
+  "run_config": {
+    "fit_opt": "lbfgs",
+    "refit_anchor": 1.0,
+    "anchor_sum": false,
+    "fit_dtype": "float32",
+    "refit_epochs": 800,
+    "cr_l2_rel": 0.001,
+    "lpr_l2_reg": 0.0001,
+    "tag": null,
+    "train_cell_root": "data/cfm_features/{ds}/train_cells/openai_z"
+  },
+  "methods": {
+    "b0": {
+      "sev1": 0.8566,
+      "sev2": 0.8099,
+      "sev3": 0.7422,
+      "sev4": 0.6574,
+      "sev5": 0.5237
+    },
+    "restd": {
+      "sev1": 0.8618,
+      "sev2": 0.8195,
+      "sev3": 0.7546,
+      "sev4": 0.675,
+      "sev5": 0.5501
+    },
+    "cr": {
+      "sev1": 0.8856,
+      "sev2": 0.8503,
+      "sev3": 0.7937,
+      "sev4": 0.7219,
+      "sev5": 0.5946
+    },
+    "lpr": {
+      "sev1": 0.932,
+      "sev2": 0.9082,
+      "sev3": 0.8738,
+      "sev4": 0.817,
+      "sev5": 0.6946
+    },
+    "cr_lpr": {
+      "sev1": 0.9307,
+      "sev2": 0.9082,
+      "sev3": 0.8718,
+      "sev4": 0.8156,
+      "sev5": 0.6919
+    },
+    "restd_refit": {
+      "sev1": 0.9324,
+      "sev2": 0.9088,
+      "sev3": 0.8746,
+      "sev4": 0.8222,
+      "sev5": 0.7218
+    }
+  }
+}

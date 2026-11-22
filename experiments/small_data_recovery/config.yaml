@@ -1,0 +1,24 @@
+# Small-data RQ3 protocol on SkinCon / Derm7pt (; built 2026-10-24).
+# Deployed models, fit pool, corrupted cells and LPR hyperparameters = experiments/post_hoc_adaptation_xfamily
+# (config + run_recovery_xfamily.py helpers). Score = AUROC (logit difference), mean over the 50 corrupted
+# cells; positive = class 0 (malignant / melanoma). Logic: run.py.
+#   oracle       stock / ReStd / LPR, 95 % CI by bootstrapping test images (same draw for every cell)
+#   fewshot      LPR with n labeled corrupted train images per class (sev 3, drawn from the pooled 10
+#                corruption cells), full clean train kept (source available); warm start + anchor as LPR
+#   restd_batch  ReStd statistics from n unlabeled images of the cell, applied to the whole cell
+#   label_shift  ReStd statistics from a batch resampled to a malignant prevalence, applied to the whole cell
+datasets: [skincon, derm7pt]
+families: [dcbm, lfcbm, pcbm, cfm, slcbm, salfcbm, lp, laion_lp]
+seed: 0
+oracle:
+  n_boot: 1000
+fewshot:
+  n_per_class: [8, 16, 32, 64, all]
+  resamples: 5
+restd_batch:
+  sizes: [8, 16, 32, 64, 128, all]
+  resamples: 20
+label_shift:
+  batch: 128
+  prevalence: [0.05, 0.20, 0.50]   # plus the natural test prevalence as reference
+  resamples: 20

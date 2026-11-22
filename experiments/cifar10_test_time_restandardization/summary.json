@@ -1,0 +1,72 @@
+{
+  "experiment": "cifar10_test_time_restandardization",
+  "protocol_version": "v2 2026-09-09: full-50k eval; restd_a stats on unlabeled test cell; restd_b refit on corrupted-train pair cache (sev 1/3/5)",
+  "refit": {
+    "method": "short_sgd",
+    "epochs": 8,
+    "lr": 0.0001,
+    "batch_size": 2048,
+    "l2_reg": 0.0001,
+    "warm_start": true
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "clean_acc": {
+    "b0": 0.9478999972343445,
+    "restd_a": 0.9477999806404114,
+    "restd_b_mean": 0.9485333363215128
+  },
+  "corrupted_mean_50cell": {
+    "b0": 0.7558100005984306,
+    "restd_a": 0.7963299965858459
+  },
+  "corrupted_mean_30cell_matched": {
+    "b0": 0.7439833338061969,
+    "restd_a": 0.7858766655127207,
+    "restd_b_mean": 0.8030155566003588
+  },
+  "delta_pp": {
+    "restd_a_vs_b0_50cell": 4.05,
+    "restd_a_vs_b0_30cell": 4.19,
+    "restd_b_vs_b0_30cell": 5.9
+  },
+  "restd_b_seed_spread_30cell": {
+    "mean": 0.8030155566003588,
+    "std": 6.494179727700548e-05,
+    "per_seed": [
+      0.8030800034602483,
+      0.8029266665379207,
+      0.8030399998029073
+    ]
+  },
+  "per_severity": {
+    "1": {
+      "b0": 0.9046100080013275,
+      "restd_a": 0.9112500011920929,
+      "restd_b_mean": 0.9159199992815653
+    },
+    "2": {
+      "b0": 0.8570300042629242,
+      "restd_a": 0.8748499870300293,
+      "restd_b_mean": null
+    },
+    "3": {
+      "b0": 0.7848599910736084,
+      "restd_a": 0.8199999988079071,
+      "restd_b_mean": 0.8342400014400482
+    },
+    "4": {
+      "b0": 0.6900699973106384,
+      "restd_a": 0.7491699993610382,
+      "restd_b_mean": null
+    },
+    "5": {
+      "b0": 0.5424800023436547,
+      "restd_a": 0.6263799965381622,
+      "restd_b_mean": 0.6588866690794626
+    }
+  }
+}

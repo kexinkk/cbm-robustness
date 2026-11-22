@@ -1,0 +1,38 @@
+# Test-time re-standardization -- CIFAR-10 arm (thesis 7.4, cross-dataset check).
+# Same v2 protocol as the imagenet experiment (see its config.yaml for the full
+# protocol note): full 10k test images per cell, all 51 cells; restd_a fits
+# (mu_k, sigma_k) on the unlabeled test cell; restd_b refits the head on the
+# corrupted-train pair cache (sev 1/3/5 -> 30 matched cells + clean).
+
+dataset: cifar10
+baseline_ckpt: cifar10_baseline           # CHECKPOINT_DIR/<this>: scaler.pkl + linear_head.pt (K=215)
+propagation_dir: experiments/cifar10_c_propagation    # <fam>_s<sev>/per_image/<fam>_s<sev>.pt (monolithic, 10k test)
+clean_propagation: clean_propagation      # CHECKPOINT_DIR/<baseline_ckpt>/<this>/{concept_act,labels}.pt
+pair_cache_train: data/post_hoc_adaptation/cifar10/train   # <cell>.cached.pt (X 45k x 215)
+
+families:
+  - motion_blur
+  - gaussian_noise
+  - jpeg_compression
+  - fog
+  - random_pixel_dropout
+  - salt_and_pepper
+  - sparse_random_occlusion
+  - patch_masking
+  - row_column_dropout
+  - structured_pixel_dropout
+severities: [1, 2, 3, 4, 5]
+train_severities: [1, 3, 5]    # corrupted-train cache coverage (branch b)
+
+adapt_clean: true
+
+# Branch (b) head refit -- same recipe class as the imagenet arm (10-class head).
+refit:
+  method: short_sgd
+  epochs: 8
+  lr: 1.0e-4
+  batch_size: 2048
+  l2_reg: 1.0e-4
+  warm_start: true
+
+seeds: [0, 1, 2]

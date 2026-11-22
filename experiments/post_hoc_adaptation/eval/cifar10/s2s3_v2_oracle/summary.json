@@ -1,0 +1,67 @@
+{
+  "dataset": "cifar10",
+  "condition": "s2s3_v2_oracle",
+  "bank_ckpt": "cifar10_baseline",
+  "artifact_subdir": "post_hoc_adaptation",
+  "n_subset": 1000,
+  "n_per_class": 100,
+  "seed": 42,
+  "corruptions": [
+    "motion_blur",
+    "gaussian_noise",
+    "jpeg_compression",
+    "fog",
+    "random_pixel_dropout",
+    "salt_and_pepper",
+    "sparse_random_occlusion",
+    "patch_masking",
+    "row_column_dropout",
+    "structured_pixel_dropout"
+  ],
+  "severities": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "include_clean": true,
+  "n_cells_evaluated": 51,
+  "wall_seconds": 10.9,
+  "cache_root": "data/post_hoc_adaptation/test_clip_emb",
+  "recovery_provenance": {
+    "single": {
+      "solver": "absolute_f64",
+      "summary_path": "experiments/post_hoc_adaptation/recovery/cifar10/single/summary.json",
+      "ridge": {
+        "l2_reg": 0.0001,
+        "lambda": 0.0001,
+        "trace_over_K": 29.24441517224164,
+        "cond": 62107242.15304565,
+        "eig_max": 6285.0216471287795,
+        "eig_min": 0.00010119627646066026,
+        "solve_dtype": "float64",
+        "accumulate_dtype": "float64"
+      },
+      "l2_reg": null
+    },
+    "per_family": {
+      "solver": "absolute_f64",
+      "summary_path": "experiments/post_hoc_adaptation/recovery/cifar10/per_family/summary.json",
+      "l2_rel": null,
+      "l2_reg": 0.0001,
+      "cond_by_family": {
+        "motion_blur": 6279328.36090257,
+        "gaussian_noise": 6284135.839258132,
+        "jpeg_compression": 6279818.4533053525,
+        "fog": 6280175.619263225,
+        "random_pixel_dropout": 6279355.6284437515,
+        "salt_and_pepper": 6279294.353518319,
+        "sparse_random_occlusion": 6279401.158217974,
+        "patch_masking": 6279115.168727867,
+        "row_column_dropout": 6275936.831162466,
+        "structured_pixel_dropout": 6278785.3877081685
+      }
+    }
+  }
+}

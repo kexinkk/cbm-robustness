@@ -1,0 +1,67 @@
+{
+  "dataset": "imagenet",
+  "condition": "s2_v2_oracle",
+  "bank_ckpt": "imagenet_baseline",
+  "artifact_subdir": "post_hoc_adaptation",
+  "n_subset": 1000,
+  "n_per_class": 1,
+  "seed": 42,
+  "corruptions": [
+    "motion_blur",
+    "gaussian_noise",
+    "jpeg_compression",
+    "fog",
+    "random_pixel_dropout",
+    "salt_and_pepper",
+    "sparse_random_occlusion",
+    "patch_masking",
+    "row_column_dropout",
+    "structured_pixel_dropout"
+  ],
+  "severities": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "include_clean": true,
+  "n_cells_evaluated": 51,
+  "wall_seconds": 16.5,
+  "cache_root": "data/post_hoc_adaptation/test_clip_emb",
+  "recovery_provenance": {
+    "single": {
+      "solver": "absolute_f64",
+      "summary_path": "experiments/post_hoc_adaptation/recovery/imagenet/single/summary.json",
+      "ridge": {
+        "l2_reg": 0.0001,
+        "lambda": 0.0001,
+        "trace_over_K": 0.7182468754139738,
+        "cond": 14676508.157623027,
+        "eig_max": 1467.681066963153,
+        "eig_min": 0.00010000206119878962,
+        "solve_dtype": "float64",
+        "accumulate_dtype": "float64"
+      },
+      "l2_reg": null
+    },
+    "per_family": {
+      "solver": "absolute_f64",
+      "summary_path": "experiments/post_hoc_adaptation/recovery/imagenet/per_family/summary.json",
+      "l2_rel": null,
+      "l2_reg": 0.0001,
+      "cond_by_family": {
+        "motion_blur": 1468562.7327283942,
+        "gaussian_noise": 1469268.2882185446,
+        "jpeg_compression": 1467601.2133626048,
+        "fog": 1467719.358937234,
+        "random_pixel_dropout": 1468094.191604743,
+        "salt_and_pepper": 1468225.573134828,
+        "sparse_random_occlusion": 1467453.061416619,
+        "patch_masking": 1467038.6535208917,
+        "row_column_dropout": 1467496.8684253916,
+        "structured_pixel_dropout": 1467612.0597730358
+      }
+    }
+  }
+}

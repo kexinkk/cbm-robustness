@@ -1,0 +1,205 @@
+# G1 — cross-family RQ3 recovery on {CIFAR-10, ImageNet} × {LF-CBM, PCBM} × ViT-B/16.
+# #
+# Principle (2026-09-17): the ONLY shared artifact across families is the raw CLIP
+# embedding z. Each family derives its OWN activations a = std_acts_from_emb(z, art)
+# from its own Stage-A/B model. We reuse z, never another family's activations.
+#
+# Fit split needs corrupted-TRAIN z (not cached; distributed C is test-only). We
+# generate it once via pair_gen's vendored Hendrycks(4)+sensor(6) path — the same
+# realizations DCBM's ch07 fit used — then every family reads it.
+
+clip_name: ViT-B/16
+model_name: CLIP-ViT-B16
+corruption_set: combined          # 4 vendored Hendrycks + 6 sensor (order fixed)
+fit_severities: [1, 3, 5]         # cache these; adapt at sev 3 (matches DCBM ch07)
+seed: 42                          # deterministic subset + corruption realizations
+
+# --- fit-split subset (mirror DCBM ch07 pair_gen exactly, for comparability) ---
+datasets:
+  cifar10:
+    fit_split: train
+    n_per_class: 4500             # full 45k train (10 classes)
+    eval_split: test              # 10k test, full
+  imagenet:
+    fit_split: train
+    n_per_class: 100              # 100/class = 100k (DCBM ch07 scale)
+    eval_split: test
+  cub:
+    fit_split: train
+    n_per_class: null             # full 5394 train (manifest, not stratified)
+    eval_split: test
+    fit_severities: [1, 2, 3, 4, 5]   # CUB caches the FULL 10x5=50 grid (author
+                                      # call 2026-09-20); cifar/imagenet stay {1,3,5}
+  # Skin sets (RQ3, 2026-10-24): fit pool = train minus val (subset.pt; SkinCon 2326,
+  # Derm7pt 413 images), corrupted-train cells already cached for all 10x5.
+  skincon:
+    fit_split: train
+    n_per_class: null
+    eval_split: test
+  derm7pt:
+    fit_split: train
+    n_per_class: null
+    eval_split: test
+
+# --- family → genericity model dir(s) (Stage-A/B artifacts already on disk) ---
+# Optional per-model `topk` (explanation top-k, default 5): 3 for the 8-concept Derm7pt PCBM-CAV / SL-CBM
+# (author 2026-10-24; PCBM has 5 non-zero weights, so a top-5 is its whole active set). Read by the
+# RQ3 explain mode and the RQ1b concept_topk_stability scripts.
+# module: which core module owns the forward (lfcbm | pcbm).
+families:
+  lfcbm:
+    module: lfcbm
+    cifar10:  {exp: cifar10_lfcbm_genericity,  model: model}
+    imagenet: {exp: imagenet_lfcbm_genericity, model: model_seed0}   # 3 seeds 0.7548/0.7544/0.7539, best seed 0 (2026-10-12)
+    cub:      {exp: cub_lfcbm_genericity,      model: model_seed2}   # 3 seeds 0.7487/0.7511/0.7513, best seed 2 (2026-10-12)
+    skincon:  {exp: skincon_lfcbm_genericity,  model: model_seed1}   # best clean test AUROC 0.864 (2026-10-11)
+    derm7pt:  {exp: derm7pt_lfcbm_genericity,  model: model_seed1}   # 0.777
+  pcbm:
+    module: pcbm
+    # PCBM primary bank is mmL on EVERY dataset (2026-09-20), so RQ3 matches RQ2.
+    # RQ2 at deployed scale (imagenet_pcbm_genericity, 128,118-image refit)
+    # only ever built model_mmL — cav/mm exist solely in the superseded 25k dirs.
+    # Previously imagenet pointed at model_cav here, which made RQ3 disagree with RQ2.
+    cifar10:  {exp: cifar10_pcbm_genericity,  model: model_mmL}
+    # ImageNet primary = mmL (2026-10-03: no concept labels; Broden-CAV, clean 0.616, is the
+    # secondary row via --bank model_cav, results tagged _cav / pcbm_cav/).
+    imagenet: {exp: imagenet_pcbm_genericity, model: model_mmL_seed0}   # mmL 3 seeds: seed 0 0.7212 (retrained from scratch), seed 1 0.7207, seed 2 0.7204, 2026-10-12
+    # CUB primary switched to CAV on 2026-10-03 (author: PCBM primary = CAV from
+    # dataset concept data; Koh's 112 attributes). mmL stays the secondary
+    # (--bank model_mmL); its results were renamed recovery/cub/pcbm_mmL*.json.
+    cub:      {exp: cub_pcbm_genericity,      model: model_cav_attr_seed2}   # 3 seeds 0.7684/0.7675/0.7767, best seed 2 (2026-10-12)
+    skincon:  {exp: skincon_pcbm_allconcepts, model: model_cav_seed1}   # 48 concepts (author 2026-10-13; val AUROC 0.8889 vs 0.8676 for 22), best clean test AUROC 0.8624; 22-concept model = skincon_pcbm_genericity/model_cav_seed2
+    derm7pt:  {exp: derm7pt_pcbm_genericity,  model: model_cav_seed1, topk: 3}   # PCBM's 8 concepts, 0.796; topk 3: 5 active concepts (author 2026-10-24)
+  dcbm:
+    module: dcbm
+    # DCBM's deployed bank is not a genericity model dir: centroids + sklearn
+    # scaler + head live under data/checkpoints/<exp>/, so `root` overrides the
+    # default "experiments" prefix and there is no `model` subdir.
+    cub:      {root: data/checkpoints, exp: cub_baseline}
+    # Harmonized-protocol DCBM on the two existing datasets (author call
+    # 2026-09-20). A SECOND set of DCBM recovery numbers, run under the
+    # xfamily protocol (single sev-3 fit, uniform full-batch Adam, 8-method
+    # scope). Does NOT replace ch07 / post_hoc_adaptation, which stays the
+    # thesis source of truth; the harnesses differ and will not agree.
+    cifar10:  {root: data/checkpoints, exp: cifar10_baseline}   # K=215 (degenerate bank)
+    imagenet: {root: data/checkpoints, exp: imagenet_baseline}  # K=2048
+    # Skin sets (added 2026-10-07, RQ1): deployed = best seed by clean test AUC.
+    skincon:  {root: data/checkpoints, exp: skincon_baseline}        # seed 0, AUC 0.881, K=512
+    derm7pt:  {root: data/checkpoints, exp: derm7pt_baseline_seed2}  # seed 2, AUC 0.816, K=64
+
+  lp:
+    module: lp
+    # No-bottleneck CLIP linear probe: identity concept layer
+    # (K=512), clean-train scaler, logistic head. Built by experiments/zs_lp_baseline;
+    # deployed = seed 0. ReStd here = embedding mean re-centering (+ rescale).
+    cifar10:  {exp: zs_lp_baseline, model: cifar10/model_seed0}
+    imagenet: {exp: zs_lp_baseline, model: imagenet/model_seed1}   # best clean test of 3 seeds (convex; seeds within 1e-4), 2026-10-12
+    cub:      {exp: zs_lp_baseline, model: cub/model_seed0}
+    skincon:  {exp: zs_lp_baseline, model: skincon/model_seed0}   # best clean test AUROC of 3 seeds (within 1e-4)
+    derm7pt:  {exp: zs_lp_baseline, model: derm7pt/model_seed2}   # best clean test AUROC of 3 seeds (within 1e-4), 2026-10-12
+
+  zs:
+    module: lp
+    # CLIP zero-shot as a linear head on standardized z (argmax-identical to cosine
+    # ZS; built by experiments/zs_lp_baseline/run_zs_lp.py). LPR/CR+LPR warm-start
+    # from the text head and are anchored to it.
+    cifar10:  {exp: zs_lp_baseline, model: cifar10/zs_head}
+    imagenet: {exp: zs_lp_baseline, model: imagenet/zs_head}
+    cub:      {exp: zs_lp_baseline, model: cub/zs_head}
+
+  # --- feature families: heads read precomputed
+  # features from data/cfm_features via core.load_cell (pixel-identical cells).
+  cfm:
+    module: cfm_fam       # cfm_max: dense post-ReLU SAE acts, spatial max (8192-d)
+    cifar10:  {exp: cfm_baseline, model: cifar10/cfm/model_seed0}
+    imagenet: {exp: cfm_baseline, model: imagenet/cfm/model_seed0}   # released probe, scaler folded
+    cub:      {exp: cfm_baseline, model: cub/cfm/model_seed0}
+    skincon:  {exp: cfm_baseline, model: skincon/cfm/model_seed2}   # best clean AUC (0.8266 vs 0.8265)
+    derm7pt:  {exp: cfm_baseline, model: derm7pt/cfm/model_seed0}
+  slcbm:
+    module: slcbm_fam     # SL-CBM (AAAI'26), paper defaults, OpenAI ViT-B/16; input h = LayerNorm(c) (2026-10-04)
+    cub:      {exp: cub_slcbm, model: model_seed2}   # deployed = best seed on test (author rule 2026-10-04)
+    derm7pt:  {exp: derm7pt_slcbm, model: model_seed2, topk: 3}   # PCBM's 8 concepts, best clean test AUROC 0.836 (2026-10-11); topk 3 as PCBM (author 2026-10-24)
+    skincon:  {exp: skincon_slcbm_allconcepts, model: model_seed1, feat_ds: skincon_allconcepts}   # 48 concepts (author 2026-10-13; val AUROC 0.8579 vs 0.8300), best clean test AUROC 0.8651; 22-concept model = skincon_slcbm/model_seed1
+  salfcbm:
+    module: salfcbm_fam   # SALF-CBM (CVPR'25), CLIP ViT-B/16 patch+CLS, 7x7 softmax pooling (2026-10-07)
+    cub:      {exp: cub_salfcbm, model: clip_vitb16/seed2_cc-1_bimage_interp-none}   # best seed on test
+    skincon:  {exp: skincon_salfcbm, model: clip_vitb16/seed0_cc-1_bimage_interp-none}   # best clean test AUROC (0.863)
+    derm7pt:  {exp: derm7pt_salfcbm, model: clip_vitb16/seed0_cc-1_bimage_interp-none}   # best clean test AUROC (0.757)
+    imagenet: {exp: imagenet_salfcbm, model: clip_vitb16/seed2_cc-1_bimage_interp-none}   # ViT-B/16, best clean test top-1 0.7498 (2026-10-11)
+  laion_lp:
+    module: laion_fam     # LAION-2B OpenCLIP ViT-B/16 global z — CFM's matched LP row
+    cifar10:  {exp: cfm_baseline, model: cifar10/laion_lp/model_seed0}
+    imagenet: {exp: cfm_baseline, model: imagenet/laion_lp_fulltrain/model_seed1}   # full 1.15M train, λ on full fits (2026-10-11; was laion_lp/ 100k subset, 0.760)
+    cub:      {exp: cfm_baseline, model: cub/laion_lp/model_seed0}
+    skincon:  {exp: cfm_baseline, model: skincon/laion_lp/model_seed1}   # best clean test AUROC of 3 seeds (within 1e-4), 2026-10-12
+    derm7pt:  {exp: cfm_baseline, model: derm7pt/laion_lp/model_seed0}
+  laion_zs:
+    module: laion_fam     # LAION text head as linear head on standardized z
+    cifar10:  {exp: cfm_baseline, model: cifar10/laion_zs/zs_head}
+    imagenet: {exp: cfm_baseline, model: imagenet/laion_zs/zs_head}
+    cub:      {exp: cfm_baseline, model: cub/laion_zs/zs_head}
+
+# imagenet PCBM secondary banks (parity, run alongside cav):
+imagenet_pcbm_extra_banks: [cav, mm]
+
+# --- cache roots ---
+cache:
+  train_z_root: data/post_hoc_adaptation_xfamily/train_clip_emb   # shared raw z (this exp writes); subset.pt (fit ids) still read here
+  # 2026-09-28 (author call, option a): the cached corrupted-train pools above were
+  # generated WITHOUT a pinned PYTHONHASHSEED (embed_corrupt_train_z.py + launchers),
+  # so 8/10 corruptions are unreproducible. All families now fit on the SEEDED
+  # re-realization (hashseed 0 CUB/ImageNet, 42 CIFAR) from experiments/cfm_features —
+  # OpenAI z of exactly the pixels CFM/LAION fit on. Same ids/order as subset.pt;
+  # seed-free corruptions (jpeg, structured_pixel_dropout) match the old cache (cos ≥ 0.99994).
+  train_cell_root: data/cfm_features/{ds}/train_cells/openai_z
+  test_z_root:  data/post_hoc_adaptation/test_clip_emb            # n=1000 subset raw z (reuse)
+  pair_root:    data/post_hoc_adaptation_xfamily/pairs            # per-family (a_clean,a_corrupt,y)
+
+# --- eval population (DEFAULT: full test set, matching DCBM ch07 eval_full50k) ---
+# Corrupted test z is family-agnostic (backbone only) and already cached from the
+# RQ1 propagation runs (distributed ImageNet-C/CIFAR-10-C for the 4 Hendrycks types).
+# 'full'   → full test (CIFAR 10k / ImageNet 50k), the reported headline population.
+# 'subset' → n=1000 stratified (test_clip_emb), matches DCBM's primary grid + CONDA adapt pop.
+eval:
+  population: full
+  full_source:            # {corr}/{sev} filled at runtime; naming is _s<sev> (not _sev<sev>)
+    cifar10:  experiments/cifar10_c_propagation/{corr}_s{sev}/per_image/{corr}_s{sev}.pt
+    imagenet: experiments/imagenet_c_propagation/{corr}_s{sev}/per_image/{corr}_s{sev}.pt
+    # CUB per_image dumps carry no clip_emb (propagation ran without
+    # --dump-stage-tensors), so full-test z comes from the shared
+    # backbone-only corrupted_test cache built by the LF-CBM point.
+    cub:      experiments/cub_lfcbm_genericity/corrupted_test/{corr}_s{sev}.pt
+    skincon:  experiments/skincon_c_propagation/corrupted_test/{corr}_s{sev}.pt
+    derm7pt:  experiments/derm7pt_c_propagation/corrupted_test/{corr}_s{sev}.pt
+  subset_source: data/post_hoc_adaptation/test_clip_emb/{ds}/{corr}_sev{sev}.pt
+  # FULL 10x5 grid (2026-09-20): adapters are fit once at sev 3, so the eval
+  # grid carries no train-cache constraint. Matches DCBM ch07 eval_full50k
+  # (51 cells = 50 corrupted + clean) so the two notebooks are comparable.
+  severities: [1, 2, 3, 4, 5]
+
+# --- recovery method hyperparameters (mirror DCBM ch07 / post_hoc_adaptation) ---
+recovery:
+  # CR ridge. Relative to trace(XtX)/K and solved in float64 (2026-09-20):
+  # the old ABSOLUTE 1.0e-4 left cond(A)=7.9e11 on DCBM K=1024, where the
+  # float32 solve carried no significant digits (f32-vs-f64 relerr 210%).
+  # See src/recovery/ridge.py.
+  cr_l2_rel: 1.0e-3               # lambda = cr_l2_rel * trace(XtX)/K
+  cr_l2_reg: 1.0e-4               # DEPRECATED absolute ridge (pre-2026-09-20)
+  # Logistic L2 for LPR / CR+LPR / ReStd(refit). ABSOLUTE and ACTIVE.
+  # On DCBM these two methods are not numerically determined: the softmax
+  # bottleneck leaves a flat direction the data cannot resolve, so the fit is
+  # settled by the optimizer trajectory and therefore by GPU model. Measured on
+  # CUB DCBM (identical code/seed/epochs): A100 vs H100 differs by 3.5 pp on
+  # lpr and 5.5 pp on restd_refit, while b0/restd/cr are bit-identical.
+  # Three fixes were tested and REJECTED (2026-09-20):
+  #   * trace/K-relative L2  -> collapsed the adapters to near chance
+  #   * float64 fitting      -> gap only 3.5->2.1 pp (fixes cr_lpr, not lpr)
+  #   * anchor x 204800      -> mixed; destabilised the previously-stable cr_lpr
+  # lpr_l2_rel is therefore UNUSED (kept only to document the attempt).
+  lpr_l2_reg: 1.0e-4             # ACTIVE absolute L2
+  lpr_l2_rel: 1.0e-6             # UNUSED - rejected experiment, see above
+  conda_steps: 20
+  conda_batch: 32
+  conda_n_adapt: 1000           # unlabeled cell subset for CONDA/ReStd source-free
+  adapt_severity: 3

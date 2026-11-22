@@ -1,0 +1,62 @@
+# Corrupted concept bank — corruption-AFTER-step-1 ablation.
+#
+# Builds DCBM centroids from corrupted SAM2 crops (clean masks, corrupted pixels)
+# and evaluates the resulting bank as one more condition in concept_bank_control's
+# fit_bank_head → eval_bank_over_cells grid. Answers two RQs:
+#   RQ1.4  cost of the frozen *clean* bank = clean-bank acc − corrupt-bank acc
+#          (the recovery ceiling: how much does a corruption-aware bank buy?)
+#   RQ1.1  bank stability = Hungarian clean↔corrupt centroid drift (cosine/L2)
+#
+# Scope / defensibility: corruption is inserted AFTER SAM2 (step 1 = concept
+# generation, held fixed). Corrupting BEFORE SAM2 would test the segmentation
+# model's robustness — out of scope.
+#
+# Resolution: corruption applied at NATIVE res, before the long-side-1024 resize,
+# so saved bboxes align exactly (geometry-exact; user call 2026-06-22).
+
+datasets: [cifar10, imagenet]
+models: [CLIP-ViT-B16, CLIP-RN50]
+
+# ----- corruption applied to the bank-construction images -----
+corruption: mixed     # "mixed" = one family/image (pooled-bank analog) | a family name
+severity: 3           # matches the recovery pair-cache default
+
+# ----- bank build (KMeans rs=42 + medoid, identical to baseline) -----
+# Requests; centroids_from_segcrop silently caps K at crop count (CIFAR → ~215).
+n_clusters:
+  cifar10: 1024
+  imagenet: 2048
+
+# Construction (user call 2026-06-22: "re-cluster corrupted crops"):
+#   recluster — KMeans over ALL corrupted crops → new medoids (non-degenerate).
+#   keyed     — corrupt exactly the frozen bank's medoid crops, 1:1 aligned.
+# CIFAR is degenerate (K-request 1024 ≥ ~332-crop pool) so re-cluster ≡ keyed,
+# AND the frozen bank used a 215-crop snapshot ≠ the current 332-crop segcrop, so
+# keyed is the only way to get a comparable same-K bank. ImageNet (2048 ≪ 618k
+# crops) is genuinely non-degenerate → recluster.
+bank_construction:
+  cifar10: keyed
+  imagenet: recluster
+
+# ----- head fit on CLEAN train activations (concept_bank_control recipe) -----
+fit:
+  cifar10:  {method: logreg,    l2_reg: 1.0e-4, max_iter: 1000}
+  imagenet: {method: short_sgd, l2_reg: 1.0e-4, sgd_epochs: 10, sgd_lr: 1.0e-4, sgd_batch_size: 512}
+
+train_per_class:
+  cifar10: 4500     # full clean train (matches concept_bank_control)
+  imagenet: 100
+
+# ----- 50-cell eval grid (10 families × 5 severities) on the cached test cells -----
+test_subset:
+  cifar10:  {n_per_class: 100, n_classes: 10}
+  imagenet: {n_per_class: 1,   n_classes: 1000}
+
+seed: 42
+batch_size: 64
+device: cuda:0
+
+# Baseline (clean) bank checkpoints — the "real" condition we measure the gap against.
+clean_bank_ckpt:
+  cifar10:  {CLIP-ViT-B16: cifar10_baseline,       CLIP-RN50: cifar10_rn50_baseline}
+  imagenet: {CLIP-ViT-B16: imagenet_baseline,      CLIP-RN50: imagenet_rn50_baseline}

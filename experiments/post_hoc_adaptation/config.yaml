@@ -1,0 +1,141 @@
+# Phase 5 — Concept Recovery (S3 head retrain V1/V2/V3 + severity-extrapolation)
+# 
+# Amendment A6 (revised, 2026-05-24)
+#
+# Dataset chosen via CLI: --dataset {cifar10|imagenet}. Per-dataset
+# overrides under the `per_dataset` block.
+
+# -----------------------------------------------------------------------------
+# Subset sizes for pair generation (§2.2) — split-aware
+# -----------------------------------------------------------------------------
+# Phase 5 mirrors Phase 1's train→val-tune→test-report protocol:
+#   train_n_per_class : head fit (S3-V1/V2/V3 retrain).
+#   val_n_per_class   : hyperparam selection / family-detector early stopping /
+#                       severity-extrapolation sanity check.
+#   eval : test split via Phase-2 stratified-test subset (separate config block).
+#
+# CIFAR-10: upstream pre-splits 45k/5k/10k. We take full 45k train + full 5k val;
+#           DCBM concept bank was K-means'd on segcrops from this exact 45k slice.
+# ImageNet: upstream pre-splits 1.15M/128k/50k. We take stratified subsets:
+#   train = 100/class = 100k (~8% of upstream train; tractable for 1000-way fit)
+#   val   = 50/class  = 50k  (matches Phase-1 test density; val noise ≈ seed noise)
+per_dataset:
+  cifar10:
+    train_n_per_class: 4500    # 10 classes × 4500 = 45 000 (full upstream train)
+    val_n_per_class: 500       # 10 classes × 500  = 5 000  (full upstream val)
+    n_classes: null            # use all 10 classes
+  imagenet:
+    train_n_per_class: 100     # 1000 classes × 100 = 100 000 (~8% of 1.15M)
+    val_n_per_class: 50        # 1000 classes × 50  = 50 000 (Phase-1 test density)
+    n_classes: null            # use all 1000 classes
+
+# -----------------------------------------------------------------------------
+# Severity coverage (§2.2)
+# -----------------------------------------------------------------------------
+# sev∈{1,3,5} cached at pair-gen time. sev=3 is the default S3-V1 training
+# severity per §2.3 commit; sev=1 + sev=5 are eval-side artefacts for the
+# severity-extrapolation experiment + future ablations.
+severities: [1, 3, 5]
+default_train_severity: 3
+
+# -----------------------------------------------------------------------------
+# Corruption families — same 10 as Phase 2 (combined = 4 Hendrycks + 6 sensor).
+# Order MUST match resolve_corruptions("combined") so the sbatch array index
+# maps deterministically to cells.
+# -----------------------------------------------------------------------------
+corruptions:
+  - motion_blur                    # Hendrycks
+  - gaussian_noise                 # Hendrycks
+  - jpeg_compression               # Hendrycks
+  - fog                            # Hendrycks
+  - random_pixel_dropout           # sensor
+  - salt_and_pepper                # sensor
+  - sparse_random_occlusion        # sensor
+  - patch_masking                  # sensor
+  - row_column_dropout             # sensor
+  - structured_pixel_dropout       # sensor
+
+# -----------------------------------------------------------------------------
+# Eval-time test-set subsets — reuse Phase-2 textspan_stability test subsets
+# for direct B0 comparability. n=1000 stratified per cell × 100 cells.
+# -----------------------------------------------------------------------------
+eval:
+  reuse_phase2_subset: true
+  phase2_subset_source: experiments/textspan_stability/  # for stratified test ids
+
+# -----------------------------------------------------------------------------
+# Pair-cache layout (per-image .pt, mirrors textspan_stability convention)
+# -----------------------------------------------------------------------------
+# Split-aware per-image .pt files under per-split, per-cell subdirs:
+#   <root>/<ds>/<split>/clean/<image_id>.pt                → {"a": K-tensor, "y": int}
+#   <root>/<ds>/<split>/<corruption>_sev<s>/<image_id>.pt  → {"a": K-tensor}
+# Triples (a_clean, a_corrupt, y) reconstructed on-the-fly at S3 training time
+# by joining on image_id across cells within a split.
+# Disk (combined train+val, ~31 cells each):
+#   cifar:   ~1.3 GB train + ~0.15 GB val ≈ 1.5 GB
+#   imagenet: ~25 GB train + ~13 GB val ≈ 38 GB
+# Total ≈ 40 GB. `data/` may be a symlink into a scratch workspace.
+cache:
+  layout: per_image
+  root: data/post_hoc_adaptation
+
+# -----------------------------------------------------------------------------
+# S3-V3 stability-aware reweighting source (§2.4)
+# -----------------------------------------------------------------------------
+# `s_k` locked to ViT-B/16 TextSpan-late leaderboard (single gate: rank agreement
+# cifar 0.83 / imagenet 0.88, both HIGH). Never rebased on RN-50.
+s_k:
+  source: experiments/per_concept_leaderboard/{ds}/leaderboard.json
+  field: global_sk                # K-vector aggregated across all corruptions
+  fallback_per_family_field: per_family_sk   # K×10 matrix, ablation-only
+
+# -----------------------------------------------------------------------------
+# S3-V2 family detector (small MLP on CLIP image embedding → 10-way classifier)
+# -----------------------------------------------------------------------------
+family_detector:
+  # Input = K-dim concept activations from the pair cache (cheaper than caching
+  # CLIP embeddings; the corruption-attractor pattern in §5.5c is K-dim-visible).
+  arch: mlp
+  hidden_dim: 256
+  n_layers: 2                      # K → 256 → n_corruptions (10)
+  lr: 1.0e-3
+  epochs: 20
+  batch_size: 512
+  l2_reg: 1.0e-4
+
+# -----------------------------------------------------------------------------
+# Head retrain hyperparameters (S3-V1, S3-V2 per-family heads)
+# -----------------------------------------------------------------------------
+head_retrain:
+  method: logistic_regression      # alt: short_sgd
+  l2_reg: 1.0e-4                   # only used by logistic_regression
+  sgd:
+    epochs: 10
+    lr: 1.0e-4
+    batch_size: 512
+
+# -----------------------------------------------------------------------------
+# CR (S2 concept-recovery W_r) ridge solver -- read by run_recovery.py
+# -----------------------------------------------------------------------------
+# 2026-09-29 (author decision): Ch07 CR arms refit with the float64,
+# trace-relative ridge (`ridge.solve_ridge`, lambda = l2_rel * trace(XtX)/K),
+# the same fix the cross-family harness uses. The legacy absolute float32 solve
+# (l2_reg = 1e-4) left DCBM's system at cond ~1e12 (numerically arbitrary W_r).
+# Legacy artifacts: _archive_absolute_ridge_ch07_20260929/.
+# Only the solver changes: fit pools (train split, sev {1,3,5}, 10 families),
+# LPR heads (v1/v2), eval populations and seeds are untouched.
+recovery:
+  # 2026-09-29 (later): relative_f64 REJECTED for Ch07 (CR is pre-scaler; the
+  # trace-scaled lambda over-shrinks dims the scaler re-amplifies: CIFAR CR
+  # 0.809 -> 0.659). Outputs archived _archive_relative_f64_ch07_20260929/.
+  # Ch07 uses absolute_f64: same absolute lambda, float64 accumulate + solve.
+  solver: absolute_f64             # alt: absolute_f32 (legacy) | relative_f64 (rejected)
+  l2_rel: 1.0e-3                   # relative_f64 only
+  l2_reg: 1.0e-4                   # absolute_f32 / absolute_f64
+  legacy_ref_dir: experiments/post_hoc_adaptation/_archive_absolute_ridge_ch07_20260929/recovery
+
+# -----------------------------------------------------------------------------
+# Reproducibility
+# -----------------------------------------------------------------------------
+seed: 42
+device: cuda

@@ -1,0 +1,196 @@
+# tta_conda_robust — CONDA test-time adaptation, full-bank vs robust-512 subset,
+# across three CBM families (DCBM, LF-CBM, PCBM-mmL). ImageNet only.
+#
+# Question: given that sparse robust concept subsets exist for CBMs (RQ1.2 /
+# Ch5), does restricting CONDA (CSA / LPA / CSA+LPA) to the robust subset recover
+# more corruption robustness than adapting the full bank?
+#
+# Matrix = 3 CBM × 2 arm × 3 method = 18 configs, each over 10 corruptions ×
+# sev3 × 3 seeds. Reference row per (CBM, arm): stock CBM corrupted accuracy.
+
+dataset: imagenet          # ImageNet only — LF-CBM/PCBM have no CIFAR model,
+                           # and the CIFAR DCBM bank is degenerate (Ch5).
+
+# -----------------------------------------------------------------------------
+# CBM families — deployed pipeline: CLIP ViT-B/16 → concept projection →
+# standardise → linear head. Banks + heads are frozen Phase-1/genericity output.
+# `dk_table` ranks concepts by d_k (in-sample); LOWEST d_k = most robust.
+# -----------------------------------------------------------------------------
+cbms:
+  dcbm:
+    K_full: 2048
+    kind: dcbm                                    # CondaShim.from_dcbm
+    model: null                                   # loaded via CHECKPOINT_DIR/imagenet_baseline
+    bank_ckpt: imagenet_baseline
+    dk_table: experiments/imagenet_concept_shift_robust_set/concept_shift_table.csv
+    head_fit: logistic                            # native head-fit method (LinearProbe/L2 logistic)
+  lfcbm:
+    K_full: 4589
+    kind: lfcbm                                   # CondaShim.from_lfcbm
+    model: experiments/imagenet_lfcbm_genericity/model
+    dk_table: experiments/imagenet_lfcbm_genericity/concept_shift_table.csv
+    head_fit: glm_saga                            # native head-fit method (sparse elastic-net)
+  pcbm_mmL:
+    K_full: 4589
+    kind: pcbm                                    # CondaShim.from_pcbm
+    model: experiments/imagenet_pcbm_genericity/model_mmL
+    dk_table: experiments/imagenet_pcbm_genericity/mmL_concept_shift_table.csv
+    head_fit: glm_saga                            # native head-fit method (sparse elastic-net)
+
+# -----------------------------------------------------------------------------
+# Arms. Arm 2 restricts the frozen bank to the 512 lowest-d_k concepts, then
+# REFITS the clean head on that reduced bank (per seed) before adaptation.
+# K_robust=512 is the CLIP ViT-B/16 dim, D — the boundary at which the raw
+# concept-score covariance (rank ≤ D, since the bank is a D→K linear lift)
+# stops being rank-deficient. That conditioning fact drives the source_stats
+# metric choice below.
+# -----------------------------------------------------------------------------
+arms:
+  full:
+    subset: null                                  # all K_full concepts
+    clean_head: deployed                          # reuse each CBM's real deployed head
+    source_stats_metric: per_class                # PLAIN vanilla CONDA (no pooled/shrink)
+    source_stats_shrinkage: 0.0
+    # CSA / CSA+LPA are ILL-POSED on the full bank (per-class cov rank ≤ D=512;
+    # K=4589 needs 84 GB precisions — infeasible). Only LPA (no source-stats)
+    # runs here. See `feasibility` block below. DCBM CSA may be run as an
+    # empirical failure demo (cond# 6.7e11); LF/PCBM full-bank CSA = N/A.
+    methods_runnable: [lpa]
+  robust512:
+    subset:
+      rank_by: d_k                                # in-sample d_k (user choice)
+      order: ascending                            # lowest d_k = most robust
+      size: 512
+    clean_head: refit_native                      # refit with the CBM's OWN head_fit method
+    source_stats_metric: per_class                # K=D ⇒ full-rank; PLAIN vanilla CONDA
+    source_stats_shrinkage: 0.0
+    methods_runnable: [csa, lpa, csa_lpa]
+
+# -----------------------------------------------------------------------------
+# Feasibility of plain (vanilla) CONDA-CSA across bank sizes. CONDA (Choi et al.,
+# ICLR 2025, arXiv:2412.14097) — "the first TTA framework for CBMs" — uses PCBM
+# concept banks with n_concepts ~100s (Waterbirds/MetaShift), where per-class
+# EmpiricalCovariance Mahalanobis is full-rank and well-posed. Our banks are
+# 512-d CLIP → K linear lifts, so per-class covariance has rank ≤ 512:
+#   K=512  (robust512): full-rank, well-conditioned          → CSA well-posed ✅
+#   K=2048 (DCBM full): cond# 6.7e11, degenerate but runnable → CSA failure demo
+#   K=4589 (LF/PCBM full): 84 GB precisions, GPU-infeasible   → CSA N/A
+# This is THE motivation for the robust-512 subset: it is the largest bank at
+# which vanilla CONDA-CSA is mathematically well-posed. Our earlier pooled+shrink
+# metric was a deviation FROM CONDA's design; this study drops it and reports the
+# honest full-bank failure instead.
+feasibility:
+  vanilla_csa_wellposed_max_K: 512
+  full_bank_csa_demo_cbm: dcbm                    # only CBM where full-bank CSA is runnable
+
+# Head-fit protocol (locked 2026-08-17): head-fit method is held fixed PER CBM
+# across arms — Arm 1 reuses the deployed head, Arm 2 refits the top-512 bank
+# with that same CBM's native method (dcbm→logistic, lf/pcbm→glm_saga sparse).
+# Only the bank contents differ between arms. A uniform dense-logistic refit was
+# rejected: it lets the full bank lean on many weak non-robust concepts with no
+# sparsity pressure (a capacity shortcut LF/PCBM never deploy with), distorting
+# the full-vs-robust gap. Head-fit still differs ACROSS CBMs (by design — the
+# claim is within-CBM arm direction + cross-CBM sign generalisation, not
+# absolute cross-CBM accuracy).
+
+methods: [csa, lpa, csa_lpa]
+
+# -----------------------------------------------------------------------------
+# Arm-2 reduced-bank clean-head refit — each CBM keeps its OWN native method and
+# hyperparameters (matched to the deployed-head fit, applied to the top-512 bank).
+# -----------------------------------------------------------------------------
+refit:
+  dcbm:                    # native L1 LinearProbe (SGD), from imagenet_baseline best cell
+    method: logistic_l1
+    lambda_1: 1.0e-4
+    lr: 1.0e-4
+    epochs: 200
+    batch_size: 512
+  lfcbm:                   # native sparse glm-saga (elastic-net alpha=0.99)
+    method: glm_saga
+    lam: 1.0e-4
+    n_iters: 80
+    batch_size: 256
+    alpha: 0.99
+  pcbm_mmL:
+    method: glm_saga
+    lam: 2.0e-4
+    n_iters: 60
+    batch_size: 256
+    alpha: 0.99
+
+# -----------------------------------------------------------------------------
+# Corruption grid — same 10 families as Phase 2 / post_hoc_adaptation, sev3 only.
+# Order MUST match experiments/post_hoc_adaptation/config.yaml (shared CLIP-emb
+# cache is keyed by <corruption>_sev<s>).
+# -----------------------------------------------------------------------------
+corruptions:
+  - motion_blur
+  - gaussian_noise
+  - jpeg_compression
+  - fog
+  - random_pixel_dropout
+  - salt_and_pepper
+  - sparse_random_occlusion
+  - patch_masking
+  - row_column_dropout
+  - structured_pixel_dropout
+severity: 3
+
+# -----------------------------------------------------------------------------
+# Seeds — project standard = 3. Each seed varies (a) the n=1000 stratified test
+# subset, (b) the arm-2 reduced-bank head refit, (c) adaptation batch shuffle.
+# The frozen Phase-1 banks (centroids / W_c / cavs) are shared across seeds.
+# -----------------------------------------------------------------------------
+seeds: [0, 1, 2]
+
+# -----------------------------------------------------------------------------
+# Eval subset — reuse the Phase-2 stratified test protocol (n=1/class = 1000).
+# CLIP-emb cache is CBM-agnostic (CLIP over corrupted images) and shared with
+# post_hoc_adaptation for seed 0's default; seeds 1/2 re-cache their own subset.
+# -----------------------------------------------------------------------------
+eval:
+  # CONDA TRANSDUCTIVE protocol (matches post_hoc_adaptation/run_conda.py):
+  #   adapt = N_adapt stratified images from TEST (source-free, per-seed draw)
+  #   eval  = the SAME slice the head/proj was adapted on. CONDA is a transductive
+  #           TTA method; evaluating the adapted head on a disjoint full-50k split
+  #           is out-of-protocol and collapses to chance. run_conda still records
+  #           full-50k accuracy as an `*_full` inductive diagnostic only.
+  adapt_from: test
+  n_adapt_per_class: 10       # 10 × 1000 = 10 000 adaptation+eval images
+  n_classes: null             # all 1000
+  eval_full_test: true        # ALSO compute full-50k acc as inductive diagnostic (*_full)
+  clip_emb_cache: data/tta_conda_robust/test_clip_emb   # per-corruption, seed-agnostic
+
+# -----------------------------------------------------------------------------
+# CONDA hyperparameters (CONDA README defaults; DCBM full-bank used lr=1e-5 to
+# stabilise the rank-deficient K=2048 metric — carried as per-arm override).
+# -----------------------------------------------------------------------------
+conda:
+  n_steps: 20
+  batch_size: 32
+  lr: 0.1                     # legacy shared default (kept for reference/full-bank)
+  # Per-stage lr, from the GPU lr-sweep probe (job 6349366, 10/class, transductive).
+  # LPA (head refit): 1e-3 recovers — dcbm +0.238 / pcbm +0.075 / lfcbm +0.010.
+  # CSA (K×K proj UPSTREAM of a frozen head): the paper's 1e-1 lets proj run away
+  #   (‖proj−I‖_F up to 20) → head collapses to exact chance (0.001). 1e-4 keeps
+  #   proj≈I so CSA no longer collapses; it is then a near-no-op (best ≈0, never
+  #   positive) — the Mahalanobis-proj objective does not align with head accuracy
+  #   on a frozen head. Reported as an honest CSA-does-not-recover result.
+  csa_lr: 1.0e-4
+  lpa_lr: 1.0e-3
+  lr_full_override: 1.0e-5    # full-bank rank-deficient metric needs the small lr
+  reg_frob_coeff: 0.1         # CSA anchor ‖proj − I‖_F
+  reg_elastic_coeff: 1.0      # LPA elastic-net (pre-normalised by C·K)
+  elastic_alpha: 0.99
+
+# -----------------------------------------------------------------------------
+# Artifact layout under this experiment dir:
+#   base/<cbm>/<arm>/seed<s>/{artifacts...}        reduced-bank + refit head (arm2)
+#   source_stats/<cbm>/<arm>/seed<s>.pt            Mahalanobis stats (CSA)
+#   adapt/<cbm>/<arm>/<method>/<corruption>_sev3/seed<s>/{proj,head}.pt + summary.json
+#   grid/<cbm>/<arm>/<method>/seed<s>.jsonl        per-cell eval rows
+#   summary.parquet                                aggregated 18-config table
+# -----------------------------------------------------------------------------
+seed_default: 0
+device: cuda

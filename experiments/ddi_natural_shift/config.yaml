@@ -1,0 +1,21 @@
+# DDI (Diverse Dermatology Images, Daneshjou et al. 2022) as a natural-shift cell for the SkinCon models
+# (RQ3, R3-4; built 2026-10-24). 656 clinical photos, malignant 171 / benign 485, Fitzpatrick groups
+# 12 / 34 / 56 = 208 / 241 / 207. Data: $WS/skincon/ddi/ddidiversedermatologyimages.tar.gz + skincon/meta/ddi_metadata.csv.
+# Preprocessing = SkinCon's (derm7pt.data.clean_image: Resize 256 + CenterCrop 224), so DDI differs from the
+# SkinCon test set only by the image source. Deployed SkinCon models = experiments/post_hoc_adaptation_xfamily.
+# Source-free only: stock vs ReStd (statistics from the DDI batch). Steps (scripts/slurm/ddi_natural_shift/submit.sh):
+#   extract_main.py   pixels (DDI + SkinCon clean_test as gate) -> OpenAI z, SALF-CBM salf_c   (project env)
+#   extract_cfm.py    cfm_max + laion_z                                                       (the CFM env)
+#   extract_slcbm.py  SL-CBM slcbm_h                                                          (the sl-cbm env)
+#   score.py          stock / ReStd, AUROC + balanced acc, per skin tone, label-shift resampling
+# Each extractor re-embeds SkinCon clean_test first and asserts min cos >= gate_min_cos vs the stored features.
+tar: skincon/ddi/ddidiversedermatologyimages.tar.gz     # relative to the data workspace
+metadata: data/skincon/meta/ddi_metadata.csv
+out: data/ddi_natural_shift                             # px/, feats/
+gate_min_cos: 0.9999
+families: [dcbm, lfcbm, pcbm, cfm, slcbm, salfcbm, lp, laion_lp]
+seed: 0
+label_shift:
+  batch: 128
+  prevalence: [0.05, 0.20, 0.50]
+  resamples: 20

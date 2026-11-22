@@ -21,7 +21,6 @@ Both use SHA-256 of `f"{image_id}|{concept_idx}|<purpose>"` (Python's built-in
 `hash()` is process-randomized for strings — unsuitable). Different `<purpose>`
 suffixes ("quadrant" vs "distractors") decorrelate the two draws.
 
-
 """
 from __future__ import annotations
 

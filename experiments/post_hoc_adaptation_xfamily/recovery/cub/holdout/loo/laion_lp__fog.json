@@ -1,0 +1,141 @@
+{
+  "dataset": "cub",
+  "family": "laion_lp",
+  "bank": "cub/laion_lp/model_seed0",
+  "K": 512,
+  "fit_severity": 3,
+  "n_fit_pool": 48546,
+  "fit_corruptions": [
+    "motion_blur",
+    "gaussian_noise",
+    "jpeg_compression",
+    "random_pixel_dropout",
+    "salt_and_pepper",
+    "sparse_random_occlusion",
+    "patch_masking",
+    "row_column_dropout",
+    "structured_pixel_dropout"
+  ],
+  "eval_corruptions": [
+    "fog"
+  ],
+  "eval_population": "full",
+  "n_eval_per_cell": 5794,
+  "n_test_clean": 5794,
+  "severities": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "n_corruptions": 1,
+  "run_config": {
+    "model_dir": "experiments/cfm_baseline/cub/laion_lp/model_seed0",
+    "fit_opt": "lbfgs",
+    "refit_anchor": 1.0,
+    "anchor_sum": false,
+    "fit_dtype": "float32",
+    "refit_epochs": 800,
+    "cr_l2_rel": 0.001,
+    "lpr_l2_reg": 0.0001,
+    "tag": "__fog",
+    "train_cell_root": "data/cfm_features/{ds}/train_cells/openai_z"
+  },
+  "methods": {
+    "b0": {
+      "sev1": 0.7653,
+      "sev2": 0.7349,
+      "sev3": 0.7042,
+      "sev4": 0.6804,
+      "sev5": 0.5654
+    },
+    "restd": {
+      "sev1": 0.7824,
+      "sev2": 0.7665,
+      "sev3": 0.7406,
+      "sev4": 0.723,
+      "sev5": 0.6477
+    },
+    "cr": {
+      "sev1": 0.7616,
+      "sev2": 0.7321,
+      "sev3": 0.7043,
+      "sev4": 0.6829,
+      "sev5": 0.5953
+    },
+    "lpr": {
+      "sev1": 0.7282,
+      "sev2": 0.6968,
+      "sev3": 0.6614,
+      "sev4": 0.6263,
+      "sev5": 0.5304
+    },
+    "cr_lpr": {
+      "sev1": 0.7313,
+      "sev2": 0.7078,
+      "sev3": 0.6738,
+      "sev4": 0.645,
+      "sev5": 0.5561
+    },
+    "restd_refit": {
+      "sev1": 0.7485,
+      "sev2": 0.7311,
+      "sev3": 0.7085,
+      "sev4": 0.6902,
+      "sev5": 0.6146
+    }
+  },
+  "clean": {
+    "b0": 0.8234,
+    "restd": 0.8236,
+    "cr": 0.8131,
+    "lpr": 0.8069,
+    "cr_lpr": 0.8013,
+    "restd_refit": 0.7969
+  },
+  "per_cell": {
+    "b0": {
+      "fog_s1": 0.7653,
+      "fog_s2": 0.7349,
+      "fog_s3": 0.7042,
+      "fog_s4": 0.6804,
+      "fog_s5": 0.5654
+    },
+    "restd": {
+      "fog_s1": 0.7824,
+      "fog_s2": 0.7665,
+      "fog_s3": 0.7406,
+      "fog_s4": 0.723,
+      "fog_s5": 0.6477
+    },
+    "cr": {
+      "fog_s1": 0.7616,
+      "fog_s2": 0.7321,
+      "fog_s3": 0.7043,
+      "fog_s4": 0.6829,
+      "fog_s5": 0.5953
+    },
+    "lpr": {
+      "fog_s1": 0.7282,
+      "fog_s2": 0.6968,
+      "fog_s3": 0.6614,
+      "fog_s4": 0.6263,
+      "fog_s5": 0.5304
+    },
+    "cr_lpr": {
+      "fog_s1": 0.7313,
+      "fog_s2": 0.7078,
+      "fog_s3": 0.6738,
+      "fog_s4": 0.645,
+      "fog_s5": 0.5561
+    },
+    "restd_refit": {
+      "fog_s1": 0.7485,
+      "fog_s2": 0.7311,
+      "fog_s3": 0.7085,
+      "fog_s4": 0.6902,
+      "fog_s5": 0.6146
+    }
+  }
+}

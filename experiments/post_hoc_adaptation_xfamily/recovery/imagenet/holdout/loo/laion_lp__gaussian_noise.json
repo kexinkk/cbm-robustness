@@ -1,0 +1,252 @@
+{
+  "dataset": "imagenet",
+  "family": "laion_lp",
+  "bank": "imagenet/laion_lp_fulltrain/model_seed1",
+  "K": 512,
+  "fit_severity": 3,
+  "n_fit_pool": 450000,
+  "fit_corruptions": [
+    "motion_blur",
+    "jpeg_compression",
+    "fog",
+    "random_pixel_dropout",
+    "salt_and_pepper",
+    "sparse_random_occlusion",
+    "patch_masking",
+    "row_column_dropout",
+    "structured_pixel_dropout"
+  ],
+  "eval_corruptions": [
+    "gaussian_noise"
+  ],
+  "eval_population": "full",
+  "n_eval_per_cell": 50000,
+  "n_test_clean": 50000,
+  "severities": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "n_corruptions": 1,
+  "run_config": {
+    "model_dir": "experiments/cfm_baseline/imagenet/laion_lp_fulltrain/model_seed1",
+    "fit_opt": "lbfgs",
+    "refit_anchor": 1.0,
+    "anchor_sum": false,
+    "fit_dtype": "float32",
+    "refit_epochs": 800,
+    "cr_l2_rel": 0.001,
+    "lpr_l2_reg": 0.0001,
+    "tag": "__gaussian_noise",
+    "train_cell_root": "data/cfm_features/{ds}/train_cells/openai_z"
+  },
+  "methods": {
+    "b0": {
+      "sev1": 0.6212,
+      "sev2": 0.5064,
+      "sev3": 0.3278,
+      "sev4": 0.1613,
+      "sev5": 0.0496
+    },
+    "restd": {
+      "sev1": 0.654,
+      "sev2": 0.5434,
+      "sev3": 0.3791,
+      "sev4": 0.2295,
+      "sev5": 0.1049
+    },
+    "cr": {
+      "sev1": 0.6193,
+      "sev2": 0.5078,
+      "sev3": 0.3457,
+      "sev4": 0.1815,
+      "sev5": 0.06
+    },
+    "lpr": {
+      "sev1": 0.5869,
+      "sev2": 0.4875,
+      "sev3": 0.3343,
+      "sev4": 0.1853,
+      "sev5": 0.068
+    },
+    "cr_lpr": {
+      "sev1": 0.5893,
+      "sev2": 0.4914,
+      "sev3": 0.3419,
+      "sev4": 0.1886,
+      "sev5": 0.0676
+    },
+    "restd_refit": {
+      "sev1": 0.608,
+      "sev2": 0.5208,
+      "sev3": 0.3817,
+      "sev4": 0.2431,
+      "sev5": 0.1155
+    }
+  },
+  "clean": {
+    "b0": 0.7986,
+    "restd": 0.7992,
+    "cr": 0.7891,
+    "lpr": 0.7221,
+    "cr_lpr": 0.7276,
+    "restd_refit": 0.7197
+  },
+  "per_cell": {
+    "b0": {
+      "gaussian_noise_s1": 0.6212,
+      "gaussian_noise_s2": 0.5064,
+      "gaussian_noise_s3": 0.3278,
+      "gaussian_noise_s4": 0.1613,
+      "gaussian_noise_s5": 0.0496
+    },
+    "restd": {
+      "gaussian_noise_s1": 0.654,
+      "gaussian_noise_s2": 0.5434,
+      "gaussian_noise_s3": 0.3791,
+      "gaussian_noise_s4": 0.2295,
+      "gaussian_noise_s5": 0.1049
+    },
+    "cr": {
+      "gaussian_noise_s1": 0.6193,
+      "gaussian_noise_s2": 0.5078,
+      "gaussian_noise_s3": 0.3457,
+      "gaussian_noise_s4": 0.1815,
+      "gaussian_noise_s5": 0.06
+    },
+    "lpr": {
+      "gaussian_noise_s1": 0.5869,
+      "gaussian_noise_s2": 0.4875,
+      "gaussian_noise_s3": 0.3343,
+      "gaussian_noise_s4": 0.1853,
+      "gaussian_noise_s5": 0.068
+    },
+    "cr_lpr": {
+      "gaussian_noise_s1": 0.5893,
+      "gaussian_noise_s2": 0.4914,
+      "gaussian_noise_s3": 0.3419,
+      "gaussian_noise_s4": 0.1886,
+      "gaussian_noise_s5": 0.0676
+    },
+    "restd_refit": {
+      "gaussian_noise_s1": 0.608,
+      "gaussian_noise_s2": 0.5208,
+      "gaussian_noise_s3": 0.3817,
+      "gaussian_noise_s4": 0.2431,
+      "gaussian_noise_s5": 0.1155
+    }
+  },
+  "ci95": {
+    "b0": {
+      "mean_corrupted": [
+        0.3306,
+        0.3359
+      ],
+      "delta_vs_stock": [
+        0.0,
+        0.0
+      ],
+      "clean": [
+        0.7953,
+        0.8022
+      ],
+      "clean_cost": [
+        0.0,
+        0.0
+      ]
+    },
+    "restd": {
+      "mean_corrupted": [
+        0.3792,
+        0.3851
+      ],
+      "delta_vs_stock": [
+        0.0475,
+        0.0504
+      ],
+      "clean": [
+        0.7957,
+        0.8027
+      ],
+      "clean_cost": [
+        -0.0004,
+        0.0014
+      ]
+    },
+    "cr": {
+      "mean_corrupted": [
+        0.3401,
+        0.3456
+      ],
+      "delta_vs_stock": [
+        0.0085,
+        0.0108
+      ],
+      "clean": [
+        0.7855,
+        0.7925
+      ],
+      "clean_cost": [
+        -0.0113,
+        -0.0077
+      ]
+    },
+    "lpr": {
+      "mean_corrupted": [
+        0.3296,
+        0.3351
+      ],
+      "delta_vs_stock": [
+        -0.0027,
+        0.001
+      ],
+      "clean": [
+        0.7183,
+        0.7261
+      ],
+      "clean_cost": [
+        -0.0798,
+        -0.0732
+      ]
+    },
+    "cr_lpr": {
+      "mean_corrupted": [
+        0.333,
+        0.3384
+      ],
+      "delta_vs_stock": [
+        0.0008,
+        0.0043
+      ],
+      "clean": [
+        0.7237,
+        0.7314
+      ],
+      "clean_cost": [
+        -0.0743,
+        -0.0675
+      ]
+    },
+    "restd_refit": {
+      "mean_corrupted": [
+        0.3709,
+        0.3768
+      ],
+      "delta_vs_stock": [
+        0.0387,
+        0.0426
+      ],
+      "clean": [
+        0.7155,
+        0.7236
+      ],
+      "clean_cost": [
+        -0.0821,
+        -0.0756
+      ]
+    }
+  },
+  "ci95_spec": "bootstrap over test images, 1000 draws, seed 0, same draw for all methods"
+}
