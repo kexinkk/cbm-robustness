@@ -62,7 +62,7 @@ def main() -> None:
         for v in ["sam2"] + list(CFG["mask_variants"]):
             src = r["spec26_sam2"] if v == "sam2" else r["mask_variants"][v]["clean"]
             L.append(f"| {NAMES[f]} | {v} | " + " | ".join(f"{src[c]['expl_jaccard']:.3f} [{src[c]['top1_change_share']:.2f}]" for c in C_) + " |")
-    L += ["", "## Wall time per job (s)", "", "| model | total | SLURM job |", "|---|---|---|"]
+    L += ["", "## Wall time per job (s)", "", "| model | total | job |", "|---|---|---|"]
     for f, r in R.items():
         L.append(f"| {NAMES[f]} | {r['seconds_total']:.0f} | {r['slurm_job_id']} |")
     (HERE / "summary.md").write_text("\n".join(L) + "\n")

@@ -5,7 +5,7 @@ K=2048 ImageNet) from the resumable linear-head training, so a long fit
 (e.g. 150 epochs) survives gpu_a100_short 30-min windows without re-paying
 the preprocess each segment. The earlier 120-epoch chain failed precisely
 because it had neither split nor checkpoint: every segment redid preprocess +
-trained from scratch and timed out before writing anything (jobs 5075624-28).
+trained from scratch and timed out before writing anything.
 
 Design: ONE frozen bank (built at the sweep seed), its projected features
 cached once; the 3 replication seeds become *linear-head* seeds trained on

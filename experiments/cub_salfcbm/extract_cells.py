@@ -60,7 +60,7 @@ def main():
         # Clean units use SALF's own training crop (Resize256 + CenterCrop224 = run.crops), which is
         # also the pre-crop of every corrupted CUB cell, so clean vs corrupted differ only by the
         # corruption. The shared producer's clean pixels are CLIP's 224 crop (the cached clean z),
-        # on which this head scores 0.728 instead of 0.746 (gate failure, job 7510893_0, 2026-10-07).
+        # on which this head scores 0.728 instead of 0.746 (gate failure, 2026-10-07).
         from run import crops, split_rows
         ids, _, y, classes = split_rows(a.unit.split("_", 1)[1])
         arr = np.concatenate([crops(ids[s:s + 256], y[s:s + 256], classes) for s in range(0, len(ids), 256)])

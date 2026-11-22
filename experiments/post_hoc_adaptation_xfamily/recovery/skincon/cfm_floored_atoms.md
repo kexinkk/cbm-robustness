@@ -1,6 +1,6 @@
 # CFM skincon: floored atoms and ReStd
 
-Model `experiments/cfm_baseline/skincon/cfm/model_seed2`, K = 8192, n_test = 646, git 2469200-dirty.
+Model `experiments/cfm_baseline/skincon/cfm/model_seed2`, K = 8192, n_test = 646.
 
 - F: `experiments/cfm_baseline/skincon/cfm/model_seed2/proj_std.pt (art['proj_std'], [8192])`, rule proj_std == float32(1e-6) (sigma = std_train + 1e-6, run_cfm_heads.py l.128, so std_train = 0); |F| = 0, |L| = 8192, min sigma on L = 0.00035.
 - Package C excluded: clean test 7 (of which F 0); sev-3 mean n_live 8144.0; C3 union 288 (of which F 0).

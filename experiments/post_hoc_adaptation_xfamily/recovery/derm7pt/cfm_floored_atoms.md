@@ -1,6 +1,6 @@
 # CFM derm7pt: floored atoms and ReStd
 
-Model `experiments/cfm_baseline/derm7pt/cfm/model_seed0`, K = 8192, n_test = 395, git 2469200-dirty.
+Model `experiments/cfm_baseline/derm7pt/cfm/model_seed0`, K = 8192, n_test = 395.
 
 - F: `experiments/cfm_baseline/derm7pt/cfm/model_seed0/proj_std.pt (art['proj_std'], [8192])`, rule proj_std == float32(1e-6) (sigma = std_train + 1e-6, run_cfm_heads.py l.128, so std_train = 0); |F| = 217, |L| = 7975, min sigma on L = 1.78e-05.
 - Package C excluded: clean test 366 (of which F 217); sev-3 mean n_live 7715.7; C3 union 1389 (of which F 217).

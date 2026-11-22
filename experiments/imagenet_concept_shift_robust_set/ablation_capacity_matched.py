@@ -42,7 +42,7 @@ full 50k test. Both arms run over 3 seeds (KMeans random_state + val-subsample) 
 K_wanted ∈ {50,100,200,400,800,1200,1600, K_max=2048}; K_max is the convergence anchor where
 arm A (native full) ≈ arm B (frozen full) — a sanity check that the setup is unbiased.
 
-GATE OUTCOME (2026-07-06, job 5816007): verdict_v2 = GENERAL — the softmax-visible residual is
+GATE OUTCOME (2026-07-06): verdict_v2 = GENERAL — the softmax-visible residual is
 low-rank (frac_top1 0.53, PR 3.3) and uncorrelated with d_k (Spearman 0.089). The sweep runs
 anyway, REFRAMED as the empirical selection-null test the diagnostic predicts: dk arms should
 land inside the rand<i> control band (supervisor's d_k idea closed with accuracy numbers, not

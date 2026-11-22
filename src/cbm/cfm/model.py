@@ -1,7 +1,7 @@
 """CFM stack + LAION global embedding in one forward (the CFM env env ONLY).
 
 Drives the fork unedited. Build path copied from experiments/imagenet_cfm_gate/run_gate.py
-(gate PASS 0.7814, job 7339225): upstream hydra config -> build_model -> last.pt heads ->
+(gate PASS 0.7814): upstream hydra config -> build_model -> last.pt heads ->
 Matryoshka SAE via dictionary_learning.load_dictionary -> cfm.cfm.CFM.
 
 Per batch x (B,3,224,224 in [0,1], no CLIP normalisation — MaskCLIP normalises inside):

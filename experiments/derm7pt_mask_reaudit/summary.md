@@ -100,11 +100,11 @@ Test-time occlusion of the six deployed models, clean frame, the 310 images with
 
 ## Wall time per job (s)
 
-| model | total | SLURM job |
+| model | total | job |
 |---|---|---|
-| DCBM | 24 | 8768166 |
-| LF-CBM | 25 | 8768168 |
-| PCBM | 17 | 8768170 |
-| CFM | 40 | 8768172 |
-| SALF-CBM | 33 | 8768174 |
-| SL-CBM | 47 | 8768176 |
+| DCBM | 24 | |
+| LF-CBM | 25 | |
+| PCBM | 17 | |
+| CFM | 40 | |
+| SALF-CBM | 33 | |
+| SL-CBM | 47 | |

@@ -209,7 +209,7 @@ def resumable_main(T, args) -> None:
     if state_p.exists():
         st = torch.load(state_p, map_location="cpu", weights_only=False)
         # the saved state holds the trainable weights only (frozen open_clip backbone excluded), so load
-        # non-strictly and require that nothing but backbone.* is missing (fix 2026-10-11, jobs 7512584-86)
+        # non-strictly and require that nothing but backbone.* is missing (fix 2026-10-11)
         res = model.load_state_dict(st["model"], strict=False)
         assert not [k for k in res.missing_keys if not k.startswith("backbone.")] and not res.unexpected_keys, res
         optimizer.load_state_dict(st["optimizer"])

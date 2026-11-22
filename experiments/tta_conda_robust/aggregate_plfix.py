@@ -1,4 +1,4 @@
-"""Aggregate the pseudo-label-fix diagnostic (job 6352260) → answer H1/H2.
+"""Aggregate the pseudo-label-fix diagnostic → answer H1/H2.
 
 Harvests adapt_plfix_{ensemble,zs,head}/**/summary.json and prints two tables:
   H1  per (cbm, arm, pseudo): transductive delta, inductive delta_full, the ZS

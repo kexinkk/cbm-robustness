@@ -23,9 +23,9 @@ sae_dir: SAE                                       # ae.pt + config.json + conce
 probe_ckpt: example_linear_probe_imagenet.pt
 dinoiser_cfg: clip_dinoiser.yaml                   # upstream hydra config (maskclip + laion2b_s34b_b88k)
 
-primary_pooling: dense/max        # 2026-09-28: gate PASS 0.7814 (job 7339225); threshold/max = 0.696
+primary_pooling: dense/max        # 2026-09-28: gate PASS 0.7814; threshold/max = 0.696
 poolings: [max, mean, max_plus_mean]
-# 2026-09-28: threshold/max gave 0.696 (gate FAIL, job 7338097, summary_threshold_run1.json).
+# 2026-09-28: threshold/max gave 0.696 (gate FAIL, summary_threshold_run1.json).
 # Upstream probe configs are named `..._max_no_threshold` → probes likely trained on the
 # dense post-ReLU acts (encode(use_threshold=False) third output). Score both.
 encodings: [threshold, dense]

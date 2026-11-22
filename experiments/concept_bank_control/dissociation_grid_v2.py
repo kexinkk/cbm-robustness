@@ -56,7 +56,7 @@ from cbm.dcbm.pipeline import (  # noqa: E402
     _read_upstream_emb, _resolve_dcbm_repo, _UPSTREAM_DATASET_NAME, _DEFAULT_MODEL_TAG,
 )
 
-DS = "imagenet"  # cifar10 pending cache enrichment (job 6844003)
+DS = "imagenet"  # cifar10 pending cache enrichment
 KT = 5
 PHA = REPO / "experiments" / "post_hoc_adaptation"
 PROP = REPO / "experiments" / "imagenet_c_propagation"

@@ -94,7 +94,7 @@ def main() -> None:
         for f, r in R.items():
             cells = ["1"] + [f"{r['s3_mean'][c]['expl_jaccard']:.3f}" for c in C_[1:]]
             L.append(f"| {NAMES[f]} | " + " | ".join(cells) + " |")
-    L += ["", "## Wall time per job (s)", "", "| model | clean | s3 | total | SLURM job |", "|---|---|---|---|---|"]
+    L += ["", "## Wall time per job (s)", "", "| model | clean | s3 | total | job |", "|---|---|---|---|---|"]
     for f, r in R.items():
         L.append(f"| {NAMES[f]} | {r['seconds_clean']:.0f} | {r.get('seconds_s3', float('nan')):.0f} | {r['seconds_total']:.0f} | {r['slurm_job_id']} |")
     (HERE / "summary.md").write_text("\n".join(L) + "\n")

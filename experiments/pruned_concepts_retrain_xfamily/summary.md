@@ -114,7 +114,7 @@ dkn_k = d_k / σ_k. σ_k = clean per-concept std of the same raw activation d_k 
 (test pool for dkn, clean train pool for dknd / locon). Not `proj_std`: DCBM's scaler lives on the softmax output, not on
 the pre-softmax score of d_k; for the other five families ρ(σ_test, proj_std) ≥ 0.997, so the choice is immaterial there.
 Arms: dkn at the §3 / §6 K, 3 seeds, all CUB families + ImageNet CFM; dknd + locon (LOCO) at the two largest K for CFM / SL-CBM.
-282/282 cells done (jobs 8207556-8207564; shard 8207558_0 timed out, finished by wave 2); dk / rand / full / loco reused. Outputs: `results/dkn/{rank_corr,over_k,loco}.csv`, `summary_dkn.json`, `results/<ds>/<fam>/dkn_meta.json`, `figures/{cub,imagenet}_dkn_vs_dk.pdf`.
+282/282 cells done; dk / rand / full / loco reused. Outputs: `results/dkn/{rank_corr,over_k,loco}.csv`, `summary_dkn.json`, `results/<ds>/<fam>/dkn_meta.json`, `figures/{cub,imagenet}_dkn_vs_dk.pdf`.
 
 Rank correlations (Spearman over live concepts; σ = clean-test std):
 
@@ -172,7 +172,7 @@ LOCO with dkn (locon, ranking on the train pool without c, scored on c; 10-c mea
 ### 2026-11-08 addendum: ImageNet SALF-CBM (J2; `run_dkn.py` / `aggregate_dkn.py` v2)
 
 dkn arms only (no dknd / locon), K = 512 / 1024 / 2048 / 3600, 3 seeds, config_six saga_chunked recipe; dk / rand / full / deployed reused
-from §6 (gate pass, reference = deployed). Stats job 8475922 done; training 8475923-8475927 (5 GPU waves), eval 8475928, aggregate 8475929.
+from §6 (gate pass, reference = deployed). Stats, training (5 GPU waves), eval and aggregate done.
 
 Rank correlations (σ = clean-test std, 4751 live, no zero-std concept; ρ(σ_test, proj_std) = 0.994):
 
@@ -233,7 +233,7 @@ All 10 heads reproduce the recorded clean accuracy exactly (4 d.p.); every JSON 
 
 E22 addendum (2026-11-07): LF-CBM at the reported K = 247 (clean 0.7475 = recorded): d_k F 27.6 / 48.7 / 70.6, L_E 56.6 / 70.6 / 83.3 (sev 1 / 3 / 5); rand247 F 29.8 / 52.6 / 73.6, L_E 57.9 / 72.6 / 84.4; clean overlap with the deployed top-5 0.733 share / 0.946 renormalized / 0.800 restricted Jaccard. The paper table tab:rq2:prunedexpl uses the 247 row.
 
-### E22 J3a. CUB at the smallest plateau K (2026-11-08; job 8475964, `run_explanation_pruned.py` v2)
+### E22 J3a. CUB at the smallest plateau K (2026-11-08; `run_explanation_pruned.py` v2)
 Seed 0, top-5, sev-3 mean over the ten corruptions, %. LF-CBM 82 retrained + saved (clean 0.7102 / rand 0.7092 = recorded), SALF-CBM 92 stored heads
 (0.7025 / 0.7123 = recorded); DCBM 128 and PCBM 84 are the v1 files. v2 code reproduces the v1 jsons exactly (pcbm dk84, dcbm rand128: max abs diff 0
 over 1152 values, `results/cub/e22_v2_reproduction_check.json`). Overlap = clean dep_share (share / renorm / J restr. for d_k).
@@ -250,7 +250,7 @@ over 1152 values, `results/cub/e22_v2_reproduction_check.json`). Overlap = clean
   (DCBM / LF / PCBM / SALF).
 - The price is the clean overlap: the pruned head shows 15-26 % of the deployed top-5 as-is (DCBM / LF / SALF), 87-97 % of what its kept set can show.
 
-### E22 J3b. ImageNet at the reported K, top-1 / 3 / 5 (2026-11-08; jobs 8475965-8475968)
+### E22 J3b. ImageNet at the reported K, top-1 / 3 / 5 (2026-11-08)
 Heads from the retrain runs, seed 0, no training; every clean accuracy = recorded (DCBM 0.6949 / 0.6935, LF 0.7527 / 0.7533, PCBM 0.7165 / 0.7211,
 SALF 0.7478 / 0.7471). PCBM pruned heads act on the August `model_mmL` concept layer (the retrain's), deployed = `model_mmL_seed0` (same 4589 concepts).
 Deployed reference recomputed per k (`results/imagenet/<fam>/explanation_detail_deployed_top<k>.json`); at k = 5 it equals the stored
@@ -292,7 +292,7 @@ unchanged, rows above). Clean = recorded (DCBM 0.6929 / rand 0.6933, LF 0.7520 /
 - At K* the d_k gain over deployed is slightly larger than at 1600 / 4000 (DCBM F -1.6, L_E -3.3 to -3.9; LF F -1.6, L_E -0.8 to -1.0), random is at or
   above deployed on both (DCBM +1.4 F, +0.6 to +1.6 L_E), and the clean overlap as-is drops (DCBM 67-77 %, LF 71-73 %; renormalized 91-94 %).
 
-### E22 J5. ImageNet at K_min = smallest plateau size, top-1 / 3 / 5 (2026-11-10; jobs 8509372-8509375, `run_explanation_pruned.py` v2b)
+### E22 J5. ImageNet at K_min = smallest plateau size, top-1 / 3 / 5 (2026-11-10; `run_explanation_pruned.py` v2b)
 Same protocol as J3b (stored heads, seed 0, one random draw, no training, sev-3 mean over the ten corruptions, %); deployed reference files reused.
 K_min DCBM 800, LF-CBM 1600, PCBM 3200, SALF-CBM 2048; every clean accuracy = recorded (DCBM 0.6869 / rand 0.6825, LF 0.7417 / 0.7446,
 PCBM 0.7135 / 0.7176, SALF 0.7428 / 0.7440). n_pop d_k / rand: DCBM 34347 / 34127, LF 37086 / 37228, PCBM 35675 / 35881, SALF 37139 / 37201.

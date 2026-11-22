@@ -299,7 +299,7 @@ RQ3_METHODS = {   # runner token -> name used in prose / figures
     "b0": "stock", "restd": "ReStd", "cr": "CR", "lpr": "LPR", "cr_lpr": "CR+LPR", "restd_refit": "ReStd+refit"}
 RQ3_SOURCE_FREE = ("restd",)                          # no labels, no source data at test time
 RQ3_CONDA = {"lpa": "CONDA-LPA", "csa": "CONDA-CSA", "csa_lpa": "CONDA-CSA+LPA"}
-PENDING_JOBS["rq3"] = "see experiments/post_hoc_adaptation_xfamily/slurm_jobs.txt (2026-10-24 block)"
+PENDING_JOBS["rq3"] = "run experiments/post_hoc_adaptation_xfamily first"
 
 
 def recovery(ds: str, fam: str) -> dict | None:
@@ -352,7 +352,7 @@ def small_data(ds: str, fam: str) -> dict | None:
     return loadj(EXP / "small_data_recovery" / ds / f"{fam}.json")
 
 
-PENDING_JOBS["small_data"] = "see experiments/small_data_recovery/slurm_jobs.txt"
+PENDING_JOBS["small_data"] = "run experiments/small_data_recovery first"
 
 
 def readout_closed(ds: str, fam: str) -> dict | None:

@@ -72,11 +72,11 @@ Occlusion applied to the corrupted pixels (<corr>_s3.npy). Retained share and Ja
 
 ## Wall time per job (s)
 
-| model | clean | s3 | total | SLURM job |
+| model | clean | s3 | total | job |
 |---|---|---|---|---|
-| DCBM | 12 | 102 | 123 | 8765871 |
-| LF-CBM | 14 | 102 | 123 | 8765873 |
-| PCBM | 11 | 76 | 93 | 8765875 |
-| CFM | 10 | 71 | 108 | 8765877 |
-| SALF-CBM | 10 | 77 | 91 | 8765879 |
-| SL-CBM | 13 | 93 | 123 | 8765881 |
+| DCBM | 12 | 102 | 123 | |
+| LF-CBM | 14 | 102 | 123 | |
+| PCBM | 11 | 76 | 93 | |
+| CFM | 10 | 71 | 108 | |
+| SALF-CBM | 10 | 77 | 91 | |
+| SL-CBM | 13 | 93 | 123 | |
