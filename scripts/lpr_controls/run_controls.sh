@@ -9,6 +9,7 @@
 #   bash run_controls.sh final <fam> <l2> [ds]     # selected lambda, full pool, full grid, all controls, adapters saved
 #   bash run_controls.sh explain <ds> <fam> [tag]  # --mode explain on the saved _ctrl (or <tag>) adapters
 #   bash run_controls.sh exploss <ds> <fam> [tag]  # --mode exploss on the saved adapters
+#   bash run_controls.sh holdout <ds> <fam> ctrl|l2sel [l2]  # 12 hold-out refits (see the case branch)
 # GPU: env GPU=0|1 (default 0)
 set -uo pipefail
 export DCBM_REPO=/workspace/DCBM
@@ -47,5 +48,18 @@ case ${1:-} in
   final)    ds=${4:-imagenet}; run final_${ds}_$2 --dataset $ds --family $2 --tag _final_l2_$3 --lpr-l2 $3 $(ctrl_flags $ds $2) --eval-severities ${SEVS:-1,2,3,4,5} ;;
   explain)  tag=${4:-_ctrl}; run explain_$2_$3$tag --dataset $2 --family $3 --tag $tag --mode explain --adapters recovery/$2/adapters/$3$tag.pt ;;
   exploss)  tag=${4:-_ctrl}; run exploss_$2_$3$tag --dataset $2 --family $3 --tag $tag --mode exploss --adapters recovery/$2/adapters/$3$tag.pt ;;
+  holdout)  # holdout <ds> <fam> ctrl|l2sel [l2]: 10 leave-one-type-out + 2 cross refits, production layout
+            # (<root>/loo/<fam>__<c>.json, <root>/cross/<fam>__fit-natural|sensor.json) under holdout_ctrl / holdout_l2sel,
+            # so aggregate_holdout.py works with its root switched. ctrl = all controls (own recipe), full pool minus c;
+            # l2sel = dense LPR only at --lpr-l2 <l2> (--fit-only-lpr).
+    ds=$2; fam=$3; mode=$4; l2=${5:-1e-4}
+    CORRS=(motion_blur gaussian_noise jpeg_compression fog random_pixel_dropout salt_and_pepper sparse_random_occlusion patch_masking row_column_dropout structured_pixel_dropout)
+    if [[ $mode == ctrl ]]; then root=holdout_ctrl; fl="$(ctrl_flags $ds $fam)"; fl=${fl/--save-adapters/}
+    else root=holdout_l2sel; fl="--lpr-l2 $l2 --fit-only-lpr"; fi
+    sv=$(sevs_for $ds); [[ $ds == imagenet && -f /workspace/DONE_P2 && -z ${SEVS:-} ]] && sv="--eval-severities 1,2,3,4,5"
+    for c in "${CORRS[@]}"; do
+      run ho_${root}_${ds}_${fam}__$c --dataset $ds --family $fam --fit-corruptions "all-but:$c" --eval-corruptions "$c" --out-subdir $root/loo --tag "__$c" $fl $sv; done
+    run ho_${root}_${ds}_${fam}__fit-natural --dataset $ds --family $fam --fit-corruptions natural --eval-corruptions sensor --out-subdir $root/cross --tag __fit-natural $fl $sv
+    run ho_${root}_${ds}_${fam}__fit-sensor  --dataset $ds --family $fam --fit-corruptions sensor --eval-corruptions natural --out-subdir $root/cross --tag __fit-sensor $fl $sv ;;
   *) echo "usage: see header"; exit 1 ;;
 esac
