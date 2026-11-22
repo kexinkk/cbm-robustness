@@ -150,10 +150,14 @@ to reproduce our corrupted images bit for bit.
 bash scripts/download_checkpoints.sh            # every set, or e.g. `... imagenet cub skincon`
 ```
 
-The release assets follow. Every deployed model is registered in `src/cbm/families.yaml`, which the
-runners read. Deployed is the best of three seeds on the clean test split; the three-seed spread is in
-App. B of the thesis. For DCBM we release the concept embeddings and crop ids, not the crops
-themselves, which are pieces of the dataset images.
+The nine archives of release v1.0 total about 128 MB: one per dataset (`imagenet`, `cifar10`, `cub`,
+`skincon`, `derm7pt`) with DCBM, LF-CBM and PCBM, `zs_lp` with the CLIP zero-shot and linear-probe
+references on every dataset, and `cfm` (with the LAION-2B references), `slcbm`, `salfcbm`. Every
+deployed model is registered in `src/cbm/families.yaml`, which the runners read. Deployed is the best
+of three seeds on the clean test split; the three-seed spread is in App. B of the thesis. For DCBM we
+release the concept embeddings and crop ids, not the crops themselves, which are pieces of the dataset
+images. The CFM archive holds the linear heads only; the SAE and backbone weights that compute the CFM
+features are the CFM authors' release, linked from the [CFM](https://github.com/kawi19/CFM) repository.
 
 Clean test top-1 (ImageNet, CUB) or AUROC (SkinCon, Derm7pt) of the deployed models, CLIP ViT-B/16
 (SL-CBM has no ImageNet model):
