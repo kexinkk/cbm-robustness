@@ -1,0 +1,22 @@
+# Derm7pt lesion occlusion (added 2026-11-15).
+# Test-time occlusion of the six deployed Derm7pt CBMs (no retraining), Ch 6 clean frame.
+seed: 0
+families: [dcbm, lfcbm, pcbm, cfm, salfcbm, slcbm]
+pixels: data/concept_localization_px/derm7pt/clean.npy      # 395 x 224 x 224 x 3 uint8, Resize(256)+CenterCrop(224)
+gt: experiments/concept_localization/derm7pt/gt.pt          # SAM2 pseudo-lesion obj_mask, ok flag
+population: {kept: 310, full: 395}   # conditions a-f on the 310 kept masks; (a) also on all 395 (reference gate)
+conditions:
+  - a_full               # unchanged
+  - b_lesion_black       # pixels inside obj_mask -> 0 (Bissoto "Only Skin")
+  - c_lesion_skinfill    # inside -> mean colour of the pixels outside the mask, same image
+  - d_lesionbox_black    # axis-aligned bounding box of the mask -> 0 (Bissoto "Bbox")
+  - e_skin_black         # outside the mask -> 0 (lesion only)
+  - f_skin_lesionfill    # outside -> mean colour of the pixels inside the mask
+occlusion_space: uint8 224 frame, before the CLIP normalization
+auroc: melanoma (class 0) vs rest, score logit_0 - logit_1
+bootstrap: {n: 1000, seed: 0, interval: percentile 2.5-97.5, half_width: (hi - lo) / 2}
+topk: 3                 # explanation = top-3 by contribution to the predicted class (margin row), stable sort
+gate_tolerance: 0.005   # |AUROC(a, 395) - derm7pt_failure_analysis/<fam>/output.json clean auc|
+batch_images: 32
+corruptions_s3: [motion_blur, gaussian_noise, jpeg_compression, fog, random_pixel_dropout, salt_and_pepper,
+                 sparse_random_occlusion, patch_masking, row_column_dropout, structured_pixel_dropout]

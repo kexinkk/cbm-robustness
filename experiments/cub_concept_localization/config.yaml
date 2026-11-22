@@ -1,0 +1,23 @@
+# CUB concept localization under corruption (added 2026-10-03, RQ3).
+# #
+# Population: the n=1000 class-stratified test subset (5/class) used by every
+# n=1000 protocol (ids from data/post_hoc_adaptation/test_clip_emb/cub/*.pt).
+# Conditions: clean (Resize256+CenterCrop224, i.e. the cell pipeline at sev 0)
+# + 10 corruptions x severities below. Corruption realizations are identical to
+# the cached cells (same corruptor, PYTHONHASHSEED=0); every cell gates
+# z(our forward) against the cached corrupted z.
+
+dataset: cub
+corruption_set: combined
+severities: [1, 3, 5]
+subset_source: data/post_hoc_adaptation/test_clip_emb/cub/fog_sev3.pt
+seed: 42
+
+concepts_per_image: 5        # top-k concepts by clean contribution to the TRUE class logit
+concept_pool: part_mapped    # 2026-10-20 (RQ2 plan E4): top-k among part-labelled concepts (concept_pool.py);
+                             # 'all' = previous rule, results in _archive_top5all_20261020/
+attribution:
+  method: legrad             # LeGrad (ICCV'25), our port on the OpenAI clip model
+  start_layer: -2            # reference default: last two blocks
+batch_images: 32             # images per LeGrad call (x concepts_per_image copies)
+gate_min_cos: 0.9999         # z(our forward) vs cached cell z

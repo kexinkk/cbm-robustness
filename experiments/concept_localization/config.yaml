@@ -1,0 +1,60 @@
+# RQ2 concept localization, all four datasets (added 2026-10-20).
+# v2 protocol (author 2026-10-20; v1 = cub_concept_localization + _archive_v1_20261020/):
+#   - per image: top-5 by clean CONTRIBUTION (main) and top-5 by standardized ACTIVATION (appendix),
+#     both over all concepts, fixed across conditions; binary heads use the margin row W_y - W_{1-y};
+#   - class map: LeGrad on grad_z logit_y (global families; exact for LF-CBM / PCBM, local
+#     linearization for DCBM's softmax); head applied to the per-patch concept maps (local families);
+#   - AI / AD / AG: true-class probability on (min-max class map) x image, SL-CBM utils_eval protocol;
+#   - GT: CUB bird masks + keypoint-Voronoi part segments, ImageNet val boxes, skin sets none.
+# Models = deployed registry (post_hoc_adaptation_xfamily/config.yaml via Family).
+severities: [1, 2, 3, 4, 5]
+corruption_set: combined
+concepts_per_image: 5
+concept_source: clean    # clean = direction A (clean top-5 fixed); corrupted = direction B (E11, 2026-10-30): per-condition top-5 by contribution to the predicted class -> <fam>/maps_corrupted/
+concept_pool: all
+active_threshold: 0.5     # concept active region = relu(map)/max >= 0.5 (SL-CBM binarize; CFM gives no threshold)
+impurity_min_images: 5    # CFM C_active rule (PartImageNet setting)
+batch_images: 32
+gate_min_cos: 0.999             # per image; 2026-10-20: 3/1000 heavily occluded ImageNet images sit at 0.9982-0.9998
+gate_median_cos: 0.99999         # pixel identity (median over images; observed 0.9999985); fp precision moves the minimum
+attribution: {method: legrad, start_layer: -2}
+px_root: data/concept_localization_px          # <px_root>/<ds>/{clean,<corr>_s<sev>}.npy + meta.json (workspace)
+datasets:
+  cub:
+    families: [dcbm, lfcbm, pcbm, cfm, salfcbm, slcbm]
+    population: data/post_hoc_adaptation/test_clip_emb/cub/fog_sev3.pt   # n=1000, 5/class (= v1)
+    hashseed: 0
+    clean_crop: resize256_center224             # = the CUB cells' pre-crop (v1 clean)
+    gt: cub_masks_parts
+    seg_tgz: data/cub_segmentations.tgz
+  skincon:
+    families: [dcbm, lfcbm, pcbm, cfm, salfcbm, slcbm]
+    population: full_test                       # 646
+    hashseed: 0
+    gt: none
+  derm7pt:
+    families: [dcbm, lfcbm, pcbm, cfm, salfcbm, slcbm]
+    population: full_test                       # 395
+    hashseed: 0
+    gt: none                                    # ISIC 2018 Task 1 lesion masks: pending author go-ahead
+  imagenet:
+    families: [dcbm, lfcbm, pcbm, cfm, salfcbm] # no SL-CBM ImageNet model
+    population: data/post_hoc_adaptation/test_clip_emb/imagenet/fog_sev3.pt   # n=1000, 1/class
+    hashseed: 0
+    clean_crop: resize256_center224             # = ImageNet-C frame (CLIP-crop clean would shift maps)
+    gt: ilsvrc_val_bbox
+    bbox_tgz: data/ILSVRC2012_bbox_val_v3.tgz   # MD5 f4cd18b5ea29fe6bbea62ec9c20d80f0
+  partimagenet:                                 # E12 (2026-11-08 Package A)
+    families: [dcbm, lfcbm, pcbm, cfm, salfcbm] # the deployed ImageNet models
+    model_ds: imagenet                          # models / label convention (in1k sorted-wnid index) of this dataset key
+    population: partimagenet_valtest_minus_pool # PartImageNet_Seg val + test, minus the 50k pool ids, minus images without a whole-object annotation
+    pool_ids: third_party/DCBM/data/Embeddings/subsets/ImageNet/ImageNet_rand_50.txt   # = xfam subset.pt = cfm train_cells (INVENTORY.md)
+    root: data/raw/partimagenet                 # archives/PartImageNet_Seg_extracted.tar, staged to $TMPDIR (DCBM_PARTIMAGENET_DIR)
+    hashseed: 0
+    severities: [1, 2, 3, 4, 5]                 # 51 conditions; sev 3 + 5 first (21, outline E12 row), 1 / 2 / 4 added 2026-11-09 for the loss plane
+    clean_crop: resize256_center224             # = the ImageNet RQ2 frame; corruptions generated here from this clean frame (CUB recipe)
+    gt: partimagenet_parts
+    min_part_px: 64                             # a part with fewer pixels after the crop is dropped (set to background)
+    gate: none                                  # no cached cells for these images: own clean forward, no cell gate
+    maps_act: false                             # LeGrad activation top-5 maps skipped (time); CFM / SALF store them (free)
+    use: localization ground truth only, never accuracy (all images are ImageNet train JPEGs, seen in fitting or selection)

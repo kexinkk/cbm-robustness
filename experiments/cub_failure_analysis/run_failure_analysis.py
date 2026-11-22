@@ -43,7 +43,7 @@ OPENAI_Z_FAMILIES = {"dcbm", "lfcbm", "pcbm", "lp", "zs"}
 # concept-layer term then means the concept layer carries information beyond the global z.
 ENCODER_FAMILY = {"cfm": "laion_lp", "slcbm": "lp",   # slcbm: OpenAI z (same encoder as DCBM/LF/PCBM)
                   "salfcbm": "lp"}                    # salfcbm: OpenAI CLIP ViT-B/16 tokens (2026-10-07)
-# No-bottleneck reference row (CVPR experiment_plan A2, 2026-10-27): the LP concept layer is the identity on z,
+# No-bottleneck reference row (2026-10-27): the LP concept layer is the identity on z,
 # so its concept-stage probe IS the z probe (same features, same λ). Reused from _shared, not refit:
 # concept-layer term = 0 by construction, readout term = what the deployed LP head loses vs its oracle.
 IDENTITY_CONCEPT_FAMILIES = {"lp"}

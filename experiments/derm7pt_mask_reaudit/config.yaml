@@ -1,0 +1,33 @@
+# Derm7pt pseudo-lesion mask re-audit + repaired-mask occlusion (added 2026-11-15).
+# Builds on experiments/derm7pt_lesion_occlusion.
+seed: 0                                                       # bootstrap seed (runner); no other randomness
+pixels: data/concept_localization_px/derm7pt/clean.npy        # 395 x 224 x 224 x 3 uint8, Ch 6 clean frame
+meta: data/concept_localization_px/derm7pt/meta.json          # ids, classes, y (melanoma = class 0)
+masks: experiments/skin_lesion_grounding/derm7pt/masks.pt     # raw SAM2 masks, frac, pred_iou, prompt
+gt: experiments/concept_localization/derm7pt/gt.pt            # obj_mask (zeroed for flagged), ok (310 kept of 395)
+spec26_results: experiments/derm7pt_lesion_occlusion/results  # reference condition (a) + SAM2-mask b / d / e
+
+sheets:
+  per_sheet: 30            # 5 rows x 6 columns, ordered by index
+  rows: 5
+  cols: 6
+  tile_inches: 3.0
+  dpi: 110                 # ~ 300 px per tile
+  tint_alpha: 0.30         # lime tint inside the SAM2 mask
+  dilated_variant: dil12   # cyan second contour in sheets_dilated/
+
+otsu:                      # Part 2 lesion estimate, independent of SAM2
+  channel: darkness        # 255 - mean(R, G, B)
+  central_fraction: 0.8    # Otsu threshold and estimate restricted to rows/cols 22..201 (central 80 % of 224)
+  connectivity: 8          # largest connected component, 8-connectivity
+  fill_holes: true
+
+mask_variants:             # Part 3; binary dilation with a square structuring element of side 2r+1 (Chebyshev radius r)
+  dil12: {dilate_px: 12}   # 25 x 25 square
+  dil24: {dilate_px: 24}   # 49 x 49 square
+  union: {union_otsu: true}  # SAM2 mask OR the Otsu estimate of Part 2
+
+conditions: [b_lesion_black, d_lesionbox_black, e_skin_black]   # spec-26 ids; (a) is recomputed as the reference
+families: [dcbm, lfcbm, pcbm, cfm, salfcbm, slcbm]
+population: 310            # gt.pt ok
+undercoverage_thresholds: [0.25, 0.5]

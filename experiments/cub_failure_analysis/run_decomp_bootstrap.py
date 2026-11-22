@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Test-image bootstrap CIs on the oracle-probe decomposition (CVPR experiment_plan B1, added 2026-10-27).
+"""Test-image bootstrap CIs on the oracle-probe decomposition (added 2026-10-27).
 
 The probe-seed spread (<= 2e-4) is solver noise, not sampling uncertainty. Here the probes are held
 fixed and the TEST images are resampled: every probe of decomp.json is refit once (probe seed 0, the

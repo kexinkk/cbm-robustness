@@ -1,0 +1,222 @@
+{
+ "family": "cfm",
+ "model_dir": "experiments/cfm_baseline/derm7pt/cfm/model_seed0",
+ "conditions": [
+  "b_lesion_black",
+  "d_lesionbox_black",
+  "e_skin_black"
+ ],
+ "topk": 3,
+ "population": "kept SAM2 masks (gt.pt ok)",
+ "mask_file": "experiments/derm7pt_mask_reaudit/mask_variants.pt",
+ "structuring_element": {
+  "dil12": "square 25x25",
+  "dil24": "square 49x49"
+ },
+ "check_a_395": {
+  "n": 395,
+  "auroc": 0.7629824206910486,
+  "reference_auroc": 0.7631171280393345,
+  "abs_diff": 0.0001347073482859118,
+  "tolerance": 0.005,
+  "pass": true
+ },
+ "clean": {
+  "a_full": {
+   "n": 310,
+   "n_melanoma": 69,
+   "auroc": 0.7863371218954838,
+   "auroc_halfwidth": 0.05874969373848643,
+   "bacc": 0.6303445787479705,
+   "acc": 0.7870967741935484
+  }
+ },
+ "check_a_spec26": {
+  "auroc_spec26": 0.7863371218954838,
+  "auroc_now": 0.7863371218954838,
+  "abs_diff_auroc": 0.0,
+  "halfwidth_spec26": 0.05874969373848643,
+  "halfwidth_now": 0.05874969373848643,
+  "max_abs_logit_diff": 0.0,
+  "top3_identical_share": 1.0
+ },
+ "spec26_sam2": {
+  "b_lesion_black": {
+   "n": 310,
+   "n_melanoma": 69,
+   "auroc": 0.5202958686631788,
+   "auroc_halfwidth": 0.07997617565075957,
+   "bacc": 0.5193036261952012,
+   "acc": 0.5903225806451613,
+   "pred_change_share": 0.3838709592819214,
+   "retained_share": 0.07088102488711541,
+   "expl_jaccard": 0.015806451612903227,
+   "top1_change_share": 0.9838709831237793
+  },
+  "d_lesionbox_black": {
+   "n": 310,
+   "n_melanoma": 69,
+   "auroc": 0.5624812075290155,
+   "auroc_halfwidth": 0.07444425460936879,
+   "bacc": 0.533555836189789,
+   "acc": 0.46774193548387094,
+   "pred_change_share": 0.5387097001075745,
+   "retained_share": 0.21820854772655665,
+   "expl_jaccard": 0.0038709677419354843,
+   "top1_change_share": 0.9967741966247559
+  },
+  "e_skin_black": {
+   "n": 310,
+   "n_melanoma": 69,
+   "auroc": 0.5382765049010765,
+   "auroc_halfwidth": 0.07091707151973362,
+   "bacc": 0.5180107041914727,
+   "acc": 0.45161290322580644,
+   "pred_change_share": 0.5677419304847717,
+   "retained_share": 0.13367636249081188,
+   "expl_jaccard": 0.004516129032258065,
+   "top1_change_share": 0.9903225898742676
+  }
+ },
+ "mask_variants": {
+  "dil12": {
+   "mask_fraction_mean": 0.4436326710623766,
+   "bbox_fraction_mean": 0.541959528266952,
+   "sam2_mask_fraction_mean": 0.2986562139976959,
+   "clean": {
+    "b_lesion_black": {
+     "n": 310,
+     "n_melanoma": 69,
+     "auroc": 0.47236755066450176,
+     "auroc_halfwidth": 0.07815939760150761,
+     "bacc": 0.4964219135245655,
+     "acc": 0.5225806451612903,
+     "pred_change_share": 0.43225806951522827,
+     "retained_share": -0.09650320277223572,
+     "expl_jaccard": 0.0064516129032258064,
+     "top1_change_share": 0.9935483932495117,
+     "retained_share_vs_spec26_a": -0.09650320277223572
+    },
+    "d_lesionbox_black": {
+     "n": 310,
+     "n_melanoma": 69,
+     "auroc": 0.5774249804558302,
+     "auroc_halfwidth": 0.0802731255974575,
+     "bacc": 0.5540922484815684,
+     "acc": 0.3870967741935484,
+     "pred_change_share": 0.6774193644523621,
+     "retained_share": 0.2703979838286257,
+     "expl_jaccard": 0.0019354838709677422,
+     "top1_change_share": 0.9967741966247559,
+     "retained_share_vs_spec26_a": 0.2703979838286257
+    },
+    "e_skin_black": {
+     "n": 310,
+     "n_melanoma": 69,
+     "auroc": 0.5239641589993385,
+     "auroc_halfwidth": 0.07405971679063175,
+     "bacc": 0.5387275242047026,
+     "acc": 0.46774193548387094,
+     "pred_change_share": 0.5451613068580627,
+     "retained_share": 0.08369211382967537,
+     "expl_jaccard": 0.012903225806451613,
+     "top1_change_share": 0.977419376373291,
+     "retained_share_vs_spec26_a": 0.08369211382967537
+    }
+   }
+  },
+  "dil24": {
+   "mask_fraction_mean": 0.5832845159233048,
+   "bbox_fraction_mean": 0.666840849242923,
+   "sam2_mask_fraction_mean": 0.2986562139976959,
+   "clean": {
+    "b_lesion_black": {
+     "n": 310,
+     "n_melanoma": 69,
+     "auroc": 0.47964399542967107,
+     "auroc_halfwidth": 0.0778246270499901,
+     "bacc": 0.4819291599013771,
+     "acc": 0.5161290322580645,
+     "pred_change_share": 0.43225806951522827,
+     "retained_share": -0.07109104273863276,
+     "expl_jaccard": 0.0032258064516129032,
+     "top1_change_share": 0.9967741966247559,
+     "retained_share_vs_spec26_a": -0.07109104273863276
+    },
+    "d_lesionbox_black": {
+     "n": 310,
+     "n_melanoma": 69,
+     "auroc": 0.5935714715256479,
+     "auroc_halfwidth": 0.07714565944948981,
+     "bacc": 0.5385170485296771,
+     "acc": 0.3548387096774194,
+     "pred_change_share": 0.7225806713104248,
+     "retained_share": 0.3267877769610416,
+     "expl_jaccard": 0.0019354838709677422,
+     "top1_change_share": 1.0,
+     "retained_share_vs_spec26_a": 0.3267877769610416
+    },
+    "e_skin_black": {
+     "n": 310,
+     "n_melanoma": 69,
+     "auroc": 0.4980455830176198,
+     "auroc_halfwidth": 0.07652881680743798,
+     "bacc": 0.4942870888207349,
+     "acc": 0.4870967741935484,
+     "pred_change_share": 0.48709678649902344,
+     "retained_share": -0.006825580174314861,
+     "expl_jaccard": 0.02516129032258065,
+     "top1_change_share": 0.9677419066429138,
+     "retained_share_vs_spec26_a": -0.006825580174314861
+    }
+   }
+  },
+  "union": {
+   "mask_fraction_mean": 0.3677207198403555,
+   "bbox_fraction_mean": 0.5137674739754774,
+   "sam2_mask_fraction_mean": 0.2986562139976959,
+   "clean": {
+    "b_lesion_black": {
+     "n": 310,
+     "n_melanoma": 69,
+     "auroc": 0.5583017619820795,
+     "auroc_halfwidth": 0.07849077627929557,
+     "bacc": 0.5534908894100667,
+     "acc": 0.6193548387096774,
+     "pred_change_share": 0.35483869910240173,
+     "retained_share": 0.20361230704609887,
+     "expl_jaccard": 0.00935483870967742,
+     "top1_change_share": 0.9870967864990234,
+     "retained_share_vs_spec26_a": 0.20361230704609887
+    },
+    "d_lesionbox_black": {
+     "n": 310,
+     "n_melanoma": 69,
+     "auroc": 0.6413795177100248,
+     "auroc_halfwidth": 0.07563935577454456,
+     "bacc": 0.5831378916350953,
+     "acc": 0.432258064516129,
+     "pred_change_share": 0.6193548440933228,
+     "retained_share": 0.4937519689173584,
+     "expl_jaccard": 0.0032258064516129032,
+     "top1_change_share": 0.9967741966247559,
+     "retained_share_vs_spec26_a": 0.4937519689173584
+    },
+    "e_skin_black": {
+     "n": 310,
+     "n_melanoma": 69,
+     "auroc": 0.5384569126225269,
+     "auroc_halfwidth": 0.07344802381164103,
+     "bacc": 0.5026760478681821,
+     "acc": 0.5483870967741935,
+     "pred_change_share": 0.43870967626571655,
+     "retained_share": 0.13430641604536392,
+     "expl_jaccard": 0.0038709677419354843,
+     "top1_change_share": 0.9903225898742676,
+     "retained_share_vs_spec26_a": 0.13430641604536392
+    }
+   }
+  }
+ },
+ "seconds_total": 39.50608158111572
+}
