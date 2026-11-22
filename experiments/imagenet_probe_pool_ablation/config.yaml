@@ -1,0 +1,41 @@
+# ImageNet probe-pool ablation for the RQ1c oracle-probe decomposition (added 2026-10-24).
+# Question: is the ImageNet encoder term (58-69 % of the drop) an artifact of the 50/class
+# corrupted-train fit pool? Refit the z (and DCBM c) probes on nested pools of
+# 25 ⊂ 50 ⊂ 100 ⊂ 200 per class and check whether O_z,cl − O_z,co shrinks.
+#
+# Pools: 50 = the seeded xfamily fit pool (subset.pt, train_cells/openai_z, hashseed 0);
+# 25 = first `sub25` of it per class; 100 / 200 = + the first 50 / 150 extra ids per class
+# (extra_ids.txt, drawn from the DCBM train split minus the 50 pool, seed below).
+# Extra corrupted z: same recipe as the seeded pools (pixels.load_train_corrupted,
+# PYTHONHASHSEED=0), verified per cell on `verify_per_class` pool images (cos >= verify_min_cos).
+# Probe protocol = experiments/imagenet_failure_analysis (λ on clean fit -> 10/class val,
+# frozen per stage; probe seeds; max_iter), with λ re-selected for every pool size.
+
+dataset: imagenet
+family: dcbm                       # c stage + deployed head D; z probes are family-free
+pools: [25, 50, 100, 200]          # images per class
+n_extra: 150                       # extra ids per class (pool 200 = 50 + 150)
+extra_seed: 0
+sub25_seed: 0
+verify_per_class: 1                # 1000 pool images re-embedded per cell
+verify_min_cos: 0.9999
+hashseed: 0
+
+cells:                             # largest ImageNet encoder terms, 2 Hendrycks + 2 sensor
+  - [gaussian_noise, 3]
+  - [gaussian_noise, 5]
+  - [motion_blur, 3]
+  - [motion_blur, 5]
+  - [random_pixel_dropout, 3]
+  - [random_pixel_dropout, 5]
+  - [salt_and_pepper, 3]
+  - [salt_and_pepper, 5]
+
+probe:
+  seeds: [0, 1, 2]
+  l2_grid: [1.0e-5, 1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1]
+  max_iter: 300
+  val_per_class: 10
+
+out_root: data/probe_pool_ablation/imagenet
+stage_tar: data/probe_pool_ablation/imagenet_extra150.tar

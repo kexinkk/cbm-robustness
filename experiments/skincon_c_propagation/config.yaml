@@ -1,0 +1,14 @@
+# SkinCon corrupted test cells. No distributed SkinCon-C: all 10
+# corruptions (4 Hendrycks-natural + 6 sensor) synthesised in memory from the
+# Resize(256)+CenterCrop(224) clean clinical image, CLIP ViT-B/16 encoded.
+# Payload = backbone-only z, shared by every family (like cub_lfcbm_genericity/
+# corrupted_test). Full test split (646 images) every cell.
+dataset: skincon
+
+eval_split: test
+clip_name: ViT-B/16
+corruption_set: combined
+severities: [1, 2, 3, 4, 5]
+forward_seed: 42          # torch/numpy RNG; per-image masks seeded by hash (PYTHONHASHSEED=0)
+embed_batch_size: 128
+corrupted_test_dir: experiments/skincon_c_propagation/corrupted_test

@@ -1,0 +1,10 @@
+# Encoder shift as paired cosine (thesis T4.1 tab:rq1:cosine), added 2026-11-04.
+datasets: [imagenet, cub, skincon, derm7pt]
+encoders:
+  openai: {family_loader: dcbm, name: "CLIP ViT-B/16 (OpenAI)"}      # DCBM / LF-CBM / PCBM / SALF-CBM / SL-CBM
+  laion:  {family_loader: laion_lp, name: "OpenCLIP ViT-B/16 (LAION-2B)"}   # CFM
+corruption_set: combined
+severities: [1, 2, 3, 4, 5]
+population: full test set, L2-normalized embeddings
+references: exact over all pairs (closed form via class sums); no sampling, so no seed is needed
+seed: null   # deterministic (no randomness anywhere)

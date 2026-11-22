@@ -1,0 +1,14 @@
+# Derm7pt corrupted test cells. No distributed Derm7pt-C: all 10
+# corruptions (4 Hendrycks-natural + 6 sensor) synthesised in memory from the
+# Resize(256)+CenterCrop(224) clean dermoscopic image, CLIP ViT-B/16 encoded.
+# Payload = backbone-only z, shared by every family (like cub_lfcbm_genericity/
+# corrupted_test). Full test split (395 cases) every cell.
+dataset: derm7pt
+modality: derm
+eval_split: test
+clip_name: ViT-B/16
+corruption_set: combined
+severities: [1, 2, 3, 4, 5]
+forward_seed: 42          # torch/numpy RNG; per-image masks seeded by hash (PYTHONHASHSEED=0)
+embed_batch_size: 128
+corrupted_test_dir: experiments/derm7pt_c_propagation/corrupted_test

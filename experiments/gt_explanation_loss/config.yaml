@@ -1,0 +1,29 @@
+# Ch 4 GT-anchored explanation loss + chance-normalized prediction loss (added 2026-11-11).
+# Deployed models + feature caches via
+# Family (experiments/post_hoc_adaptation_xfamily/config.yaml), same as concept_topk_stability.
+#
+# E(x)   top-k of phi^yhat = w_yhat * a~ (predicted class; binary heads: margin row), clean or corrupted
+# G(x)   GT concepts present (CUB: Koh class-level vote; SkinCon / Derm7pt: per image, SL-CBM labels)
+# S      1/k sum_{e in E} max_{g in G} cos(t(e), t(g)); t = CLIP ViT-B/16 text, L2-normalized
+# S_rand mean S over n_rand random k-sets of the model's concept set (per class on CUB, per image on skin)
+# S_hat  (S - S_rand) / (1 - S_rand); L_E^GT = E S_hat_cl - E S_hat_co
+corruption_set: combined
+severities: [1, 2, 3, 4, 5]
+headline_severity: 3
+datasets:
+  cub:      [dcbm, lfcbm, pcbm, cfm, salfcbm, slcbm]
+  skincon:  [dcbm, lfcbm, pcbm, cfm, salfcbm, slcbm]
+  derm7pt:  [dcbm, lfcbm, pcbm, cfm, salfcbm, slcbm]
+rescue_only:
+  imagenet: [dcbm, lfcbm, pcbm, cfm, salfcbm]   # no deployed SL-CBM on ImageNet
+topk: 5                       # per-model override from the xfamily config (Derm7pt PCBM / SL-CBM: 3)
+topk_override: {derm7pt: 3}   # spec: k = 3 on Derm7pt for every model
+text_templates:
+  plain: "{}"                 # primary: bare name, no prompt template
+  photo: "a photo of {}"      # sensitivity row
+clip_model: ViT-B/16
+n_rand: 100
+seed_rand: 0
+n_boot: 1000
+seed_boot: 0
+chance: {cub: 0.005, skincon: 0.5, derm7pt: 0.5, imagenet: 0.001}   # top-1 (CUB, ImageNet), AUROC (skin)

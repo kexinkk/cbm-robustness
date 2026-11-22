@@ -1,0 +1,34 @@
+# derm7pt failure analysis: output metrics + oracle-probe decomposition (added 2026-10-07, RQ1).
+# Runner: experiments/cub_failure_analysis/run_failure_analysis.py --exp-dir experiments/derm7pt_failure_analysis
+# Binary, imbalanced task -> every score in the decomposition is AUROC (class 0 = positive);
+# output.json also carries balanced accuracy. Fit pool = full train split, corrupted-train
+# pools from experiments/cfm_features (tasks added 2026-10-07). Deployed models: xfamily config.
+
+dataset: derm7pt
+corruption_set: combined
+severities: [1, 2, 3, 4, 5]
+seed: 42
+
+output:
+  with_auc: true
+  n_boot: 1000
+
+probe:
+  metric: auroc
+  seeds: [0, 1, 2]
+  l2_grid: [1.0e-5, 1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1, 1.0]
+  max_iter: 500
+  severities: [1, 2, 3, 4, 5]
+  # R1-4 linearity check (2026-10-25): 2-layer MLP probe, same protocol, 8 cells -> decomp_mlp.json
+  # (run_failure_analysis.py --part decomp --probe mlp). (wd, epochs, dropout) chosen on clean fit -> val, frozen.
+  # Grid v2 (2026-10-25): v1 (wd 1e-4..1e-1, epochs 50-200, no dropout) left the MLP below the linear probe on
+  # clean val (ImageNet -0.016, CUB -0.005; mlp_probe_grid_check.py); dropout 0.5 + wd 1 is the first setting above it.
+  mlp:
+    hidden: 1024
+    wd_grid: [1.0, 3.0]
+    epochs_grid: [20, 50]
+    dropout_grid: [0.2, 0.5]
+    lr: 1.0e-3
+    batch: null                     # full batch (413 fit images)
+    cells: [[gaussian_noise, 3], [gaussian_noise, 5], [motion_blur, 3], [motion_blur, 5],
+            [random_pixel_dropout, 3], [random_pixel_dropout, 5], [salt_and_pepper, 3], [salt_and_pepper, 5]]

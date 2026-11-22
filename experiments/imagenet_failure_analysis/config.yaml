@@ -1,0 +1,33 @@
+# ImageNet failure analysis: output metrics + oracle-probe decomposition
+# (added 2026-10-03, RQ1; also checks the NeurIPS-workshop encoder claim,
+# so PCBM here is the paper's mmL bank, as in the xfamily config).
+# Runner: experiments/cub_failure_analysis/run_failure_analysis.py --exp-dir experiments/imagenet_failure_analysis
+
+dataset: imagenet
+corruption_set: combined
+severities: [1, 2, 3, 4, 5]
+seed: 42
+
+output:
+  with_auc: false                 # 1000-way OvR AUC on 50k x 51 cells is not informative here
+  n_boot: 1000
+
+probe:
+  seeds: [0, 1, 2]                # 3 seeds (author, 2026-10-11); seed-0 decomps archived in _archive_probe_seed0_20261011 (CUB 3-seed spread <= 0.12 pp)
+  l2_grid: [1.0e-5, 1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1]
+  max_iter: 300
+  val_per_class: 10               # λ chosen on a 10/class stratified val subset (10k of 128k)
+  severities: [1, 2, 3, 4, 5]     # all seeded (cfm_features imagenet tasks 13-15 + 16-23), 2026-10-03
+  # R1-4 linearity check (2026-10-25): 2-layer MLP probe, same protocol, 8 cells -> decomp_mlp.json
+  # (run_failure_analysis.py --part decomp --probe mlp). (wd, epochs, dropout) chosen on clean fit -> val, frozen.
+  # Grid v2 (2026-10-25): v1 (wd 1e-4..1e-1, epochs 50-200, no dropout) left the MLP below the linear probe on
+  # clean val (ImageNet -0.016, CUB -0.005; mlp_probe_grid_check.py); dropout 0.5 + wd 1 is the first setting above it.
+  mlp:
+    hidden: 1024
+    wd_grid: [1.0, 3.0]
+    epochs_grid: [20, 50]
+    dropout_grid: [0.2, 0.5]
+    lr: 1.0e-3
+    batch: 512
+    cells: [[gaussian_noise, 3], [gaussian_noise, 5], [motion_blur, 3], [motion_blur, 5],
+            [random_pixel_dropout, 3], [random_pixel_dropout, 5], [salt_and_pepper, 3], [salt_and_pepper, 5]]

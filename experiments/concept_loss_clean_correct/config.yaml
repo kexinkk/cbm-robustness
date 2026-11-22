@@ -1,0 +1,19 @@
+# Ch 4 concept loss on the clean-correct images (added 2026-11-11).
+# 
+#
+# population  per model: test images the deployed model (xfamily config) classifies correctly on clean input
+#             (argmax of Family.logits; = population of concept_topk_stability/<ds>/<fam>_explanation_detail.json)
+# AUC         macro concept AUROC (cub_failure_analysis/run_concept_auc.macro_auc); concepts with one label value
+#             in the population -> NaN, dropped from the mean, counted (n_dropped_concepts)
+# labels      CUB: Koh class-level (auc_class); SkinCon / Derm7pt: SL-CBM training labels (primary `auc`)
+# exact       PCBM, SL-CBM: activation k = labelled concept k (Scorer of run_concept_auc[_skin])
+# matched     all six models: matched_concept frozen in <ds>_failure_analysis/<fam>/concept_auc_matched.json
+# z_probe     refit as in run_concept_auc[_skin] (L2 on clean val), scored on full test + PCBM / SL-CBM clean-correct
+# L_C         1 - (AUC_co - 0.5) / (AUC_cl - 0.5) per cell; severity value = mean over the 10 corruptions
+# F           flip rate on the population (corrupted argmax != y)
+datasets: [cub, skincon, derm7pt]
+models: [dcbm, lfcbm, pcbm, cfm, salfcbm, slcbm, z_probe]
+exact_models: [pcbm, slcbm]
+severities: [1, 2, 3, 4, 5]
+headline_severity: 3
+seed: 0      # torch / numpy seeds set explicitly; nothing stochastic in the runner (LBFGS from zeros)

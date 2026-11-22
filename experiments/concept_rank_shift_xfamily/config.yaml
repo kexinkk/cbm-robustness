@@ -1,0 +1,19 @@
+# Stage-2 rank metrics for every CBM family on the cached corrupted test cells (2026-10-30).
+#
+# Thesis Ch 4.2 six-family table. The DCBM-only `*_c_propagation` runs report argmax-shift,
+# top-5 Jaccard and Spearman rho on the softmax concept scores; this pass computes the same
+# three metrics for all families on the deployed model's (a) raw concept activations (the
+# scaler input: softmax scores for DCBM, projections for the others) and (b) standardized
+# activations (what the head reads), plus the paired encoder cosine for the OpenAI-z families.
+# Runner: experiments/concept_rank_shift_xfamily/run.py --dataset <ds> --family <fam>
+# Deployed model per (dataset, family) = post_hoc_adaptation_xfamily/config.yaml (via Family).
+corruption_set: combined
+severities: [1, 2, 3, 4, 5]
+top_k: 5
+chunk_rows: 4096
+families:
+  imagenet: [dcbm, lfcbm, pcbm, cfm, salfcbm]
+  cub: [dcbm, lfcbm, pcbm, cfm, salfcbm, slcbm]
+  skincon: [dcbm, lfcbm, pcbm, cfm, salfcbm, slcbm]     # optional, after ImageNet + CUB
+  derm7pt: [dcbm, lfcbm, pcbm, cfm, salfcbm, slcbm]
+encoder_cosine_families: [dcbm, lfcbm, pcbm]           # families whose cached feature is the CLIP z

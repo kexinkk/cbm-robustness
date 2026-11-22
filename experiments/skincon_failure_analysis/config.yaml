@@ -1,0 +1,21 @@
+# skincon failure analysis: output metrics + oracle-probe decomposition (added 2026-10-07, RQ1).
+# Runner: experiments/cub_failure_analysis/run_failure_analysis.py --exp-dir experiments/skincon_failure_analysis
+# Binary, imbalanced task -> every score in the decomposition is AUROC (class 0 = positive);
+# output.json also carries balanced accuracy. Fit pool = full train split, corrupted-train
+# pools from experiments/cfm_features (tasks added 2026-10-07). Deployed models: xfamily config.
+
+dataset: skincon
+corruption_set: combined
+severities: [1, 2, 3, 4, 5]
+seed: 42
+
+output:
+  with_auc: true
+  n_boot: 1000
+
+probe:
+  metric: auroc
+  seeds: [0, 1, 2]
+  l2_grid: [1.0e-5, 1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1, 1.0]
+  max_iter: 500
+  severities: [1, 2, 3, 4, 5]

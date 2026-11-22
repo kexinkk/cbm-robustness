@@ -1,0 +1,36 @@
+# CUB failure analysis: output-robustness metrics + oracle-probe decomposition
+# (added 2026-10-03, RQ1).
+# # Deployed models + feature caches are resolved from
+# experiments/post_hoc_adaptation_xfamily/config.yaml (same heads RQ3 recovers).
+
+dataset: cub
+corruption_set: combined          # 4 Hendrycks + 6 sensor, fixed order
+severities: [1, 2, 3, 4, 5]
+seed: 42                          # bootstrap / bookkeeping; probes use probe.seeds
+
+output:
+  with_auc: true                  # macro OvR AUC on 200 classes (secondary for CUB)
+  n_boot: 1000
+
+probe:
+  seeds: [0, 1, 2]                # convex L-BFGS: seeds only set the init
+  l2_grid: [1.0e-5, 1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1, 1.0]   # widened 2026-10-03: z-probe hit 1e-2 edge
+  max_iter: 500
+  # Decomposition severities. Sev 3 trains on the seeded corrupted-train pools
+  # (hashseed-pinned, same pixels as RQ3); other severities fall back to the
+  # legacy unpinned pools (data/post_hoc_adaptation_xfamily/train_clip_emb) and
+  # are flagged per cell as `train_source: legacy_unpinned`.
+  severities: [1, 2, 3, 4, 5]     # all severities from 2026-10-03 (CUB pools exist for all 5)
+  # R1-4 linearity check (2026-10-25): 2-layer MLP probe, same protocol, 8 cells -> decomp_mlp.json
+  # (run_failure_analysis.py --part decomp --probe mlp). (wd, epochs, dropout) chosen on clean fit -> val, frozen.
+  # Grid v2 (2026-10-25): v1 (wd 1e-4..1e-1, epochs 50-200, no dropout) left the MLP below the linear probe on
+  # clean val (ImageNet -0.016, CUB -0.005; mlp_probe_grid_check.py); dropout 0.5 + wd 1 is the first setting above it.
+  mlp:
+    hidden: 1024
+    wd_grid: [1.0, 3.0]
+    epochs_grid: [20, 50]
+    dropout_grid: [0.2, 0.5]
+    lr: 1.0e-3
+    batch: 512
+    cells: [[gaussian_noise, 3], [gaussian_noise, 5], [motion_blur, 3], [motion_blur, 5],
+            [random_pixel_dropout, 3], [random_pixel_dropout, 5], [salt_and_pepper, 3], [salt_and_pepper, 5]]

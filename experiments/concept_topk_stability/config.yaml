@@ -1,0 +1,19 @@
+# RQ1 concept-level stability (added 2026-10-07).
+# Two top-5 Jaccards per image, clean vs corrupted, on the deployed model's head input
+# (standardized concept activations ã = (c - μ_clean) / σ_clean):
+#   activation   J(top5(ã_clean), top5(ã_corr))                      class-free (thesis ch3/ch4 Stage 2)
+#   contribution J(top5(W_y ⊙ ã_clean), top5(W_y ⊙ ã_corr)), y = true class (thesis ch7 / RQ3 jac_stab)
+#                binary heads: W_y - W_ȳ (margin; 2026-10-12)
+#   reference    same-class J between two clean images of class y (diagnose_contribution.py)
+# Population: full test set, images the deployed model classifies correctly on clean input.
+# Chance = E[J] of two independent uniform top-5 sets out of K (hypergeometric).
+# Deployed models + feature caches: experiments/post_hoc_adaptation_xfamily/config.yaml (via Family).
+
+corruption_set: combined
+severities: [1, 2, 3, 4, 5]
+topk: 5
+runs:                       # dataset -> list of family[:bank]
+  imagenet: [dcbm, lfcbm, pcbm, cfm, salfcbm]   # Broden-CAV dropped 2026-10-12
+  cub:      [dcbm, lfcbm, pcbm, cfm, slcbm, salfcbm]
+  skincon:  [dcbm, lfcbm, pcbm, cfm, slcbm, salfcbm]
+  derm7pt:  [dcbm, lfcbm, pcbm, cfm, slcbm, salfcbm]
