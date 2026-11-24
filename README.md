@@ -3,7 +3,7 @@
 Code, configurations, result files and figures of the master's thesis *Robustness of Concept
 Bottleneck Models under Image Corruptions*, University of Mannheim, 2026.
 
-Author: Kexin Zhang. Supervisors: Prof. Dr.-Ing. Margret Keuper, Mishal Fatima.
+Author: Kexin Zhang. Supervisors: Prof. Dr.-Ing. Margret Keuper, Katharina Prasse, Mishal Fatima.
 
 ![Pipeline](figures/pipeline.png)
 *The deployed pipeline shared by the six CBMs (thesis Figure 3.1). The upper row is built once on clean training data and frozen once deployed, so corruption enters only through the input image. The concept set defines the K concepts of the concept bottleneck layer, global or spatially grounded, which hands K activations to the standardized linear readout.*
