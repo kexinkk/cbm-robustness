@@ -1,18 +1,26 @@
-"""CUB analogue of the ImageNet two-panel figure (ch5_genericity_2panel_retrain.pdf):
+r"""CUB analogue of the ImageNet two-panel figure (ch5_genericity_2panel_retrain.pdf):
 top-1 clean (left) and corrupted sev-3 mean (right) against the pruning depth K/K_full for
 DCBM / LF-CBM / PCBM (attribute CAVs) under the family-recipe head retrain, 3 seeds,
 d_k solid, random dashed with min-max band over the three draws, deployed head dotted.
 Same layout, colours and x label as experiments/imagenet_pruned_bank_deployed_retrain/paper_figures.py
-::fig_genericity (x label r"pruning depth $K / K_{\mathrm{full}}$", identical string to paper_figures.py).
+::fig_genericity (x label r"Relative bank size $K / K_{\mathrm{full}}$", identical string to paper_figures.py).
 
 Reads results/cub/<fam>/runs/{dk,rand}<K>_seed<s>.json, full_seed<s>.json and deployed.json.
 Writes figures/cub_genericity_2panel_retrain.pdf by default; main(out=...) / --out writes elsewhere
 (the figure notebook writes figures/cub_genericity_2panel_retrain.pdf).
 Version 1, 2026-11-01.
-Version 2, 2026-11-06: x label "kept fraction" -> "pruning depth" (paper convention); out parameter.
-Version 3, 2026-11-06: legend "deployed full bank" -> "deployed full set" (paper term "concept set"); nothing else changes.
-Version 4, 2026-11-08: optional --extra (add CFM / SALF-CBM / SL-CBM, colours = FAMCOL of the figure notebook) and
+Version 2, 2026-11-06: x label "kept fraction" -> "pruning depth" (thesis convention); out parameter.
+Version 3, 2026-11-06: legend "deployed full bank" -> "deployed full set" (thesis term "concept set"); nothing else changes.
+Version 4, 2026-11-08: optional --extra (add CFM / SALF-CBM / SL-CBM, colours = FAMCOL of the thesis notebook) and
 --dkn (draw those models with the normalized ranking d~_k, arms dkn<K>); --ystep sets the tick step (default 0.05).
+Version 6, 2026-11-23: --disjoint draws the robust curve from the disjoint-pool arms dkd<K> (dknd<K> for --dkn
+models), the default d_k of the thesis.
+Version 5, 2026-11-21: --dkn models are labelled by name only (no ", robust (d~_k)" suffix); the caption
+footnote carries the ranking. Nothing else changes.
+Version 7, 2026-11-24: y axis in percent. Nothing else changes.
+Version 8, 2026-11-25: axis titles "Relative bank size $K / K_{\mathrm{full}}$" (was "pruning depth ...") and "Top-1 accuracy"
+percent=False / --no-percent keeps the fraction axis of the workshop file
+(cub_genericity_2panel_retrain_pcbmdkn_dkd.pdf, written before version 7). Nothing else changes.
 Without the flags the figure and the printout are unchanged. The extended run also prints d_k - random and
 d_k - deployed (corrupted sev-3, pp, seed mean, pruned K only) per model.
 If the shared span would push a panel below 0, that panel runs from 0 (same span); more than three models -> two-column model legend.
@@ -115,9 +123,9 @@ def same_span(axes_vals, step):
         ax.set_ylim(lo, hi); ax.set_yticks(np.round(np.arange(lo, hi + step / 2, step), 3))
 
 
-def main(out: Path = OUT, extra=(), dkn=(), ystep=0.05, ylim_clean=None, ylim_corr=None, only=()):
+def main(out: Path = OUT, extra=(), dkn=(), ystep=0.05, ylim_clean=None, ylim_corr=None, only=(), disjoint=False, percent=True):
     """Version 5, 2026-11-08: ylim_clean / ylim_corr = (lo, hi) fix the panel ranges (ticks at ystep); default None keeps same_span.
-    only = subset of model keys to draw ; default all."""
+    only = subset of model keys to draw; default all."""
     fams = {**FAMS, **{f: EXTRA_FAMS[f] for f in extra}}
     if only:
         assert set(only) <= set(fams), (only, list(fams)); fams = {f: fams[f] for f in only}
@@ -126,7 +134,7 @@ def main(out: Path = OUT, extra=(), dkn=(), ystep=0.05, ylim_clean=None, ylim_co
         fig, (axc, axk) = plt.subplots(1, 2, figsize=(7.0, 3.0))
         vc, vk = [], []
         for fam, name in fams.items():
-            d = runs_long(fam, "dkn" if fam in dkn else "dk")
+            d = runs_long(fam, ("dknd" if fam in dkn else "dkd") if disjoint else ("dkn" if fam in dkn else "dk"))
             dk, rd = series(d, "dk"), series(d, "rand")
             x, xr = dk.index / KFULL[fam], rd.index / KFULL[fam]
             col = COLOR[fam]
@@ -153,11 +161,12 @@ def main(out: Path = OUT, extra=(), dkn=(), ystep=0.05, ylim_clean=None, ylim_co
         else:
             same_span([(axk, vk), (axc, vc)], ystep)
         for ax, ttl in ((axc, "Clean"), (axk, "Corrupted (sev-3 mean)")):
-            ax.set_title(ttl); ax.set_xlabel(r"pruning depth $K / K_{\mathrm{full}}$")
-            ax.set_ylabel("top-1 accuracy"); ax.set_xlim(0.0, 1.03)
+            ax.set_title(ttl); ax.set_xlabel(r"Relative bank size $K / K_{\mathrm{full}}$")   # v8 axis titles
+            ax.set_ylabel(r"Top-1 accuracy (\%)" if percent else "Top-1 accuracy"); ax.set_xlim(0.0, 1.03)
+            if percent: ax.yaxis.set_major_formatter(mpl.ticker.FuncFormatter(lambda v, _: f"${100 * v:g}$"))   # v7 percent axis
             ax.set_xticks([0.2, 0.4, 0.6, 0.8, 1.0]); ax.grid(True, alpha=0.25, lw=0.5)
         fam_h = [Line2D([0], [0], color=COLOR[f], lw=1.6,
-                        label=(n + r", robust ($\tilde d_k$)") if f in dkn else n) for f, n in fams.items()]
+                        label=n) for f, n in fams.items()]  # v5: name only; the caption footnote carries the ranking
         arm_h = [Line2D([0], [0], color="0.3", lw=1.6, ls="-", label=r"robust ($d_k$)"),
                  Line2D([0], [0], color="0.3", lw=1.0, ls="--", label="random"),
                  Line2D([0], [0], color="0.3", lw=1.1, ls=":", label="deployed full set")]
@@ -180,5 +189,7 @@ if __name__ == "__main__":
     ap.add_argument("--ylim-clean", nargs=2, type=float, default=None, metavar=("LO", "HI"), help="fixed y range of the clean panel (with --ylim-corr)")
     ap.add_argument("--ylim-corr", nargs=2, type=float, default=None, metavar=("LO", "HI"), help="fixed y range of the corrupted panel (with --ylim-clean)")
     ap.add_argument("--only", nargs="*", default=[], help="draw only these model keys (dcbm lfcbm pcbm cfm salfcbm slcbm), in this order")
+    ap.add_argument("--disjoint", action="store_true", help="v6: robust curve = disjoint-pool arms dkd<K> / dknd<K>")
+    ap.add_argument("--no-percent", action="store_true", help="v8: fraction y axis (the workshop file); default percent")
     a = ap.parse_args()
-    main(a.out, tuple(a.extra), tuple(a.dkn), a.ystep, a.ylim_clean, a.ylim_corr, tuple(a.only))
+    main(a.out, tuple(a.extra), tuple(a.dkn), a.ystep, a.ylim_clean, a.ylim_corr, tuple(a.only), a.disjoint, not a.no_percent)

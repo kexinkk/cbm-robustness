@@ -134,7 +134,7 @@ def keep_ids(ds, fam, arm, seed, K_full):
 
 
 def all_cells(ds, fam):
-    fc = CFG["loaders"][ds]["families"][fam]
+    fc = CFG["datasets"][ds]["families"][fam]
     cells = [("full", s) for s in CFG["seeds"]]
     for K in fc["ks"]:
         for a in ("dk", "dkd", "rand"):
@@ -260,7 +260,7 @@ def run_cell(ds, fam, arm, seed, F, data):
     if js.exists():
         return
     t = time.time()
-    fc = CFG["loaders"][ds]["families"][fam]
+    fc = CFG["datasets"][ds]["families"][fam]
     K_full = int(F.art["proj_mean"].shape[-1])
     assert K_full == fc["K_full"], (K_full, fc["K_full"])
     keep = keep_ids(ds, fam, arm, seed, K_full)

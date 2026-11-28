@@ -52,8 +52,8 @@ def local(ds, fam):
         r = json.loads(p.read_text())
         runs[(r["arm"], r["seed"])] = {"clean": r["cells"]["clean"], **{k: r["cells"][k] for k in S3},
                                        "K": r["K"], "correct": unpack(np.load(p.with_suffix("").as_posix() + ".correct.npz"))}
-    if ds == "cub" and fam in C3["loaders"]["cub"]["families"]:
-        fc = C3["loaders"]["cub"]["families"][fam]
+    if ds == "cub" and fam in C3["datasets"]["cub"]["families"]:
+        fc = C3["datasets"]["cub"]["families"][fam]
         # 2026-11-20: + ks_dense K whose dkd + ten LOCO arms exist for all seeds (CUB LF-CBM K*=206);
         # dense K with dk/rand only stay out, so the other families' rows are unchanged.
         full = lambda a: all((a, s) in runs for s in SEEDS)  # noqa: E731
@@ -62,7 +62,7 @@ def local(ds, fam):
         loco_ks = ks
     else:
         meta = json.loads((o / "dk_meta.json").read_text())
-        K_full, ks = meta["n_live"], C6["loaders"][ds]["families"][fam]["ks"]
+        K_full, ks = meta["n_live"], C6["datasets"][ds]["families"][fam]["ks"]
         loco_ks = ks[-C6["loco_ks"]:]
     return {"runs": runs, "dep": dep, "K_full": K_full, "ks": ks, "loco_ks": loco_ks}
 
@@ -118,7 +118,7 @@ def gate_row(ds, fam, D):
     full = {s: 100 * D["runs"][("full", s)]["clean"] for s in SEEDS if ("full", s) in D["runs"]}
     if not full:
         return None
-    ds_seed = DEP_SEED.get((ds, fam), C6["loaders"].get(ds, {}).get("families", {}).get(fam, {}).get("deployed_seed"))
+    ds_seed = DEP_SEED.get((ds, fam), C6["datasets"].get(ds, {}).get("families", {}).get(fam, {}).get("deployed_seed"))
     if ds == "imagenet" and fam == "dcbm":
         ds_seed = None
     same = full.get(ds_seed) if ds_seed is not None else None

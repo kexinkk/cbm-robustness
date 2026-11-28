@@ -116,8 +116,9 @@ def retrain(F, fam, arm, data) -> Path:
     rec_js = json.loads((R.out_dir(DS, fam) / "runs" / f"{arm}_seed{SEED}.json").read_text())
     keep = torch.as_tensor(rec_js["keep_ids"]).long()
     K_full = int(F.art["proj_mean"].shape[-1])
-    assert keep.tolist() == R.keep_ids(DS, fam, arm, SEED, K_full).tolist(), "keep_ids != run.py ranking"
-    rec = R.CFG["loaders"][DS]["families"][fam]["recipe"]
+    if not arm.startswith("dkn"):                           # v3: dkn / dknd arms come from run_dkn.py (keep_ids of the record are authoritative)
+        assert keep.tolist() == R.keep_ids(DS, fam, arm, SEED, K_full).tolist(), "keep_ids != run.py ranking"
+    rec = R.CFG["datasets"][DS]["families"][fam]["recipe"]
     assert rec == rec_js["recipe"], (rec, rec_js["recipe"])
     t = time.time()
     if rec["kind"] == "adam_l1":
@@ -184,8 +185,9 @@ def imagenet_head(F, fam, arm, _data=None):
         sd = torch.as_tensor(h["scaler"].scale_, dtype=torch.float32)
         art = R.sliced_art(F.art, keep)                     # softmax over the kept centroids (run.py::_acts)
         acts = lambda z: (F.core.raw_acts_from_emb(z.float(), art) - mu) / sd
-        rows = [json.loads(line) for line in
-                (EXP / "imagenet_pruned_bank_deployed_retrain" / "eval_results.jsonl").read_text().splitlines()]
+        rows = [json.loads(line) for f in ("eval_results.jsonl", "eval_results_vast.jsonl")   # v3: Vast fills too
+                if (EXP / "imagenet_pruned_bank_deployed_retrain" / f).exists()
+                for line in (EXP / "imagenet_pruned_bank_deployed_retrain" / f).read_text().splitlines()]
         [rec] = [r["clean"] for r in rows if r["arm"] == arm and r["seed"] == SEED]
         meta = {"standardization": "sklearn StandardScaler of the retrain run (softmax over the K kept centroids)",
                 "config": h.get("config"), "train_context": h.get("context")}
@@ -359,7 +361,10 @@ def run_deployed(fam, Fdep, ks, force):
 
 @torch.no_grad()
 def run_model(fam, K, arm, Fdep, data, ks, force):
-    tag = f"K{K}_seed{SEED}" if arm.startswith("dk") else f"randK{K}_seed{SEED}"
+    if arm.startswith(("dkd", "dkn")):                       # v3 (2026-11-24): train-pool / relative-shift arms keep their arm name
+        tag = f"{arm}_seed{SEED}"
+    else:
+        tag = f"K{K}_seed{SEED}" if arm.startswith("dk") else f"randK{K}_seed{SEED}"
     outs = {k: out_path(fam, tag, k, ks) for k in ks}
     if all(p.exists() for p in outs.values()) and not force:
         print(f"[skip] {fam} {arm}")
@@ -419,8 +424,10 @@ def main():
     if DS == "imagenet":                                    # deployed reference first, once per family
         todo = [t for f, K in MODELS[DS] for t in [(f, None, "deployed"), (f, K, f"dk{K}"), (f, K, f"rand{K}")]]
         todo = [t for n, t in enumerate(todo) if t not in todo[:n]]   # one deployed entry per family
-    if a.only:
-        todo = [t for t in todo if f"{t[0]}:{t[2]}" in a.only]
+    if a.only:                                              # v3: any fam:arm, not only the MODELS grid (dkd / dknd arms)
+        import re as _re
+        todo = [(f, (None if arm == "deployed" else int(_re.sub(r"\D", "", arm))), arm)
+                for f, arm in (o.split(":", 1) for o in a.only)]
     cache = {}
     for fam, K, arm in todo:
         if fam not in cache:

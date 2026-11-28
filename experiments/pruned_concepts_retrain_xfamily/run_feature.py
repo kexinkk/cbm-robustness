@@ -50,7 +50,7 @@ CORRS, SEVS, SEV = CFG["corruptions"], CFG["severities"], CFG["headline_severity
 
 
 def fc(ds, fam):
-    return CFG["loaders"][ds]["families"][fam]
+    return CFG["datasets"][ds]["families"][fam]
 
 
 def out_dir(ds, fam) -> Path:
@@ -522,7 +522,7 @@ if __name__ == "__main__":
     p.add_argument("--shard", type=int, default=int(os.environ.get("SHARD_ID", 0)))
     p.add_argument("--nshards", type=int, default=int(os.environ.get("SHARD_COUNT", 1)))
     a = p.parse_args()
-    fams = a.family or list(CFG["loaders"][a.ds]["families"])
+    fams = a.family or list(CFG["datasets"][a.ds]["families"])
     if a.phase == "dk":
         for f in fams:
             phase_dk(a.ds, f)

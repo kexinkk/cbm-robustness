@@ -21,7 +21,7 @@ import torch
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parents[1] / "src"), str(HERE)]
 import figures as FG  # noqa: E402
-from exp_common import results_registry as R  # noqa: E402
+from common import results_registry as R  # noqa: E402
 from attribution import localization as L  # noqa: E402
 
 DS, SEVS = "cub", (3, 5)

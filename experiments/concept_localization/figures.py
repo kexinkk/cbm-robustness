@@ -30,7 +30,7 @@ def gt(ds: str) -> dict | None:
 
 
 def families(ds: str) -> list[str]:
-    return C.CFG["loaders"][ds]["families"]
+    return C.CFG["datasets"][ds]["families"]
 
 
 def pairs(ds: str) -> list[str]:

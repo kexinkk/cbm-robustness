@@ -377,8 +377,3 @@ def intervention(ds: str, fam: str) -> dict | None:
     """GT concept intervention under corruption (R1-3, run_concept_intervention.py): cells[cell] =
     {stock, weight: [score per m], random: [...]}, m in `m` (weight order = by clean head weight)."""
     return loadj(fa_dir(ds) / fam / "intervention.json")
-
-
-def ddi_scores() -> dict | None:
-    """DDI natural-shift cell for the SkinCon models (experiments/ddi_natural_shift/score.py, R3-4)."""
-    return loadj(EXP.parent / "data" / "ddi_natural_shift" / "scores.json")

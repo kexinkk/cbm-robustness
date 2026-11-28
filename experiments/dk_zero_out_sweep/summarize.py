@@ -42,7 +42,7 @@ def repro_cub(df, fam):
     rows.append({"ref": "deployed.json", "arm": "full", "seed": 0, "K": K_full, "clean_ref": dep["cells"]["clean"],
                  "clean": r.clean, "sev3_ref": dep["corrupt_by_sev"][str(HS)], "sev3": r.corrupt_sev3,
                  "max_abs_diff_50cells": d})
-    for K in CFG["loaders"]["cub"]["families"][fam]["check_ks"]:
+    for K in CFG["datasets"]["cub"]["families"][fam]["check_ks"]:
         for arm, seeds in (("dk", [0]), ("rand", CFG["seeds_rand"])):
             for s in seeds:
                 p = REPO / ref[fam].format(arm=f"{arm}{K}", seed=s)
@@ -188,7 +188,7 @@ def main():
                "argmax sev-3 K | gain / clean Δ | parity window |", "|" + "---|" * 11]
     blocks = []
     for ds in ("cub", "imagenet"):
-        for fam in CFG["loaders"][ds]["families"]:
+        for fam in CFG["datasets"][ds]["families"]:
             csv = RES / f"{ds}_{fam}_zero_out_sweep.csv"
             if not csv.exists():
                 print(f"[summ] missing {csv.name}")

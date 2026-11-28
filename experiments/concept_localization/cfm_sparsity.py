@@ -156,10 +156,10 @@ def main() -> None:
     lsum = json.loads((HERE / "ch6_loss_summary.json").read_text())
     res = {"meta": {"written": "2026-11-11", "script": "experiments/concept_localization/cfm_sparsity.py",
                     "rules": "see script docstring", "severity_value": "mean over the ten corruptions"},
-           "loaders": {}}
+           "datasets": {}}
     for ds in DATASETS:
         r = run_dataset(ds, cells)
-        an = lsum["loaders"][LG_KEY[ds]]["cfm"]["sauc_part_anchored"]
+        an = lsum["datasets"][LG_KEY[ds]]["cfm"]["sauc_part_anchored"]
         r["L_G_part_anchored"] = {"source": an["source"], "clean": an["clean"], "L_G": an["L_G"], "delta": an["delta"]}
         if len(r["per_severity_mean"]) == len(SEVS):
             lg = [an["L_G"][str(s)] for s in SEVS]
@@ -173,7 +173,7 @@ def main() -> None:
             r["zero_share_rise"] = {str(s): r["per_severity_mean"][str(s)]["concept"]["zero_share"] - z0 for s in SEVS}
             a0 = r["clean"]["concept"]["allzero_share"]
             r["allzero_share_rise"] = {str(s): r["per_severity_mean"][str(s)]["concept"]["allzero_share"] - a0 for s in SEVS}
-        res["loaders"][ds] = r
+        res["datasets"][ds] = r
     res["contrast_lfcbm_cub"] = lfcbm_contrast(cells)
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -189,7 +189,7 @@ def main() -> None:
     names = {"cub": "CUB (1,000)", "imagenet": "ImageNet (1,000 pool)", "partimagenet": "PartImageNet (3,477)"}
     hdr = ["dataset", "level", "quantity", "clean"] + [f"s{s}" for s in SEVS]
     rows = []
-    for ds, r in res["loaders"].items():
+    for ds, r in res["datasets"].items():
         ps = r["per_severity_mean"]
         for lvl, k, lab in (("concept", "zero_share", "zero share"), ("concept", "allzero_share", "all-zero share"),
                             ("concept", "mass_retained", "mass retained (median)"),
@@ -213,13 +213,13 @@ def main() -> None:
     L += ["", "## Spearman rho over the five severities vs $L_G$ part", "", "| dataset | " +
           " | ".join(["concept zero share", "concept all-zero share", "concept mass retained", "class zero share"]) + " |",
           "|---|---|---|---|---|"]
-    for ds, r in res["loaders"].items():
+    for ds, r in res["datasets"].items():
         rho = r.get("spearman_vs_L_G_part", {})
         L.append(f"| {names[ds]} | " + " | ".join(f3(rho.get(k)) for k in
                  ("concept.zero_share", "concept.allzero_share", "concept.mass_retained", "class.zero_share")) + " |")
     L += ["", "## Rise of the concept zero share over clean (points)", "",
           "| dataset | " + " | ".join(f"s{s}" for s in SEVS) + " |", "|---|" + "---|" * len(SEVS)]
-    for ds, r in res["loaders"].items():
+    for ds, r in res["datasets"].items():
         if "zero_share_rise" in r:
             L.append(f"| {names[ds]} | " + " | ".join(f3(r["zero_share_rise"][str(s)]) for s in SEVS) + " |")
     (out / "cfm_sparsity_summary.md").write_text("\n".join(L) + "\n")

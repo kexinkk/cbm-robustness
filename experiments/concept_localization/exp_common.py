@@ -126,7 +126,7 @@ def save_v2(dst: Path, r: dict, ids, y, sel_con, sel_act, gate, model_dir) -> No
 
 # ---------------------------------------------------------------------------- E12 PartImageNet (2026-11-08)
 def ds_cfg(ds: str) -> dict:
-    return CFG["loaders"][ds]
+    return CFG["datasets"][ds]
 
 
 def model_ds(ds: str) -> str:

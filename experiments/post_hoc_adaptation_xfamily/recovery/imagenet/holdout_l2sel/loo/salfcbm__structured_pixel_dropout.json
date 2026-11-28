@@ -1,0 +1,191 @@
+{
+  "dataset": "imagenet",
+  "family": "salfcbm",
+  "bank": "clip_vitb16/seed2_cc-1_bimage_interp-none",
+  "K": 4751,
+  "fit_severity": 3,
+  "n_fit_pool": 450000,
+  "fit_corruptions": [
+    "motion_blur",
+    "gaussian_noise",
+    "jpeg_compression",
+    "fog",
+    "random_pixel_dropout",
+    "salt_and_pepper",
+    "sparse_random_occlusion",
+    "patch_masking",
+    "row_column_dropout"
+  ],
+  "eval_corruptions": [
+    "structured_pixel_dropout"
+  ],
+  "eval_population": "full",
+  "n_eval_per_cell": 50000,
+  "n_test_clean": 50000,
+  "severities": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "n_corruptions": 1,
+  "run_config": {
+    "model_dir": "experiments/imagenet_salfcbm/clip_vitb16/seed2_cc-1_bimage_interp-none",
+    "fit_opt": "lbfgs",
+    "refit_anchor": 1.0,
+    "anchor_sum": false,
+    "fit_dtype": "float32",
+    "refit_epochs": 800,
+    "cr_l2_rel": 0.001,
+    "lpr_l2_reg": 0.001,
+    "tag": "__structured_pixel_dropout",
+    "extra_methods": null,
+    "lpr_val_frac": 0.0,
+    "lpr_en": "1e-4,0.99",
+    "cr_clean_weight": 1.0,
+    "train_cell_root": "data/cfm_features/{ds}/train_cells/openai_z"
+  },
+  "val_heldout": null,
+  "methods": {
+    "b0": {
+      "sev1": 0.696,
+      "sev2": 0.6707,
+      "sev3": 0.6374,
+      "sev4": 0.5642,
+      "sev5": 0.4922
+    },
+    "restd": {
+      "sev1": 0.7066,
+      "sev2": 0.6887,
+      "sev3": 0.6599,
+      "sev4": 0.6073,
+      "sev5": 0.5494
+    },
+    "cr": {
+      "sev1": 0.7073,
+      "sev2": 0.6893,
+      "sev3": 0.6595,
+      "sev4": 0.6077,
+      "sev5": 0.5453
+    },
+    "lpr": {
+      "sev1": 0.6785,
+      "sev2": 0.6627,
+      "sev3": 0.6399,
+      "sev4": 0.5928,
+      "sev5": 0.537
+    }
+  },
+  "clean": {
+    "b0": 0.7498,
+    "restd": 0.7501,
+    "cr": 0.7451,
+    "lpr": 0.7149
+  },
+  "per_cell": {
+    "b0": {
+      "structured_pixel_dropout_s1": 0.696,
+      "structured_pixel_dropout_s2": 0.6707,
+      "structured_pixel_dropout_s3": 0.6374,
+      "structured_pixel_dropout_s4": 0.5642,
+      "structured_pixel_dropout_s5": 0.4922
+    },
+    "restd": {
+      "structured_pixel_dropout_s1": 0.7066,
+      "structured_pixel_dropout_s2": 0.6887,
+      "structured_pixel_dropout_s3": 0.6599,
+      "structured_pixel_dropout_s4": 0.6073,
+      "structured_pixel_dropout_s5": 0.5494
+    },
+    "cr": {
+      "structured_pixel_dropout_s1": 0.7073,
+      "structured_pixel_dropout_s2": 0.6893,
+      "structured_pixel_dropout_s3": 0.6595,
+      "structured_pixel_dropout_s4": 0.6077,
+      "structured_pixel_dropout_s5": 0.5453
+    },
+    "lpr": {
+      "structured_pixel_dropout_s1": 0.6785,
+      "structured_pixel_dropout_s2": 0.6627,
+      "structured_pixel_dropout_s3": 0.6399,
+      "structured_pixel_dropout_s4": 0.5928,
+      "structured_pixel_dropout_s5": 0.537
+    }
+  },
+  "ci95": {
+    "b0": {
+      "mean_corrupted": [
+        0.6085,
+        0.6159
+      ],
+      "delta_vs_stock": [
+        0.0,
+        0.0
+      ],
+      "clean": [
+        0.7461,
+        0.7535
+      ],
+      "clean_cost": [
+        0.0,
+        0.0
+      ]
+    },
+    "restd": {
+      "mean_corrupted": [
+        0.6388,
+        0.646
+      ],
+      "delta_vs_stock": [
+        0.0286,
+        0.0319
+      ],
+      "clean": [
+        0.7463,
+        0.7539
+      ],
+      "clean_cost": [
+        -0.0004,
+        0.001
+      ]
+    },
+    "cr": {
+      "mean_corrupted": [
+        0.6382,
+        0.6455
+      ],
+      "delta_vs_stock": [
+        0.0282,
+        0.0315
+      ],
+      "clean": [
+        0.7414,
+        0.7491
+      ],
+      "clean_cost": [
+        -0.0066,
+        -0.0028
+      ]
+    },
+    "lpr": {
+      "mean_corrupted": [
+        0.6185,
+        0.6261
+      ],
+      "delta_vs_stock": [
+        0.0073,
+        0.0126
+      ],
+      "clean": [
+        0.7112,
+        0.7188
+      ],
+      "clean_cost": [
+        -0.0382,
+        -0.0319
+      ]
+    }
+  },
+  "ci95_spec": "bootstrap over test images, 1000 draws, seed 0, same draw for all methods"
+}

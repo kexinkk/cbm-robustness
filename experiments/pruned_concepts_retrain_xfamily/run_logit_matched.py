@@ -60,7 +60,7 @@ class Ctx:
         self.F.test_cell = functools.lru_cache(maxsize=None)(self.F.test_cell)
         self.data = R.load_data(self.F)
         self.K_full = int(self.F.art["proj_mean"].shape[-1])
-        assert self.K_full == R.CFG["loaders"][DS]["families"][FAM]["K_full"]
+        assert self.K_full == R.CFG["datasets"][DS]["families"][FAM]["K_full"]
         with torch.no_grad():
             self.L_tr = self.F.logits(self.data["train"][1]).double()     # deployed logits = targets
             self.L_va = self.F.logits(self.data["val"][1]).double()
@@ -133,7 +133,7 @@ def zero_head(ctx: Ctx, keep):
 
 # ------------------------------------------------------------------ cells
 def cells():
-    ks = R.CFG["loaders"][DS]["families"][FAM]["ks"]
+    ks = R.CFG["datasets"][DS]["families"][FAM]["ks"]
     out = []
     for v in ("A", "B", "zero"):
         out.append((v, "full", 0))

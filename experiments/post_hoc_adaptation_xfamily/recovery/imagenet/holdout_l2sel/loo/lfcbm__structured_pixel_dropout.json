@@ -1,0 +1,191 @@
+{
+  "dataset": "imagenet",
+  "family": "lfcbm",
+  "bank": "model_seed0",
+  "K": 4589,
+  "fit_severity": 3,
+  "n_fit_pool": 450000,
+  "fit_corruptions": [
+    "motion_blur",
+    "gaussian_noise",
+    "jpeg_compression",
+    "fog",
+    "random_pixel_dropout",
+    "salt_and_pepper",
+    "sparse_random_occlusion",
+    "patch_masking",
+    "row_column_dropout"
+  ],
+  "eval_corruptions": [
+    "structured_pixel_dropout"
+  ],
+  "eval_population": "full",
+  "n_eval_per_cell": 50000,
+  "n_test_clean": 50000,
+  "severities": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "n_corruptions": 1,
+  "run_config": {
+    "model_dir": "experiments/imagenet_lfcbm_genericity/model_seed0",
+    "fit_opt": "lbfgs",
+    "refit_anchor": 1.0,
+    "anchor_sum": false,
+    "fit_dtype": "float32",
+    "refit_epochs": 800,
+    "cr_l2_rel": 0.001,
+    "lpr_l2_reg": 0.001,
+    "tag": "__structured_pixel_dropout",
+    "extra_methods": null,
+    "lpr_val_frac": 0.0,
+    "lpr_en": "1e-4,0.99",
+    "cr_clean_weight": 1.0,
+    "train_cell_root": "data/cfm_features/{ds}/train_cells/openai_z"
+  },
+  "val_heldout": null,
+  "methods": {
+    "b0": {
+      "sev1": 0.6935,
+      "sev2": 0.6662,
+      "sev3": 0.6318,
+      "sev4": 0.5551,
+      "sev5": 0.478
+    },
+    "restd": {
+      "sev1": 0.7057,
+      "sev2": 0.6865,
+      "sev3": 0.6573,
+      "sev4": 0.6042,
+      "sev5": 0.5467
+    },
+    "cr": {
+      "sev1": 0.7031,
+      "sev2": 0.6854,
+      "sev3": 0.6545,
+      "sev4": 0.6012,
+      "sev5": 0.5389
+    },
+    "lpr": {
+      "sev1": 0.6799,
+      "sev2": 0.6637,
+      "sev3": 0.6402,
+      "sev4": 0.5911,
+      "sev5": 0.5324
+    }
+  },
+  "clean": {
+    "b0": 0.7548,
+    "restd": 0.7549,
+    "cr": 0.7459,
+    "lpr": 0.7186
+  },
+  "per_cell": {
+    "b0": {
+      "structured_pixel_dropout_s1": 0.6935,
+      "structured_pixel_dropout_s2": 0.6662,
+      "structured_pixel_dropout_s3": 0.6318,
+      "structured_pixel_dropout_s4": 0.5551,
+      "structured_pixel_dropout_s5": 0.478
+    },
+    "restd": {
+      "structured_pixel_dropout_s1": 0.7057,
+      "structured_pixel_dropout_s2": 0.6865,
+      "structured_pixel_dropout_s3": 0.6573,
+      "structured_pixel_dropout_s4": 0.6042,
+      "structured_pixel_dropout_s5": 0.5467
+    },
+    "cr": {
+      "structured_pixel_dropout_s1": 0.7031,
+      "structured_pixel_dropout_s2": 0.6854,
+      "structured_pixel_dropout_s3": 0.6545,
+      "structured_pixel_dropout_s4": 0.6012,
+      "structured_pixel_dropout_s5": 0.5389
+    },
+    "lpr": {
+      "structured_pixel_dropout_s1": 0.6799,
+      "structured_pixel_dropout_s2": 0.6637,
+      "structured_pixel_dropout_s3": 0.6402,
+      "structured_pixel_dropout_s4": 0.5911,
+      "structured_pixel_dropout_s5": 0.5324
+    }
+  },
+  "ci95": {
+    "b0": {
+      "mean_corrupted": [
+        0.6015,
+        0.6083
+      ],
+      "delta_vs_stock": [
+        0.0,
+        0.0
+      ],
+      "clean": [
+        0.7509,
+        0.7586
+      ],
+      "clean_cost": [
+        0.0,
+        0.0
+      ]
+    },
+    "restd": {
+      "mean_corrupted": [
+        0.6365,
+        0.6435
+      ],
+      "delta_vs_stock": [
+        0.0334,
+        0.0369
+      ],
+      "clean": [
+        0.7512,
+        0.7586
+      ],
+      "clean_cost": [
+        -0.0005,
+        0.0008
+      ]
+    },
+    "cr": {
+      "mean_corrupted": [
+        0.6331,
+        0.6399
+      ],
+      "delta_vs_stock": [
+        0.0299,
+        0.0335
+      ],
+      "clean": [
+        0.742,
+        0.7496
+      ],
+      "clean_cost": [
+        -0.0108,
+        -0.0068
+      ]
+    },
+    "lpr": {
+      "mean_corrupted": [
+        0.6179,
+        0.6249
+      ],
+      "delta_vs_stock": [
+        0.0139,
+        0.0193
+      ],
+      "clean": [
+        0.7146,
+        0.7225
+      ],
+      "clean_cost": [
+        -0.0394,
+        -0.0329
+      ]
+    }
+  },
+  "ci95_spec": "bootstrap over test images, 1000 draws, seed 0, same draw for all methods"
+}

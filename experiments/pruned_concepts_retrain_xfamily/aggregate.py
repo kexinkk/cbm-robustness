@@ -74,7 +74,7 @@ def boot_ci(diff_per_image: np.ndarray, n=2000, seed=0):
 
 
 def cub_family(ds, fam):
-    fc = CFG["loaders"][ds]["families"][fam]
+    fc = CFG["datasets"][ds]["families"][fam]
     runs, dep = load_runs(ds, fam), load_deployed(ds, fam)
     if not runs:
         return None
@@ -161,7 +161,7 @@ def main():
     aggregate_imagenet.main()
     imn = json.loads((HERE / "results/imagenet/loco_transfer_summary.json").read_text())
     G, O, T, TR, RK = [], [], [], [], {}
-    for fam in CFG["loaders"]["cub"]["families"]:
+    for fam in CFG["datasets"]["cub"]["families"]:
         try:
             res = cub_family("cub", fam)
         except FileNotFoundError as e:

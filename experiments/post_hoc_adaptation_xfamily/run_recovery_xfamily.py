@@ -402,7 +402,7 @@ def _run_explain(cfg, ds, fds, fam, bank, K, core, art, corrs, method_spec, args
     ev = cfg["eval"]
     sevs = tuple(ev.get("severities", (1, 3, 5)))
     population = args.explain_population or ev.get("population", "full")
-    _, X_te, row_te, y_te = _clean_z(core, fds, cfg["loaders"][ds]["eval_split"])
+    _, X_te, row_te, y_te = _clean_z(core, fds, cfg["datasets"][ds]["eval_split"])
     W_g, b_g = art["W_g"], art["b_g"]
     keys = ("adapt_cost", "corr_stability", "jaccard5", "jac_cost", "jac_stab", "phi_spear")
     CH = 8192                                                    # row chunk for the rank metric
@@ -522,15 +522,14 @@ def main() -> None:
     ap.add_argument("--mode", default="accuracy",
                     choices=("accuracy", "explain", "fit") + CH7_MODES,
                     help="accuracy = full-test acc grid; explain = two-axis v3 explanation metric; "
-                         "fit = fit the adapters and save them to recovery/<ds>/adapters/<fam>.pt (2026-10-25, "
-                         "used by experiments/ddi_natural_shift/score_adapters.py); "
+                         "fit = fit the adapters and save them to recovery/<ds>/adapters/<fam>.pt; "
                          "exploss / restd_mixed / moments / translation = Ch 7 packages A-D "
                          "(ch7_diagnostics.py, 2026-11-09; restd_refit excluded from their outputs)")
     ap.add_argument("--adapters", default=None,
                     help="load the fitted adapters (W_r, lpr, cr_lpr) from this .pt instead of fitting; "
                          "'saved' = recovery/<ds>/adapters/<fam>.pt (2026-11-09, Ch 7 Package A)")
     ap.add_argument("--n-boot", type=int, default=1000, help="bootstrap draws for the top-1 CI (accuracy mode)")
-    # --- Ch 7 LPR / CR controls (2026-11-22, reviewer items; dev_docs/migration_2026-11-22_vast_lpr_control.md) ---
+    # --- Ch 7 LPR / CR controls (2026-11-22; queue in scripts/lpr_controls/) ---
     ap.add_argument("--lpr-l2", type=float, default=None,
                     help="override config lpr_l2_reg (absolute L2 of LPR / CR+LPR / ReStd-refit): the lambda sweep")
     ap.add_argument("--lpr-val-frac", type=float, default=0.0,
@@ -689,7 +688,7 @@ def _fit_adapters(args, cfg, rc, ds, fds, fam, core, art, K, fit_ids, y_fit, n_c
     2026-11-22 (Ch 7 controls): optional stratified hold-out of the fit ids (--lpr-val-frac; with 0 the
     masks are all-True and every number is unchanged) and the control methods of --extra-methods,
     returned as the 8th value {name: (acts_kind, W, b, M)}."""
-    _, ztr_all, row_tr, _ = _clean_z(core, fds, cfg["loaders"][ds]["fit_split"])
+    _, ztr_all, row_tr, _ = _clean_z(core, fds, cfg["datasets"][ds]["fit_split"])
     ztr = ztr_all[[row_tr[i] for i in fit_ids]].to(device)
     a_cl_tr = core.std_acts_from_emb(ztr, art).cpu()                 # (N,K) clean anchor
     n_classes = int(y_fit.max().item()) + 1
@@ -831,7 +830,7 @@ def _eval_modes(args, cfg, ds, fds, fam, bank, K, core, art, corrs, eval_corrs, 
                 out[m] = d
         return out
 
-    _, X_te, row_te, y_te_all = _clean_z(core, fds, cfg["loaders"][ds]["eval_split"])
+    _, X_te, row_te, y_te_all = _clean_z(core, fds, cfg["datasets"][ds]["eval_split"])
     hits: dict = {}                         # per method: Σ_cells correct, per clean-test row
     clean_hit = {}
     with torch.no_grad():

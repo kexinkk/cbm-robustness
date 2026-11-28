@@ -2,14 +2,14 @@
 """Pick lambda per family from the sweep: argmax of the held-out CORRUPTED validation accuracy of lpr
 (summary['val_heldout']['corrupt']['lpr']); the production lambda 1e-4 enters via the _ctrl run when it has
 val_heldout (ImageNet _ctrl runs are full-pool, so only the sweep files carry it). Never looks at test numbers.
-    select_lambda.py                     -> imagenet, cfm lfcbm salfcbm -> /workspace/logs/selected_lambda.json
-    select_lambda.py <ds> <fam> [fam..]  -> /workspace/logs/selected_lambda_<ds>.json (imagenet -> selected_lambda.json)"""
+    select_lambda.py                     -> imagenet, cfm lfcbm salfcbm -> recovery/imagenet/selected_lambda.json
+    select_lambda.py <ds> <fam> [fam..]  -> recovery/<ds>/selected_lambda.json"""
 import json, sys
 from pathlib import Path
 ds = sys.argv[1] if len(sys.argv) > 1 else "imagenet"
 fams = sys.argv[2:] or ["cfm", "lfcbm", "salfcbm"]
-R = Path("/workspace/dcbm-robustness/experiments/post_hoc_adaptation_xfamily/recovery") / ds
-out_path = Path("/workspace/logs") / ("selected_lambda.json" if ds == "imagenet" else f"selected_lambda_{ds}.json")
+R = Path(__file__).resolve().parents[2] / "experiments" / "post_hoc_adaptation_xfamily" / "recovery" / ds
+out_path = R / "selected_lambda.json"
 out = json.loads(out_path.read_text()) if out_path.exists() else {}
 for fam in fams:
     rows = []

@@ -29,7 +29,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
-from exp_common import results_registry as rr  # noqa: E402
+from common import results_registry as rr  # noqa: E402
 
 REC = HERE / "recovery"
 EXP = REPO / "experiments"
@@ -46,7 +46,7 @@ METHODS = ["restd", "cr", "lpr", "cr_lpr"]          # restd_refit excluded (spec
 GRID_METHODS = ["b0"] + METHODS
 NAME = {"dcbm": "DCBM", "lfcbm": "LF-CBM", "pcbm": "PCBM", "salfcbm": "SALF-CBM", "slcbm": "SL-CBM",
         "cfm": "CFM", "lp": "CLIP LP", "zs": "CLIP ZS", "laion_lp": "LAION LP", "laion_zs": "LAION ZS",
-        "b0": "stock", "restd": "ReStd", "cr": "CR", "lpr": "LPR", "cr_lpr": "CR+LPR"}
+        "b0": "stock", "restd": "ReStd", "cr": "CR", "lpr": "LHR", "cr_lpr": "CR+LHR"}
 SKIN = ("skincon", "derm7pt")
 
 

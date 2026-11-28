@@ -35,7 +35,7 @@ def main():
     L += [f"## Severity {SEV}", "",
           "| dataset | model | K | k | n | n_empty_G | S_cl | S_rand | Ŝ_cl | Ŝ_co | L_E^GT | L_E^GT/Ŝ_cl | share improved | "
           "F_acc | raw drop | old F | Ŝ L_E (photo) |", "|" + "---|" * 17]
-    for ds in CFG["loaders"]:
+    for ds in CFG["datasets"]:
         for fam in FAMS:
             d = load(ds, fam)
             if d is None:
@@ -47,7 +47,7 @@ def main():
                      f"{f(s['raw_drop'])} | {f(s['old_F'])} | {f(s['photo']['L_E'])} |")
     L += ["", "## Clean gate (E Ŝ_cl, bootstrap 95 % CI over images, 1000 resamples; pass = lower bound > 0)", "",
           "| dataset | model | Ŝ_cl | CI | pass | Ŝ_cl photo | CI photo | pass photo |", "|" + "---|" * 8]
-    for ds in CFG["loaders"]:
+    for ds in CFG["datasets"]:
         for fam in FAMS:
             d = load(ds, fam)
             if d is None:
@@ -58,7 +58,7 @@ def main():
                      f"[{f(g['photo']['ci95'][0])}, {f(g['photo']['ci95'][1])}] | {'pass' if g['photo']['pass'] else 'FAIL'} |")
     L += ["", f"## Exact-match precision |E∩G|/k (PCBM, SL-CBM), severity {SEV}", "",
           "| dataset | model | clean | corrupted | Ŝ_cl | Ŝ_co |", "|---|---|---|---|---|---|"]
-    for ds in CFG["loaders"]:
+    for ds in CFG["datasets"]:
         for fam in ("pcbm", "slcbm"):
             d = load(ds, fam)
             if d is None:
@@ -69,7 +69,7 @@ def main():
     L += ["", f"## L_E^GT split by outcome group, severity {SEV} (n summed over corruptions; Δ = Ŝ_cl − Ŝ_co, "
           "count-weighted; contribution = mean over corruptions of Σ_group Δ / n)", "",
           "| dataset | model | cc→cc n | Δ | ctr | cc→w n | Δ | ctr | w→cc n | Δ | ctr | w→w n | Δ | ctr |", "|" + "---|" * 14]
-    for ds in CFG["loaders"]:
+    for ds in CFG["datasets"]:
         for fam in FAMS:
             d = load(ds, fam)
             if d is None:
@@ -82,7 +82,7 @@ def main():
     L += ["", "## Rescued share (clean-wrong → corrupted-right, share of the test split; argmax decisions)", "",
           "| dataset | " + " | ".join(NAME[x] for x in FAMS) + " |", "|" + "---|" * 7]
     for sev in (SEV, "all"):
-        for ds in list(CFG["loaders"]) + list(CFG["rescue_only"]):
+        for ds in list(CFG["datasets"]) + list(CFG["rescue_only"]):
             vals = []
             for fam in FAMS:
                 d = load(ds, fam)
@@ -95,7 +95,7 @@ def main():
                 vals.append(f(v))
             L.append(f"| {DSN[ds]} (sev {sev}) | " + " | ".join(vals) + " |")
     L += ["", "## Name sources", ""]
-    for ds in CFG["loaders"]:
+    for ds in CFG["datasets"]:
         for fam in FAMS:
             d = load(ds, fam)
             if d is not None:
@@ -106,7 +106,7 @@ def main():
     fig, ax = plt.subplots(figsize=(6, 5))
     col = {"cub": "C0", "skincon": "C1", "derm7pt": "C2"}
     mk = {"dcbm": "o", "lfcbm": "s", "pcbm": "^", "cfm": "D", "salfcbm": "v", "slcbm": "P"}
-    for ds in CFG["loaders"]:
+    for ds in CFG["datasets"]:
         for fam in FAMS:
             d = load(ds, fam)
             if d is None:

@@ -241,9 +241,9 @@ def main() -> None:
         with open(args.out) as f:
             summary = json.load(f)
     else:
-        summary = {"config": {"severities": list(SEVERITIES)}, "loaders": {}}
-    summary.setdefault("loaders", {})
-    summary["loaders"][args.dataset] = {
+        summary = {"config": {"severities": list(SEVERITIES)}, "datasets": {}}
+    summary.setdefault("datasets", {})
+    summary["datasets"][args.dataset] = {
         "config": {"subset": args.subset, "seed": args.seed},
         "git_commit": git_sha(),
         "elapsed_seconds": round(elapsed, 1),

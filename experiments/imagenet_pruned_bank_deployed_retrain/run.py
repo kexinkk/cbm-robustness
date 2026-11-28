@@ -62,7 +62,7 @@ DKD_GRID  = REPO / "experiments/imagenet_dk_disjoint_pool/dcbm_shift_grids.npz" 
 GEOM_NPZ  = SHIFT_DIR / "geom_frozen2048.npz"             # medoid-crop min_side per bank row
 
 # arm-name prefixes, longest-first so `dkres`/`dkd` are matched before `dk`.
-ARM_PREFIXES = ("native", "dkres", "dkd", "dk", "geom", "rand")
+ARM_PREFIXES = ("dkdres", "native", "dkres", "dkd", "dk", "geom", "rand")
 
 
 def _allowed(cfg: dict, arm: str) -> bool:
@@ -103,6 +103,7 @@ def _ranking(kind: str) -> np.ndarray:
     loco_<c> — disjoint-pool d_k over the 9 corruptions other than c (all severities).
     geom — largest medoid-crop min_side first (corruption-free).
     dkres — all-severity d_k OLS-residualized on log2(min_side).
+    dkdres — the same residualization of the disjoint-pool d_k (DKD_TABLE).
     """
     if kind == "dk":
         import pandas as pd
@@ -117,13 +118,13 @@ def _ranking(kind: str) -> np.ndarray:
         keep = [i for i, f in enumerate(z["families"]) if str(f) != held]
         assert len(keep) == len(z["families"]) - 1, f"unknown corruption {held!r}"
         return np.argsort(np.nanmean(z["dk_grid"][:, keep, :], axis=(1, 2))).astype(int)
-    if kind in ("geom", "dkres"):
+    if kind in ("geom", "dkres", "dkdres"):
         ms = np.load(GEOM_NPZ, allow_pickle=True)["min_side"]
         if kind == "geom":                               # largest medoid crop first
             return np.argsort(-np.where(np.isfinite(ms), ms, -np.inf), kind="stable").astype(int)
         # all-severity d_k with its OLS dependence on log2(min_side) removed
         import pandas as pd
-        t = pd.read_csv(DK_TABLE).sort_values("concept_id")
+        t = pd.read_csv(DKD_TABLE if kind == "dkdres" else DK_TABLE).sort_values("concept_id")
         dk = t["d_k"].values
         ls = np.log2(np.where(np.isfinite(ms), ms, np.nanmedian(ms)))
         A = np.c_[np.ones_like(ls), ls]

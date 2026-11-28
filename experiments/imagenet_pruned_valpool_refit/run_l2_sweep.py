@@ -131,9 +131,12 @@ def keep_ids_computed(fam, arm, seed) -> np.ndarray:
     RandomState(1000 + seed)). Sorted, as keep_ids() returns."""
     import pandas as pd
     K = int("".join(ch for ch in arm if ch.isdigit()))
+    DISJ = REPO / "experiments/imagenet_dk_disjoint_pool"                 # v3 (2026-11-24): dkd<K> = training-pool d_k
     if fam == "dcbm":
         if arm.startswith("rand"):
             ids = np.random.default_rng(seed).permutation(2048)[:K]
+        elif arm.startswith("dkd"):
+            ids = np.argsort(pd.read_csv(DISJ / "dcbm_concept_shift_table.csv")["d_k"].values).astype(int)[:K]
         else:
             t = pd.read_csv(REPO / "experiments/imagenet_concept_shift_robust_set/concept_shift_table.csv")
             ids = t.sort_values("d_k")["concept_id"].values.astype(int)[:K]
@@ -143,6 +146,8 @@ def keep_ids_computed(fam, arm, seed) -> np.ndarray:
     K_full = 4589
     if arm.startswith("rand"):
         r = np.random.RandomState(1000 + seed).permutation(K_full)
+    elif arm.startswith("dkd"):
+        r = np.argsort(pd.read_csv(DISJ / {"lfcbm": "lfcbm_concept_shift_table.csv", "pcbm": "pcbm_mmL_concept_shift_table.csv"}[fam])["d_k"].values)
     else:
         r = np.argsort(pd.read_csv(REPO / "experiments" / exp[0] / exp[1])["d_k"].values)
     return np.sort(np.asarray(r[:K], dtype=np.int64))

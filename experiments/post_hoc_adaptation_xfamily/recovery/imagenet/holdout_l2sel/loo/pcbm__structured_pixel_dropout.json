@@ -1,0 +1,191 @@
+{
+  "dataset": "imagenet",
+  "family": "pcbm",
+  "bank": "model_mmL_seed0",
+  "K": 4589,
+  "fit_severity": 3,
+  "n_fit_pool": 450000,
+  "fit_corruptions": [
+    "motion_blur",
+    "gaussian_noise",
+    "jpeg_compression",
+    "fog",
+    "random_pixel_dropout",
+    "salt_and_pepper",
+    "sparse_random_occlusion",
+    "patch_masking",
+    "row_column_dropout"
+  ],
+  "eval_corruptions": [
+    "structured_pixel_dropout"
+  ],
+  "eval_population": "full",
+  "n_eval_per_cell": 50000,
+  "n_test_clean": 50000,
+  "severities": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "n_corruptions": 1,
+  "run_config": {
+    "model_dir": "experiments/imagenet_pcbm_genericity/model_mmL_seed0",
+    "fit_opt": "lbfgs",
+    "refit_anchor": 1.0,
+    "anchor_sum": false,
+    "fit_dtype": "float32",
+    "refit_epochs": 800,
+    "cr_l2_rel": 0.001,
+    "lpr_l2_reg": 0.0001,
+    "tag": "__structured_pixel_dropout",
+    "extra_methods": null,
+    "lpr_val_frac": 0.0,
+    "lpr_en": "1e-4,0.99",
+    "cr_clean_weight": 1.0,
+    "train_cell_root": "data/cfm_features/{ds}/train_cells/openai_z"
+  },
+  "val_heldout": null,
+  "methods": {
+    "b0": {
+      "sev1": 0.6595,
+      "sev2": 0.6304,
+      "sev3": 0.5954,
+      "sev4": 0.5233,
+      "sev5": 0.4539
+    },
+    "restd": {
+      "sev1": 0.6709,
+      "sev2": 0.6514,
+      "sev3": 0.6212,
+      "sev4": 0.5711,
+      "sev5": 0.5122
+    },
+    "cr": {
+      "sev1": 0.671,
+      "sev2": 0.6521,
+      "sev3": 0.6221,
+      "sev4": 0.5695,
+      "sev5": 0.5094
+    },
+    "lpr": {
+      "sev1": 0.6624,
+      "sev2": 0.6431,
+      "sev3": 0.6176,
+      "sev4": 0.5674,
+      "sev5": 0.503
+    }
+  },
+  "clean": {
+    "b0": 0.7212,
+    "restd": 0.7217,
+    "cr": 0.7153,
+    "lpr": 0.7026
+  },
+  "per_cell": {
+    "b0": {
+      "structured_pixel_dropout_s1": 0.6595,
+      "structured_pixel_dropout_s2": 0.6304,
+      "structured_pixel_dropout_s3": 0.5954,
+      "structured_pixel_dropout_s4": 0.5233,
+      "structured_pixel_dropout_s5": 0.4539
+    },
+    "restd": {
+      "structured_pixel_dropout_s1": 0.6709,
+      "structured_pixel_dropout_s2": 0.6514,
+      "structured_pixel_dropout_s3": 0.6212,
+      "structured_pixel_dropout_s4": 0.5711,
+      "structured_pixel_dropout_s5": 0.5122
+    },
+    "cr": {
+      "structured_pixel_dropout_s1": 0.671,
+      "structured_pixel_dropout_s2": 0.6521,
+      "structured_pixel_dropout_s3": 0.6221,
+      "structured_pixel_dropout_s4": 0.5695,
+      "structured_pixel_dropout_s5": 0.5094
+    },
+    "lpr": {
+      "structured_pixel_dropout_s1": 0.6624,
+      "structured_pixel_dropout_s2": 0.6431,
+      "structured_pixel_dropout_s3": 0.6176,
+      "structured_pixel_dropout_s4": 0.5674,
+      "structured_pixel_dropout_s5": 0.503
+    }
+  },
+  "ci95": {
+    "b0": {
+      "mean_corrupted": [
+        0.5689,
+        0.5762
+      ],
+      "delta_vs_stock": [
+        0.0,
+        0.0
+      ],
+      "clean": [
+        0.7171,
+        0.725
+      ],
+      "clean_cost": [
+        0.0,
+        0.0
+      ]
+    },
+    "restd": {
+      "mean_corrupted": [
+        0.6015,
+        0.6091
+      ],
+      "delta_vs_stock": [
+        0.0311,
+        0.0346
+      ],
+      "clean": [
+        0.7178,
+        0.7255
+      ],
+      "clean_cost": [
+        -0.0002,
+        0.0013
+      ]
+    },
+    "cr": {
+      "mean_corrupted": [
+        0.6012,
+        0.6083
+      ],
+      "delta_vs_stock": [
+        0.0304,
+        0.0343
+      ],
+      "clean": [
+        0.7113,
+        0.7189
+      ],
+      "clean_cost": [
+        -0.0081,
+        -0.0038
+      ]
+    },
+    "lpr": {
+      "mean_corrupted": [
+        0.595,
+        0.6022
+      ],
+      "delta_vs_stock": [
+        0.0231,
+        0.0293
+      ],
+      "clean": [
+        0.6988,
+        0.7063
+      ],
+      "clean_cost": [
+        -0.0221,
+        -0.0149
+      ]
+    }
+  },
+  "ci95_spec": "bootstrap over test images, 1000 draws, seed 0, same draw for all methods"
+}

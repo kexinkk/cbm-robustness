@@ -233,7 +233,7 @@ def main() -> None:
 
     summary = {
         "config": {"severities": list(SEVERITIES)},
-        "loaders": {
+        "datasets": {
             "cub": {
                 "config": {"subset": subset_size, "seed": seed},
                 "git_commit": git_sha(),

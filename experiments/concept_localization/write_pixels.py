@@ -46,12 +46,12 @@ def px_dir(ds: str) -> Path:
 
 def population(ds: str) -> tuple[list[str], list[str]]:
     """(ids, class strings) in population order."""
-    if CFG["loaders"][ds]["population"] == "partimagenet_valtest_minus_pool":
+    if CFG["datasets"][ds]["population"] == "partimagenet_valtest_minus_pool":
         import partimagenet as PI
         pop = PI.population()
         return pop["ids"], pop["classes"]
     ids, classes = P.listing(ds, {"emb_name": EMB_NAME[ds]}, "test")
-    pop = CFG["loaders"][ds]["population"]
+    pop = CFG["datasets"][ds]["population"]
     if pop == "full_test":
         return ids, classes
     cls = dict(zip(ids, classes))
@@ -60,7 +60,7 @@ def population(ds: str) -> tuple[list[str], list[str]]:
 
 
 def clean_pixels(ds: str, ids: list[str], classes: list[str]) -> np.ndarray:
-    if CFG["loaders"][ds].get("clean_crop") != "resize256_center224":
+    if CFG["datasets"][ds].get("clean_crop") != "resize256_center224":
         return P.load_clean(ds, "test", ids, classes)
     from PIL import Image
     from torchvision import transforms as T
@@ -101,25 +101,25 @@ def write_meta(ds: str, ids: list[str], classes: list[str]) -> None:
     dst = px_dir(ds) / "meta.json"
     if dst.exists():
         return
-    sevs = CFG["loaders"][ds].get("severities", CFG["severities"])
+    sevs = CFG["datasets"][ds].get("severities", CFG["severities"])
     conds = ["clean"] + [f"{c}_s{s}" for c in resolve_corruptions(CFG["corruption_set"]) for s in sevs]
     y, md = {}, {}
     if ds == "partimagenet":
         import partimagenet as PI
         pop = PI.population()
         assert pop["ids"] == ids
-        for fam in CFG["loaders"][ds]["families"]:
+        for fam in CFG["datasets"][ds]["families"]:
             y[fam] = pop["y"]                                   # in1k sorted-wnid index = every ImageNet family's labels
-            md[fam] = str(Family(CFG["loaders"][ds]["model_ds"], fam).model_dir)
+            md[fam] = str(Family(CFG["datasets"][ds]["model_ds"], fam).model_dir)
         tmp = dst.with_suffix(f".{os.getpid()}.tmp")
         tmp.write_text(json.dumps({"dataset": ds, "ids": ids, "classes": classes, "conditions": conds, "y": y,
-                                   "model_dir": md, "clean_crop": CFG["loaders"][ds]["clean_crop"],
+                                   "model_dir": md, "clean_crop": CFG["datasets"][ds]["clean_crop"],
                                    "split": pop["split"], "supercategory": pop["supercategory"],
-                                   "dropped": pop["dropped"], "population": CFG["loaders"][ds]["population"],
+                                   "dropped": pop["dropped"], "population": CFG["datasets"][ds]["population"],
                                    "use": PI.USE_NOTE}))
         os.replace(tmp, dst)
         return
-    for fam in CFG["loaders"][ds]["families"]:
+    for fam in CFG["datasets"][ds]["families"]:
         F_ = Family(ds, fam)
         fid, _, fy = F_.clean("test")
         row = {i: r for r, i in enumerate(fid)}
@@ -127,13 +127,13 @@ def write_meta(ds: str, ids: list[str], classes: list[str]) -> None:
         md[fam] = str(F_.model_dir)
     tmp = dst.with_suffix(".tmp")
     tmp.write_text(json.dumps({"dataset": ds, "ids": ids, "classes": classes, "conditions": conds,
-                               "y": y, "model_dir": md, "clean_crop": CFG["loaders"][ds].get("clean_crop", "dataset clean loader")}))
+                               "y": y, "model_dir": md, "clean_crop": CFG["datasets"][ds].get("clean_crop", "dataset clean loader")}))
     os.replace(tmp, dst)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dataset", required=True, choices=sorted(CFG["loaders"]))
+    ap.add_argument("--dataset", required=True, choices=sorted(CFG["datasets"]))
     ap.add_argument("--units", default="all", help="'all' or comma list of clean / corruption names")
     ap.add_argument("--update-conditions", action="store_true",
                     help="E12 2026-11-09: rewrite meta.json `conditions` to the config severities once every pixel file exists")
@@ -141,7 +141,7 @@ def main() -> None:
     if a.update_conditions:
         dst = px_dir(a.dataset) / "meta.json"
         m = json.loads(dst.read_text())
-        sevs = CFG["loaders"][a.dataset].get("severities", CFG["severities"])
+        sevs = CFG["datasets"][a.dataset].get("severities", CFG["severities"])
         conds = ["clean"] + [f"{c}_s{s}" for c in resolve_corruptions(CFG["corruption_set"]) for s in sevs]
         missing = [c for c in conds if not (px_dir(a.dataset) / f"{c}.npy").exists()]
         assert not missing, f"pixels missing: {missing}"
@@ -151,14 +151,14 @@ def main() -> None:
         os.replace(tmp, dst)
         print(f"[meta] {a.dataset}: {len(conds)} conditions", flush=True)
         return
-    assert os.environ.get("PYTHONHASHSEED") == str(CFG["loaders"][a.dataset]["hashseed"]), "pin PYTHONHASHSEED"
+    assert os.environ.get("PYTHONHASHSEED") == str(CFG["datasets"][a.dataset]["hashseed"]), "pin PYTHONHASHSEED"
     ids, classes = population(a.dataset)
     out = px_dir(a.dataset)
     out.mkdir(parents=True, exist_ok=True)
     write_meta(a.dataset, ids, classes)
     corrs = resolve_corruptions(CFG["corruption_set"])
     units = ["clean"] + corrs if a.units == "all" else a.units.split(",")
-    sevs = CFG["loaders"][a.dataset].get("severities", CFG["severities"])
+    sevs = CFG["datasets"][a.dataset].get("severities", CFG["severities"])
     for u in units:
         conds = ["clean"] if u == "clean" else [f"{u}_s{s}" for s in sevs]
         for cond in conds:

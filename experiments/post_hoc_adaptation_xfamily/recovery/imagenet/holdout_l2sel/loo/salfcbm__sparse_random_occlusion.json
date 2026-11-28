@@ -1,0 +1,191 @@
+{
+  "dataset": "imagenet",
+  "family": "salfcbm",
+  "bank": "clip_vitb16/seed2_cc-1_bimage_interp-none",
+  "K": 4751,
+  "fit_severity": 3,
+  "n_fit_pool": 450000,
+  "fit_corruptions": [
+    "motion_blur",
+    "gaussian_noise",
+    "jpeg_compression",
+    "fog",
+    "random_pixel_dropout",
+    "salt_and_pepper",
+    "patch_masking",
+    "row_column_dropout",
+    "structured_pixel_dropout"
+  ],
+  "eval_corruptions": [
+    "sparse_random_occlusion"
+  ],
+  "eval_population": "full",
+  "n_eval_per_cell": 50000,
+  "n_test_clean": 50000,
+  "severities": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "n_corruptions": 1,
+  "run_config": {
+    "model_dir": "experiments/imagenet_salfcbm/clip_vitb16/seed2_cc-1_bimage_interp-none",
+    "fit_opt": "lbfgs",
+    "refit_anchor": 1.0,
+    "anchor_sum": false,
+    "fit_dtype": "float32",
+    "refit_epochs": 800,
+    "cr_l2_rel": 0.001,
+    "lpr_l2_reg": 0.001,
+    "tag": "__sparse_random_occlusion",
+    "extra_methods": null,
+    "lpr_val_frac": 0.0,
+    "lpr_en": "1e-4,0.99",
+    "cr_clean_weight": 1.0,
+    "train_cell_root": "data/cfm_features/{ds}/train_cells/openai_z"
+  },
+  "val_heldout": null,
+  "methods": {
+    "b0": {
+      "sev1": 0.7097,
+      "sev2": 0.6751,
+      "sev3": 0.6314,
+      "sev4": 0.5714,
+      "sev5": 0.4993
+    },
+    "restd": {
+      "sev1": 0.7283,
+      "sev2": 0.7163,
+      "sev3": 0.6937,
+      "sev4": 0.6568,
+      "sev5": 0.5957
+    },
+    "cr": {
+      "sev1": 0.7284,
+      "sev2": 0.716,
+      "sev3": 0.6948,
+      "sev4": 0.6575,
+      "sev5": 0.5974
+    },
+    "lpr": {
+      "sev1": 0.6965,
+      "sev2": 0.6815,
+      "sev3": 0.6548,
+      "sev4": 0.6143,
+      "sev5": 0.5585
+    }
+  },
+  "clean": {
+    "b0": 0.7498,
+    "restd": 0.7501,
+    "cr": 0.7458,
+    "lpr": 0.7144
+  },
+  "per_cell": {
+    "b0": {
+      "sparse_random_occlusion_s1": 0.7097,
+      "sparse_random_occlusion_s2": 0.6751,
+      "sparse_random_occlusion_s3": 0.6314,
+      "sparse_random_occlusion_s4": 0.5714,
+      "sparse_random_occlusion_s5": 0.4993
+    },
+    "restd": {
+      "sparse_random_occlusion_s1": 0.7283,
+      "sparse_random_occlusion_s2": 0.7163,
+      "sparse_random_occlusion_s3": 0.6937,
+      "sparse_random_occlusion_s4": 0.6568,
+      "sparse_random_occlusion_s5": 0.5957
+    },
+    "cr": {
+      "sparse_random_occlusion_s1": 0.7284,
+      "sparse_random_occlusion_s2": 0.716,
+      "sparse_random_occlusion_s3": 0.6948,
+      "sparse_random_occlusion_s4": 0.6575,
+      "sparse_random_occlusion_s5": 0.5974
+    },
+    "lpr": {
+      "sparse_random_occlusion_s1": 0.6965,
+      "sparse_random_occlusion_s2": 0.6815,
+      "sparse_random_occlusion_s3": 0.6548,
+      "sparse_random_occlusion_s4": 0.6143,
+      "sparse_random_occlusion_s5": 0.5585
+    }
+  },
+  "ci95": {
+    "b0": {
+      "mean_corrupted": [
+        0.6138,
+        0.6208
+      ],
+      "delta_vs_stock": [
+        0.0,
+        0.0
+      ],
+      "clean": [
+        0.7461,
+        0.7535
+      ],
+      "clean_cost": [
+        0.0,
+        0.0
+      ]
+    },
+    "restd": {
+      "mean_corrupted": [
+        0.6745,
+        0.6816
+      ],
+      "delta_vs_stock": [
+        0.0588,
+        0.0629
+      ],
+      "clean": [
+        0.7463,
+        0.7539
+      ],
+      "clean_cost": [
+        -0.0004,
+        0.001
+      ]
+    },
+    "cr": {
+      "mean_corrupted": [
+        0.6752,
+        0.6824
+      ],
+      "delta_vs_stock": [
+        0.0596,
+        0.0635
+      ],
+      "clean": [
+        0.7421,
+        0.7498
+      ],
+      "clean_cost": [
+        -0.006,
+        -0.0022
+      ]
+    },
+    "lpr": {
+      "mean_corrupted": [
+        0.6373,
+        0.6446
+      ],
+      "delta_vs_stock": [
+        0.021,
+        0.0263
+      ],
+      "clean": [
+        0.7107,
+        0.7186
+      ],
+      "clean_cost": [
+        -0.0387,
+        -0.0323
+      ]
+    }
+  },
+  "ci95_spec": "bootstrap over test images, 1000 draws, seed 0, same draw for all methods"
+}

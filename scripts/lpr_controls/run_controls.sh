@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Ch 7 control runs on the Vast.ai instance (2026-11-22, v2 after the author's 20:50 decision).
-# Every run is --tag'ged; production recovery/<ds>/<fam>.json files are never touched. Logs: /workspace/logs/<name>.log
-#   bash run_controls.sh gate                      # G0: reproduce imagenet cfm b0/lpr (sev 3,5) within 0.001
+# Ch 7 control runs (2026-11-22). The code key lpr is the thesis's LHR (linear head retraining).
+# Every run is --tag'ged; production recovery/<ds>/<fam>.json files are never touched. Logs: $LOG_DIR/<name>.log
 #   bash run_controls.sh ctrl <ds> <fam>           # controls (full pool) + saved adapters, tag _ctrl
 #   bash run_controls.sh cub | skin                # ctrl for every family of CUB / SkinCon + Derm7pt
 #   bash run_controls.sh imagenet <fam>            # = ctrl imagenet <fam>, sev 3,5 unless SEVS set
@@ -12,13 +11,15 @@
 #   bash run_controls.sh holdout <ds> <fam> ctrl|l2sel [l2]  # 12 hold-out refits (see the case branch)
 # GPU: env GPU=0|1 (default 0)
 set -uo pipefail
-export DCBM_REPO=/workspace/DCBM
-export DCBM_CFM_FEATURES=/workspace/dcbm-robustness/data/cfm_features   # feature_family FEAT_ROOT (cluster-absolute default)
-cd /workspace/dcbm-robustness/experiments/post_hoc_adaptation_xfamily
-PY=/workspace/env/bin/python; mkdir -p /workspace/logs
+# Env: PY (default python), LOG_DIR (default <repo>/logs/lpr_controls), DCBM_REPO, DCBM_CFM_FEATURES (see the README).
+REPO=$(cd "$(dirname "$0")/../.." && pwd)
+export DCBM_REPO=${DCBM_REPO:-$REPO/third_party/DCBM}
+export DCBM_CFM_FEATURES=${DCBM_CFM_FEATURES:-$REPO/data/cfm_features}
+cd "$REPO/experiments/post_hoc_adaptation_xfamily"
+PY=${PY:-python}; LOG_DIR=${LOG_DIR:-$REPO/logs/lpr_controls}; mkdir -p "$LOG_DIR"
 export CUDA_VISIBLE_DEVICES=${GPU:-0}
 run() { local name=$1; shift; echo "[$(date +%T)] start $name (gpu $CUDA_VISIBLE_DEVICES)"
-        local t0=$SECONDS; $PY run_recovery_xfamily.py "$@" > /workspace/logs/$name.log 2>&1 \
+        local t0=$SECONDS; $PY run_recovery_xfamily.py "$@" > "$LOG_DIR/$name.log" 2>&1 \
           && echo "[$(date +%T)] ok $name ($((SECONDS-t0)) s)" || echo "[$(date +%T)] FAILED $name ($((SECONDS-t0)) s)"; }
 # --- own-recipe refit per (dataset, family): "lam,alpha" of CE + lam*(alpha*L1 + (1-alpha)/2*L2) ---
 # LF-CBM / SALF-CBM / PCBM: GLM-SAGA elastic net of their genericity configs. DCBM: L1 (lambda_1 of the
@@ -38,7 +39,6 @@ ctrl_flags() {  # $1 ds $2 fam
 }
 sevs_for() { [[ $1 == imagenet ]] && echo "--eval-severities ${SEVS:-3,5}" || echo ""; }
 case ${1:-} in
-  gate)     run gate_imagenet_cfm --dataset imagenet --family cfm --tag _vast_gate --eval-severities 3,5 ;;
   ctrl)     run ctrl_$2_$3 --dataset $2 --family $3 --tag _ctrl $(ctrl_flags $2 $3) $(sevs_for $2) ;;
   cub)      for fam in lfcbm pcbm cfm salfcbm slcbm dcbm; do bash "$0" ctrl cub $fam; done ;;
   skin)     for ds in skincon derm7pt; do for fam in lfcbm pcbm cfm salfcbm slcbm dcbm; do bash "$0" ctrl $ds $fam; done; done ;;
@@ -56,7 +56,7 @@ case ${1:-} in
     CORRS=(motion_blur gaussian_noise jpeg_compression fog random_pixel_dropout salt_and_pepper sparse_random_occlusion patch_masking row_column_dropout structured_pixel_dropout)
     if [[ $mode == ctrl ]]; then root=holdout_ctrl; fl="$(ctrl_flags $ds $fam)"; fl=${fl/--save-adapters/}
     else root=holdout_l2sel; fl="--lpr-l2 $l2 --fit-only-lpr"; fi
-    sv=$(sevs_for $ds); [[ $ds == imagenet && -f /workspace/DONE_P2 && -z ${SEVS:-} ]] && sv="--eval-severities 1,2,3,4,5"
+    sv=$(sevs_for $ds); [[ $ds == imagenet && -z ${SEVS:-} ]] && sv="--eval-severities 1,2,3,4,5"
     for c in "${CORRS[@]}"; do
       run ho_${root}_${ds}_${fam}__$c --dataset $ds --family $fam --fit-corruptions "all-but:$c" --eval-corruptions "$c" --out-subdir $root/loo --tag "__$c" $fl $sv; done
     run ho_${root}_${ds}_${fam}__fit-natural --dataset $ds --family $fam --fit-corruptions natural --eval-corruptions sensor --out-subdir $root/cross --tag __fit-natural $fl $sv

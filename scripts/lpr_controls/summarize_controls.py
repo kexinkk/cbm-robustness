@@ -3,7 +3,7 @@
 import glob, json, os, sys
 R = sys.argv[1] if len(sys.argv) > 1 else "recovery"
 for ds in sorted(os.listdir(R)):
-    for f in sorted(glob.glob(f"{R}/{ds}/*_ctrl.json") + glob.glob(f"{R}/{ds}/*_final_*.json") + glob.glob(f"{R}/{ds}/*_vast_gate.json")):
+    for f in sorted(glob.glob(f"{R}/{ds}/*_ctrl.json") + glob.glob(f"{R}/{ds}/*_final_*.json")):
         d = json.load(open(f)); fam = d["family"]; pf = f"{R}/{ds}/{fam}.json"
         ref = json.load(open(pf)) if os.path.exists(pf) else None
         print(f"== {os.path.basename(f)}  K={d['K']}  sevs={d['severities']}  l2={d['run_config']['lpr_l2_reg']}")

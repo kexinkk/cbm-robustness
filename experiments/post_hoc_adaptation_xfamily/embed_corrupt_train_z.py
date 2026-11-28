@@ -21,7 +21,7 @@ One cell per SLURM array task (skip-if-exists → afterany-safe).
     python embed_corrupt_train_z.py --dataset imagenet             # all cells
 
 Cell count is per-dataset: cifar10/imagenet cache sev {1,3,5} (30); CUB caches
-the full 10x5 grid (50) via `loaders.cub.fit_severities`.
+the full 10x5 grid (50) via `datasets.cub.fit_severities`.
 """
 from __future__ import annotations
 
@@ -90,7 +90,7 @@ def _subset(cfg: dict, dataset: str):
     imagenet : the tar-staged 50/class subset dir (DCBM_IMAGENET_DIR/train).
     cub      : the full 5394-img train split from the baseline manifest.
     """
-    dcfg = cfg["loaders"][dataset]
+    dcfg = cfg["datasets"][dataset]
     root = REPO_ROOT / cfg["cache"]["train_z_root"] / dataset
     root.mkdir(parents=True, exist_ok=True)
     sp = root / "subset.pt"
@@ -126,7 +126,7 @@ def _cells(cfg: dict, dataset: str | None = None):
     corrs = resolve_corruptions(cfg["corruption_set"])
     sevs = cfg["fit_severities"]
     if dataset is not None:
-        sevs = cfg["loaders"][dataset].get("fit_severities") or sevs
+        sevs = cfg["datasets"][dataset].get("fit_severities") or sevs
     return [(c, s) for c in corrs for s in list(sevs)]
 
 
@@ -150,7 +150,7 @@ def generate_cell(cfg: dict, dataset: str, task_id: int, forward=None) -> None:
         chunk_cls = cls[start:start + bs]
         imgs = []
         for image_id, class_name in zip(chunk_ids, chunk_cls):
-            clean = _load_clean_image(dataset, image_id, class_name, cfg["loaders"][dataset]["fit_split"])
+            clean = _load_clean_image(dataset, image_id, class_name, cfg["datasets"][dataset]["fit_split"])
             seed = hash((image_id, corruption, severity)) & 0xFFFFFFFF
             imgs.append(apply_corruption_train(dataset, clean, corruption, severity, seed=seed))
         embs.append(forward(np.stack(imgs)).float())

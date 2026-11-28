@@ -103,7 +103,7 @@ def main() -> None:
             r["prob_y_masked"].append(C.prob_of(acts_logits(m, C.masked_uint8(xb, cm), art)[2], yb))
         pooled = torch.cat(r.pop("pooled"))
         gate = None
-        if not C.gate_off(ds) and (cond != "clean" or C.CFG["loaders"][ds].get("clean_crop") != "resize256_center224"):
+        if not C.gate_off(ds) and (cond != "clean" or C.CFG["datasets"][ds].get("clean_crop") != "resize256_center224"):
             ref = torch.load(feat / ("clean_test.pt" if cond == "clean" else f"cells/{cond}.pt"),
                              map_location="cpu", weights_only=False)
             row = {i: j for j, i in enumerate(ref["image_ids"])}

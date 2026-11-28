@@ -154,7 +154,7 @@ def _setup(cfg, ds, fds, core, art):
     dev = _dev()
     ev = cfg["eval"]
     sevs = tuple(ev.get("severities", (1, 2, 3, 4, 5)))
-    _, X_te, row_te, y_te = R._clean_z(core, fds, cfg["loaders"][ds]["eval_split"])
+    _, X_te, row_te, y_te = R._clean_z(core, fds, cfg["datasets"][ds]["eval_split"])
     binary = art["W_g"].shape[0] == 2
     return dev, ev, sevs, X_te.to(dev), row_te, y_te.to(dev), binary
 

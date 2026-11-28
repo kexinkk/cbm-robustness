@@ -43,7 +43,7 @@ def main() -> None:
     tf = T.Compose([T.Resize(256), T.CenterCrop(224)])
     obj = np.zeros((len(ids), 224, 224), bool)
     sizes = {}
-    with tarfile.open(C.REPO / C.CFG["loaders"]["cub"]["seg_tgz"]) as t:
+    with tarfile.open(C.REPO / C.CFG["datasets"]["cub"]["seg_tgz"]) as t:
         for mem in t:
             k = want.get(mem.name)
             if k is None:

@@ -40,7 +40,7 @@ def load_cfg(path: str | Path) -> dict:
 
 
 def units_for_task(cfg: dict, dataset: str, task: int) -> list[str]:
-    items = cfg["loaders"][dataset]["tasks"][task]
+    items = cfg["datasets"][dataset]["tasks"][task]
     out = []
     for it in items:
         if it.startswith("clean_"):
@@ -59,7 +59,7 @@ def units_for_task(cfg: dict, dataset: str, task: int) -> list[str]:
 
 
 def all_units(cfg: dict, dataset: str) -> list[str]:
-    return [u for t in range(len(cfg["loaders"][dataset]["tasks"]))
+    return [u for t in range(len(cfg["datasets"][dataset]["tasks"]))
             for u in units_for_task(cfg, dataset, t)]
 
 
